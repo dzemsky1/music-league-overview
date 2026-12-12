@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import SeasonHeader, { SeasonNotFound } from "@/components/SeasonHeader";
@@ -12,6 +13,7 @@ import {
   partnerOf,
   setGender,
   setPartner,
+  exportSeason,
   usePlayerTags,
   useSeasons,
   type Gender,
@@ -30,6 +32,18 @@ export default function PlayersPage() {
 
   const season = seasons.find((s) => s.id === id);
   if (!season) return <SeasonNotFound />;
+  if (season.published) {
+    return (
+      <main>
+        <SeasonHeader season={season} />
+        <h1>Players</h1>
+        <p className="lede">
+          This season is shared read-only, so its tags can&apos;t be changed here.{" "}
+          <Link href={`/seasons/${season.id}`}>Back to results</Link>
+        </p>
+      </main>
+    );
+  }
 
   // Names from every season, so a partner from another league still shows up.
   const names = new Map(seasons.flatMap((s) => s.data.competitors.map((c) => [c.id, c.name])));
@@ -108,6 +122,17 @@ export default function PlayersPage() {
       </section>
 
       <MergeTool players={players} />
+
+      <section>
+        <h2>Make it public</h2>
+        <p className="sub wrap board-desc">
+          Download this season with its tags{season.popularity ? " and song popularity" : ""} as one file. Once
+          it&apos;s added to the site, anyone with the link can see it, read-only.
+        </p>
+        <button type="button" className="button ghost" onClick={() => downloadSeason(exportSeason(season, tags))}>
+          Download for sharing
+        </button>
+      </section>
     </main>
   );
 }
@@ -155,4 +180,14 @@ function MergeTool({ players }: { players: { id: string; name: string }[] }) {
       </p>
     </section>
   );
+}
+
+function downloadSeason(season: ReturnType<typeof exportSeason>) {
+  const blob = new Blob([JSON.stringify(season)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${season.leagueName} - ${season.seasonName}.json`.replace(/[/\\:*?"<>|]/g, "");
+  a.click();
+  URL.revokeObjectURL(url);
 }

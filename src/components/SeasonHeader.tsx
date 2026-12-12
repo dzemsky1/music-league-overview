@@ -13,7 +13,8 @@ export default function SeasonHeader({ season }: { season: Season }) {
     { href: `${base}/pairs`, label: "Voting pairs" },
     { href: `${base}/gender`, label: "Gender" },
     { href: `${base}/hipster`, label: "Hipster" },
-    { href: `${base}/players`, label: "Players" },
+    // Tagging is admin work; published seasons are read-only.
+    ...(season.published ? [] : [{ href: `${base}/players`, label: "Players" }]),
   ];
 
   return (

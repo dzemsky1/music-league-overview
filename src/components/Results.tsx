@@ -7,7 +7,7 @@ import { computeGender } from "@/lib/gender";
 import { compact, computeHipster } from "@/lib/hipster";
 import { computeOverview } from "@/lib/overview";
 import { computeVotingPairs } from "@/lib/pairs";
-import { applyMerges, EMPTY_TAGS, usePlayerTags, type Season } from "@/lib/store";
+import { applyMerges, EMPTY_TAGS, useTagsFor, type Season } from "@/lib/store";
 import { fmt, signed } from "./DirectionDetail";
 import AwardIcon, { type AwardIconName } from "./AwardIcon";
 import RaceChart from "./RaceChart";
@@ -34,8 +34,8 @@ const BADGES: Record<string, AwardIconName> = {
   "Most basic": "basic",
 };
 
-export default function Results({ season, onDelete }: { season: Season; onDelete: () => void }) {
-  const tags = usePlayerTags() ?? EMPTY_TAGS;
+export default function Results({ season, onDelete }: { season: Season; onDelete?: () => void }) {
+  const tags = useTagsFor(season) ?? EMPTY_TAGS;
   const data = useMemo(() => applyMerges(season.data, tags), [season.data, tags]);
   const overview = useMemo(() => computeOverview(data), [data]);
   const tiles = useMemo(() => awardTiles(season, data, tags, overview), [season, data, tags, overview]);
@@ -91,9 +91,11 @@ export default function Results({ season, onDelete }: { season: Season; onDelete
         </div>
       </section>
 
-      <div className="footer">
-        <button className="button ghost danger" onClick={onDelete}>Delete this season</button>
-      </div>
+      {onDelete && (
+        <div className="footer">
+          <button className="button ghost danger" onClick={onDelete}>Delete this season</button>
+        </div>
+      )}
     </main>
   );
 }

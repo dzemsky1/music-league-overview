@@ -4,13 +4,13 @@ import { useParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import SeasonHeader, { SeasonNotFound } from "@/components/SeasonHeader";
 import { compact, computeHipster, type PlayerPop, type PopSong } from "@/lib/hipster";
-import { applyMerges, EMPTY_TAGS, setSeasonPopularity, usePlayerTags, useSeasons, type Season } from "@/lib/store";
+import { applyMerges, EMPTY_TAGS, setSeasonPopularity, useTagsFor, useSeasons, type Season } from "@/lib/store";
 
 export default function HipsterPage() {
   const { id } = useParams<{ id: string }>();
   const seasons = useSeasons();
-  const tags = usePlayerTags() ?? EMPTY_TAGS;
   const season = seasons?.find((s) => s.id === id);
+  const tags = useTagsFor(season) ?? EMPTY_TAGS;
   const stats = useMemo(
     () => (season?.popularity ? computeHipster(applyMerges(season.data, tags), season.popularity) : null),
     [season, tags],
@@ -26,11 +26,17 @@ export default function HipsterPage() {
       <p className="lede">Who digs for deep cuts and who plays the hits.</p>
 
       {!stats ? (
-        <FetchPopularity season={season} />
+        season.published ? (
+          <section className="empty-card">
+            <p className="name">Song popularity hasn&apos;t been looked up for this season</p>
+          </section>
+        ) : (
+          <FetchPopularity season={season} />
+        )
       ) : stats.songs.length === 0 ? (
         <section className="empty-card">
           <p className="name">Last.fm didn&apos;t recognize any of these songs</p>
-          <RefreshButton season={season} />
+          {!season.published && <RefreshButton season={season} />}
         </section>
       ) : (
         <>
@@ -82,7 +88,7 @@ export default function HipsterPage() {
             Popularity from Last.fm.
             {stats.missing.length > 0 &&
               ` Not found, so left out: ${stats.missing.map((m) => `${m.title} (${m.artists})`).join(", ")}.`}{" "}
-            <RefreshButton season={season} />
+            {!season.published && <RefreshButton season={season} />}
           </p>
         </>
       )}

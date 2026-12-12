@@ -18,7 +18,7 @@ export default function SeasonPage() {
   return (
     <Results
       season={season}
-      onDelete={() => {
+      onDelete={season.published ? undefined : () => {
         if (confirm(`Delete ${season.leagueName} · ${season.seasonName}? This can't be undone.`)) {
           deleteSeason(season.id);
           router.push("/");

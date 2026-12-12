@@ -1,4 +1,5 @@
-import { useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore } from "react";
+import publishedSeasons from "@/data/published.json";
 import type { LeagueData } from "./parse";
 
 /** One uploaded export = one season of a league. Saved in this browser's localStorage. */
@@ -12,6 +13,9 @@ export type Season = {
   data: LeagueData;
   /** Last.fm popularity by Spotify URI (null = not found), fetched once for the Hipster tab. */
   popularity?: Record<string, { listeners: number; playcount: number; url: string } | null>;
+  /** Shipped with the site for everyone to see, read-only. Carries its own tags. */
+  published?: boolean;
+  tags?: PlayerTags;
 };
 
 export type League = { name: string; seasons: Season[] };
@@ -56,8 +60,18 @@ function createStore<T>(key: string, empty: T) {
 
 const seasonStore = createStore<Season[]>("league-wrapped:seasons", []);
 
-/** All saved seasons, or null while rendering on the server. */
-export const useSeasons = seasonStore.use;
+/** Seasons published with the site (src/data/published.json): visible to every visitor, read-only. */
+const PUBLISHED = publishedSeasons as unknown as Season[];
+
+/** Published seasons plus this browser's own, or null while rendering on the server. */
+export function useSeasons(): Season[] | null {
+  const local = seasonStore.use();
+  return useMemo(() => {
+    if (!local) return null;
+    const ids = new Set(PUBLISHED.map((s) => s.id));
+    return [...PUBLISHED, ...local.filter((s) => !ids.has(s.id))];
+  }, [local]);
+}
 
 /* ---------- Player tags: gender and couples, keyed by Music League competitor ID ---------- */
 
@@ -77,6 +91,28 @@ export const EMPTY_TAGS: PlayerTags = { genders: {}, couples: [], merges: {} };
 const tagStore = createStore<PlayerTags>("league-wrapped:players", EMPTY_TAGS);
 
 export const usePlayerTags = tagStore.use;
+
+/** Tags to use for a season: a published season's own, otherwise this browser's (null on the server). */
+export function useTagsFor(season: Season | undefined): PlayerTags | null {
+  const local = tagStore.use();
+  return season?.published ? (season.tags ?? EMPTY_TAGS) : local;
+}
+
+/** The season plus the tags for its players, ready to be published with the site. */
+export function exportSeason(season: Season, tags: PlayerTags): Season {
+  const ids = new Set(season.data.competitors.map((c) => c.id));
+  const merges = Object.fromEntries(Object.entries(tags.merges ?? {}).filter(([from]) => ids.has(from)));
+  const inSeason = (id: string) => ids.has(id) || Object.values(merges).includes(id);
+  return {
+    ...season,
+    published: true,
+    tags: {
+      genders: Object.fromEntries(Object.entries(tags.genders).filter(([id]) => inSeason(id))),
+      couples: tags.couples.filter((c) => c.some(inSeason)),
+      merges,
+    },
+  };
+}
 
 export function genderOf(tags: PlayerTags, id: string): Gender | null {
   return tags.genders[id] ?? null;

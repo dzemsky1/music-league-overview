@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import { useMemo } from "react";
 import SeasonHeader, { SeasonNotFound } from "@/components/SeasonHeader";
 import { computeGender, type VoterLean } from "@/lib/gender";
-import { applyMerges, EMPTY_TAGS, usePlayerTags, useSeasons, type Gender } from "@/lib/store";
+import { applyMerges, EMPTY_TAGS, useTagsFor, useSeasons, type Gender } from "@/lib/store";
 
 const LABEL: Record<Gender, { one: string; many: string; songs: string }> = {
   m: { one: "man", many: "men", songs: "men's" },
@@ -19,8 +19,8 @@ const names = (ls: VoterLean[]) => ls.map((l) => l.name).join(" & ");
 export default function GenderPage() {
   const { id } = useParams<{ id: string }>();
   const seasons = useSeasons();
-  const tags = usePlayerTags() ?? EMPTY_TAGS;
   const season = seasons?.find((s) => s.id === id);
+  const tags = useTagsFor(season) ?? EMPTY_TAGS;
   const stats = useMemo(
     () => (season ? computeGender(applyMerges(season.data, tags), tags) : null),
     [season, tags],

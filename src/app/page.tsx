@@ -50,13 +50,15 @@ export default function Home() {
         <section key={league.name}>
           <div className="section-head">
             <h2>{league.name}</h2>
-            <Link href={`/upload?league=${encodeURIComponent(league.name)}`} className="text-link">
-              + Add season
-            </Link>
+            {league.seasons.some((s) => !s.published) && (
+              <Link href={`/upload?league=${encodeURIComponent(league.name)}`} className="text-link">
+                + Add season
+              </Link>
+            )}
           </div>
           <div className="card">
             {[...league.seasons].reverse().map((s) => (
-              <SeasonRow key={s.id} season={s} tags={tags} />
+              <SeasonRow key={s.id} season={s} tags={s.published ? (s.tags ?? EMPTY_TAGS) : tags} />
             ))}
           </div>
         </section>
