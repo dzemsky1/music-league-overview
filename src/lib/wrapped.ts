@@ -1,4 +1,5 @@
 import type { AwardIconName } from "@/components/AwardIcon";
+import type { CoupleMood } from "@/components/CoupleInBed";
 import { computeCouples } from "./couples";
 import { computeGender } from "./gender";
 import { compact, computeHipster } from "./hipster";
@@ -7,14 +8,14 @@ import { computeVotingPairs } from "./pairs";
 import { applyMerges, type PlayerTags, type Season } from "./store";
 
 /** Background palette for a slide. Each section gets its own. */
-export type Theme = "grape" | "sunset" | "lagoon" | "candy" | "night" | "lemon";
+export type Theme = "grape" | "sunset" | "lagoon" | "candy" | "night" | "lemon" | "inferno";
 
 export type ListRow = { name: string; value: string; note?: string };
 
 export type Slide =
   | { kind: "cover"; theme: Theme; eyebrow: string; title: string }
-  | { kind: "section"; theme: Theme; icon: AwardIconName; eyebrow: string; title: string; line: string; art?: "couple" }
-  | { kind: "reveal"; theme: Theme; icon?: AwardIconName; eyebrow: string; headline: string; detail: string }
+  | { kind: "section"; theme: Theme; icon: AwardIconName; eyebrow: string; title: string; line: string; art?: CoupleMood }
+  | { kind: "reveal"; theme: Theme; icon?: AwardIconName; art?: CoupleMood; eyebrow: string; headline: string; detail: string }
   | { kind: "number"; theme: Theme; eyebrow: string; value: string; unit: string; detail: string }
   | {
       kind: "versus";
@@ -83,7 +84,7 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
       kind: "section",
       theme: "candy",
       icon: "couple",
-      art: "couple",
+      art: "sweet",
       eyebrow: "Part two",
       title: "Let's talk about the couples",
       line: "Did anyone vote for their partner a little too much? We checked every ballot.",
@@ -94,17 +95,26 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
       slides.push({
         kind: "reveal",
         theme: "lagoon",
-        icon: "couple",
+        art: "angel",
         eyebrow: "Most honest couple",
         headline: honest.names.join(" & "),
-        detail: `${signed(honest.totalExcess)} extra points to each other. ${honest.verdict}.`,
+        detail: `${signed(honest.totalExcess)} extra points to each other. Angels. ${honest.verdict}.`,
       });
     }
     slides.push({
-      kind: "reveal",
-      theme: "candy",
+      kind: "section",
+      theme: "inferno",
       icon: "couple",
-      eyebrow: "And the biggest cheaters are…",
+      art: "devil",
+      eyebrow: couples.length > 1 ? "But then…" : "Meanwhile…",
+      title: "One couple wasn't so innocent.",
+      line: "Late nights. Loud music. Suspiciously generous ballots.",
+    });
+    slides.push({
+      kind: "reveal",
+      theme: "inferno",
+      icon: "couple",
+      eyebrow: "The biggest cheaters",
       headline: cheaters.names.join(" & "),
       detail: `${signed(cheaters.totalExcess)} extra points to each other, beyond what their songs earned. Verdict: ${cheaters.verdict.toLowerCase()}.`,
     });

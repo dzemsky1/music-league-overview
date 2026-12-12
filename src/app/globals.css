@@ -525,3 +525,19 @@ td small { font-weight: 400; color: var(--muted); }
   .couple-art * { animation: none !important; }
   .ci-float { opacity: 1; }
 }
+.theme-inferno { background: linear-gradient(160deg, #12000a 0%, #5c0018 50%, #ff3b2f 100%); --shape: rgba(255, 70, 50, 0.2); }
+.w-art.small { max-width: 260px; margin: 0 0 6px -8px; }
+.ci-halo { transform-box: fill-box; transform-origin: 50% 50%; animation: ci-halo 1.6s ease-in-out infinite alternate; filter: drop-shadow(0 0 4px rgba(255, 224, 102, 0.9)); }
+.ci-halo.b { animation-delay: -0.8s; }
+.ci-tail { transform-box: fill-box; transform-origin: 0% 100%; animation: ci-wag 0.9s ease-in-out infinite alternate; }
+.ci-speaker { transform-box: fill-box; transform-origin: 50% 50%; animation: ci-thump 0.42s ease-in-out infinite alternate; }
+.ci-speaker.b { animation-delay: -0.21s; }
+.ci-boom { transform-box: fill-box; transform-origin: 50% 100%; animation: ci-shake 0.42s ease-in-out infinite alternate; }
+.ci-ballot { transform-box: fill-box; transform-origin: 50% 50%; animation: ci-slip 2.4s ease-in-out infinite; }
+.mood-devil .ci-head { animation-duration: 0.84s; }
+@keyframes ci-halo { from { transform: translateY(0); } to { transform: translateY(-3px); } }
+@keyframes ci-wag { from { transform: rotate(-10deg); } to { transform: rotate(8deg); } }
+@keyframes ci-thump { from { transform: scale(0.85); } to { transform: scale(1.12); } }
+@keyframes ci-shake { from { transform: rotate(-1.5deg); } to { transform: rotate(1.5deg); } }
+@keyframes ci-slip { 0%, 100% { transform: translateX(-5px) rotate(-4deg); } 50% { transform: translateX(5px) rotate(4deg); } }
+@media (prefers-reduced-motion: reduce) { .couple-art .ci-halo, .couple-art .ci-tail { animation: none !important; } }

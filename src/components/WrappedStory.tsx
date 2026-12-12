@@ -77,9 +77,9 @@ function SlideView({ slide, exitHref, onReplay }: { slide: Slide; exitHref: stri
       return (
         <div className="w-center">
           <p className="w-eyebrow w-in" style={at(0)}>{slide.eyebrow}</p>
-          {slide.art === "couple" ? (
+          {slide.art ? (
             <div className="w-art w-pop" style={at(1)}>
-              <CoupleInBed />
+              <CoupleInBed mood={slide.art} />
             </div>
           ) : (
             <div className="w-icon big w-pop" style={at(1)}>
@@ -93,10 +93,16 @@ function SlideView({ slide, exitHref, onReplay }: { slide: Slide; exitHref: stri
     case "reveal":
       return (
         <div className="w-stack">
-          {slide.icon && (
-            <div className="w-icon w-pop" style={at(0)}>
-              <AwardIcon name={slide.icon} size={36} />
+          {slide.art ? (
+            <div className="w-art small w-pop" style={at(0)}>
+              <CoupleInBed mood={slide.art} />
             </div>
+          ) : (
+            slide.icon && (
+              <div className="w-icon w-pop" style={at(0)}>
+                <AwardIcon name={slide.icon} size={36} />
+              </div>
+            )
           )}
           <p className="w-eyebrow w-in" style={at(1)}>{slide.eyebrow}</p>
           {/* The name lands a beat later, for the drumroll. */}
