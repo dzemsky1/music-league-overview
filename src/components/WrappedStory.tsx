@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import type { Slide } from "@/lib/wrapped";
 import AwardIcon from "./AwardIcon";
+import CoupleInBed from "./CoupleInBed";
 
 /** A full-screen, click-through story: tap the right side (or →) for next, the left side (or ←) for back. */
 export default function WrappedStory({ slides, exitHref }: { slides: Slide[]; exitHref: string }) {
@@ -76,9 +77,15 @@ function SlideView({ slide, exitHref, onReplay }: { slide: Slide; exitHref: stri
       return (
         <div className="w-center">
           <p className="w-eyebrow w-in" style={at(0)}>{slide.eyebrow}</p>
-          <div className="w-icon big w-pop" style={at(1)}>
-            <AwardIcon name={slide.icon} size={64} />
-          </div>
+          {slide.art === "couple" ? (
+            <div className="w-art w-pop" style={at(1)}>
+              <CoupleInBed />
+            </div>
+          ) : (
+            <div className="w-icon big w-pop" style={at(1)}>
+              <AwardIcon name={slide.icon} size={64} />
+            </div>
+          )}
           <h1 className="w-title w-in" style={at(2)}>{slide.title}</h1>
           <p className="w-line w-in" style={at(3)}>{slide.line}</p>
         </div>

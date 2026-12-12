@@ -498,3 +498,30 @@ td small { font-weight: 400; color: var(--muted); }
 }
 .wrapped-cta:hover { transform: translateY(-1px); box-shadow: 0 8px 22px rgba(158, 0, 196, 0.36); }
 @media (max-width: 640px) { .results-head { flex-direction: column; gap: 12px; } }
+
+/* Couple-in-bed illustration (Wrapped couples intro) */
+.w-art { width: 100%; max-width: 320px; margin: 4px auto; }
+.couple-art { display: block; width: 100%; height: auto; overflow: visible; }
+.couple-art .ci-head, .couple-art .ci-strum, .couple-art .ci-float, .couple-art .ci-star, .couple-art .ci-mouth { transform-box: fill-box; }
+.ci-head { transform-origin: 50% 100%; animation: ci-bob 1.2s ease-in-out infinite alternate; }
+.ci-head.b { animation-delay: -0.6s; }
+.ci-strum { transform-origin: 90% 10%; animation: ci-strum 0.3s ease-in-out infinite alternate; }
+.ci-mouth { transform-origin: 50% 50%; animation: ci-sing 0.6s ease-in-out infinite alternate; }
+.ci-float { transform-origin: 50% 50%; animation: ci-float 3.3s ease-out infinite both; opacity: 0; }
+.ci-float.heart { animation-duration: 3.8s; }
+.ci-star { transform-origin: 50% 50%; animation: ci-twinkle 1.8s ease-in-out infinite alternate; }
+.ci-star.s2 { animation-delay: -0.9s; }
+@keyframes ci-bob { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+@keyframes ci-strum { from { transform: rotate(-9deg); } to { transform: rotate(7deg); } }
+@keyframes ci-sing { from { transform: scaleY(0.55); } to { transform: scaleY(1.15); } }
+@keyframes ci-float {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.6) rotate(0); }
+  15% { opacity: 1; }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(14px, -70px) scale(1.1) rotate(12deg); }
+}
+@keyframes ci-twinkle { from { opacity: 0.35; transform: scale(0.75); } to { opacity: 1; transform: scale(1.1); } }
+@media (prefers-reduced-motion: reduce) {
+  .couple-art * { animation: none !important; }
+  .ci-float { opacity: 1; }
+}

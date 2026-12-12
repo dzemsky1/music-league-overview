@@ -13,7 +13,7 @@ export type ListRow = { name: string; value: string; note?: string };
 
 export type Slide =
   | { kind: "cover"; theme: Theme; eyebrow: string; title: string }
-  | { kind: "section"; theme: Theme; icon: AwardIconName; eyebrow: string; title: string; line: string }
+  | { kind: "section"; theme: Theme; icon: AwardIconName; eyebrow: string; title: string; line: string; art?: "couple" }
   | { kind: "reveal"; theme: Theme; icon?: AwardIconName; eyebrow: string; headline: string; detail: string }
   | { kind: "number"; theme: Theme; eyebrow: string; value: string; unit: string; detail: string }
   | {
@@ -83,6 +83,7 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
       kind: "section",
       theme: "candy",
       icon: "couple",
+      art: "couple",
       eyebrow: "Part two",
       title: "Let's talk about the couples",
       line: "Did anyone vote for their partner a little too much? We checked every ballot.",
