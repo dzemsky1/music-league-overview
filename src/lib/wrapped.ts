@@ -1,0 +1,364 @@
+import type { AwardIconName } from "@/components/AwardIcon";
+import { computeCouples } from "./couples";
+import { computeGender } from "./gender";
+import { compact, computeHipster } from "./hipster";
+import { computeOverview } from "./overview";
+import { computeVotingPairs } from "./pairs";
+import { applyMerges, type PlayerTags, type Season } from "./store";
+
+/** Background palette for a slide. Each section gets its own. */
+export type Theme = "grape" | "sunset" | "lagoon" | "candy" | "night" | "lemon";
+
+export type ListRow = { name: string; value: string; note?: string };
+
+export type Slide =
+  | { kind: "cover"; theme: Theme; eyebrow: string; title: string }
+  | { kind: "section"; theme: Theme; icon: AwardIconName; eyebrow: string; title: string; line: string }
+  | { kind: "reveal"; theme: Theme; icon?: AwardIconName; eyebrow: string; headline: string; detail: string }
+  | { kind: "number"; theme: Theme; eyebrow: string; value: string; unit: string; detail: string }
+  | {
+      kind: "versus";
+      theme: Theme;
+      eyebrow: string;
+      title: string;
+      sides: [{ label: string; value: number; display: string }, { label: string; value: number; display: string }];
+      detail: string;
+    }
+  | { kind: "list"; theme: Theme; eyebrow: string; title: string; rows: ListRow[] }
+  | { kind: "outro"; theme: Theme; podium: { name: string; points: number }[] };
+
+const plural = (n: number, word: string) => `${n} ${Math.abs(n) === 1 ? word : `${word}s`}`;
+const signed = (n: number) => `${n >= 0 ? "+" : "−"}${Math.abs(Math.round(n * 10) / 10)}`;
+const people = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const one = (n: number) => (Math.round(n * 10) / 10).toString();
+const pct = (x: number) => `${Math.round(x * 100)}%`;
+const short = (title: string) => title.replace(/\s+-\s+.*$/, "").replace(/\s*\((feat|with|from)[^)]*\)/i, "").trim() || title;
+
+/** The season as a click-through story, section by section. Sections without data are skipped. */
+export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
+  const data = applyMerges(season.data, tags);
+  const o = computeOverview(data);
+  const slides: Slide[] = [];
+
+  /* ---- Intro ---- */
+  slides.push({ kind: "cover", theme: "grape", eyebrow: `${season.leagueName} · ${season.seasonName}`, title: "Your season, wrapped." });
+  const handedOut = data.votes.reduce((sum, v) => sum + Math.max(0, v.points), 0);
+  slides.push({
+    kind: "number",
+    theme: "grape",
+    eyebrow: `${plural(o.rounds.length, "round")}. ${plural(data.submissions.length, "song")}.`,
+    value: handedOut.toLocaleString(),
+    unit: "points handed out",
+    detail: "Some of them, fairly.",
+  });
+
+  /* ---- The race ---- */
+  const [champ, second] = o.race;
+  if (champ) {
+    slides.push({ kind: "section", theme: "sunset", icon: "trophy", eyebrow: "Part one", title: "The race", line: "Somebody had to win." });
+    const margin = second ? champ.final - second.final : 0;
+    slides.push({
+      kind: "reveal",
+      theme: "sunset",
+      icon: "trophy",
+      eyebrow: "Your champion",
+      headline: champ.name,
+      detail: `${plural(champ.final, "point")}${
+        second ? (margin > 0 ? `, ${plural(margin, "point")} ahead of ${second.name}.` : `, tied with ${second.name}.`) : "."
+      } ${o.wireToWire ? "Led from start to finish." : o.leadChanges ? `The lead changed hands ${plural(o.leadChanges, "time")}.` : ""}`.trim(),
+    });
+    slides.push({
+      kind: "list",
+      theme: "sunset",
+      eyebrow: "Final standings",
+      title: "How it shook out",
+      rows: o.race.slice(0, 10).map((r) => ({ name: `${r.place}. ${r.name}`, value: plural(r.final, "pt") })),
+    });
+  }
+
+  /* ---- Couples cheating ---- */
+  const couples = computeCouples(data, tags);
+  if (couples.length) {
+    slides.push({
+      kind: "section",
+      theme: "candy",
+      icon: "couple",
+      eyebrow: "Part two",
+      title: "Let's talk about the couples",
+      line: "Did anyone vote for their partner a little too much? We checked every ballot.",
+    });
+    const honest = couples[couples.length - 1];
+    const cheaters = couples[0];
+    if (couples.length > 1) {
+      slides.push({
+        kind: "reveal",
+        theme: "lagoon",
+        icon: "couple",
+        eyebrow: "Most honest couple",
+        headline: honest.names.join(" & "),
+        detail: `${signed(honest.totalExcess)} extra points to each other. ${honest.verdict}.`,
+      });
+    }
+    slides.push({
+      kind: "reveal",
+      theme: "candy",
+      icon: "couple",
+      eyebrow: "And the biggest cheaters are…",
+      headline: cheaters.names.join(" & "),
+      detail: `${signed(cheaters.totalExcess)} extra points to each other, beyond what their songs earned. Verdict: ${cheaters.verdict.toLowerCase()}.`,
+    });
+    if (couples.length > 1) {
+      slides.push({
+        kind: "list",
+        theme: "candy",
+        eyebrow: "The cheating couples index",
+        title: "Every couple, ranked",
+        rows: couples.map((c) => ({ name: c.names.join(" & "), value: signed(c.totalExcess), note: c.verdict })),
+      });
+    }
+  }
+
+  /* ---- Gender ---- */
+  const gender = computeGender(data, tags);
+  if (gender.average.m.players && gender.average.f.players) {
+    slides.push({
+      kind: "section",
+      theme: "night",
+      icon: "conforming",
+      eyebrow: "Part three",
+      title: "Battle of the sexes",
+      line: "Men vs. women. Who scored more, and who stuck with their own?",
+    });
+    const m = gender.average.m.perRound;
+    const f = gender.average.f.perRound;
+    slides.push({
+      kind: "versus",
+      theme: "night",
+      eyebrow: "Points per round",
+      title: Math.abs(m - f) < 0.05 ? "Dead even." : m > f ? "The men outscored the women." : "The women outscored the men.",
+      sides: [
+        { label: "The average woman", value: f, display: one(f) },
+        { label: "The average man", value: m, display: one(m) },
+      ],
+      detail: `Per song, across ${people(gender.average.f.players, "woman", "women")} and ${people(gender.average.m.players, "man", "men")}.`,
+    });
+    const loyal = (g: "m" | "f") => gender.loyalty.find((l) => l.gender === g);
+    const lf = loyal("f");
+    const lm = loyal("m");
+    if (lf && lm) {
+      slides.push({
+        kind: "versus",
+        theme: "night",
+        eyebrow: "Sticking with your own",
+        title: loyaltyTitle(lf.sameShare - lf.blindShare, lm.sameShare - lm.blindShare),
+        sides: [
+          { label: "Women → women's songs", value: lf.sameShare, display: pct(lf.sameShare) },
+          { label: "Men → men's songs", value: lm.sameShare, display: pct(lm.sameShare) },
+        ],
+        detail: `Voting blind, you'd expect about ${pct(lf.blindShare)} and ${pct(lm.blindShare)}.`,
+      });
+    }
+    const conf = gender.mostConforming[0];
+    const opp = gender.oppositesAttract[0];
+    const songs = (g: "m" | "f") => (g === "m" ? "men's" : "women's");
+    if (conf) {
+      slides.push({
+        kind: "reveal",
+        theme: "night",
+        icon: "conforming",
+        eyebrow: "Most gender conforming",
+        headline: conf.name,
+        detail: `${pct(conf.sameShare)} of their points went to ${songs(conf.gender)} songs.`,
+      });
+    }
+    if (opp) {
+      slides.push({
+        kind: "reveal",
+        theme: "candy",
+        icon: "opposites",
+        eyebrow: "Opposites attract",
+        headline: opp.name,
+        detail: `${pct(1 - opp.sameShare)} of their points went to ${songs(opp.gender === "m" ? "f" : "m")} songs.`,
+      });
+    }
+  }
+
+  /* ---- Voting pairs ---- */
+  const pairs = computeVotingPairs(data, tags);
+  const fan = [...pairs.oneWay].sort((a, b) => b.given - a.given || b.excess - a.excess)[0];
+  if (fan) {
+    slides.push({
+      kind: "section",
+      theme: "lemon",
+      icon: "fan",
+      eyebrow: "Part four",
+      title: "Who's got a crush?",
+      line: "Every ballot leaves a trail. Here's where the points really went.",
+    });
+    slides.push({
+      kind: "reveal",
+      theme: "lemon",
+      icon: "fan",
+      eyebrow: "Biggest fan",
+      headline: `${fan.voterName} → ${fan.partnerName}`,
+      detail: `${plural(fan.given, "point")} over the season. Somebody's a fan.`,
+    });
+    const mutual = [...pairs.mutual].sort((a, b) => b.given - a.given || b.excess - a.excess)[0];
+    if (mutual) {
+      slides.push({
+        kind: "reveal",
+        theme: "lemon",
+        icon: "couple",
+        eyebrow: "Mutual admiration society",
+        headline: mutual.names.join(" & "),
+        detail: `${plural(mutual.given, "point")} back and forth.`,
+      });
+    }
+    const cold = [...pairs.oneWay].sort((a, b) => a.given - b.given || a.excess - b.excess)[0];
+    if (cold && cold !== fan) {
+      slides.push({
+        kind: "reveal",
+        theme: "lagoon",
+        icon: "cold",
+        eyebrow: "Coldest shoulder",
+        headline: `${cold.voterName} → ${cold.partnerName}`,
+        detail: `${plural(cold.given, "point")} in ${plural(cold.rounds, "round")}. Everyone else gave them ${one(cold.expected)} a round.`,
+      });
+    }
+  }
+
+  /* ---- Superlatives ---- */
+  const superlatives: Slide[] = [];
+  if (o.controversial) {
+    const c = o.controversial;
+    superlatives.push({
+      kind: "reveal",
+      theme: "sunset",
+      icon: "controversial",
+      eyebrow: "Most controversial song",
+      headline: short(c.title),
+      detail: `${c.submitter}'s pick. +${c.up} up, −${c.down} down. You loved it or you didn't.`,
+    });
+  }
+  if (o.downvoteMagnet) {
+    superlatives.push({
+      kind: "reveal",
+      theme: "night",
+      icon: "downvote",
+      eyebrow: "Downvote magnet",
+      headline: o.downvoteMagnet.name,
+      detail: `Took ${plural(o.downvoteMagnet.points, "downvote point")}. Haters gonna hate.`,
+    });
+  }
+  if (o.crickets) {
+    superlatives.push({
+      kind: "reveal",
+      theme: "lagoon",
+      icon: "crickets",
+      eyebrow: "Crickets",
+      headline: o.crickets.name,
+      detail: `Got zero points from a voter ${plural(o.crickets.zeros, "time")}. *chirp chirp*`,
+    });
+  }
+  if (o.lukewarm) {
+    superlatives.push({
+      kind: "reveal",
+      theme: "lemon",
+      icon: "lukewarm",
+      eyebrow: "Lukewarm",
+      headline: o.lukewarm.name,
+      detail: `Got a single point ${plural(o.lukewarm.ones, "time")}. Liked, never loved.`,
+    });
+  }
+  if (o.contrarian) {
+    superlatives.push({
+      kind: "reveal",
+      theme: "grape",
+      icon: "contrarian",
+      eyebrow: "Contrarian",
+      headline: o.contrarian.name,
+      detail: `The songs they loved got ${one(o.contrarian.theirPicks)} points each from everyone else. A typical song got ${one(o.contrarian.typical)}.`,
+    });
+  }
+  if (o.earlyBird) {
+    superlatives.push({
+      kind: "reveal",
+      theme: "sunset",
+      icon: "early",
+      eyebrow: "Early bird",
+      headline: o.earlyBird.name,
+      detail: o.earlyBird.firsts ? `First to submit in ${o.earlyBird.firsts} of ${plural(o.earlyBird.rounds, "round")}.` : "Always one of the first in.",
+    });
+  }
+  if (o.procrastinator) {
+    superlatives.push({
+      kind: "reveal",
+      theme: "night",
+      icon: "late",
+      eyebrow: "Procrastinator",
+      headline: o.procrastinator.name,
+      detail: o.procrastinator.lasts
+        ? `Last to submit in ${o.procrastinator.lasts} of ${plural(o.procrastinator.rounds, "round")}. Deadlines are a suggestion.`
+        : "Always cutting it close.",
+    });
+  }
+  if (superlatives.length) {
+    slides.push({
+      kind: "section",
+      theme: "grape",
+      icon: "trophy",
+      eyebrow: "Part five",
+      title: "Superlatives",
+      line: "A few more honors. Some of them are compliments.",
+    });
+    slides.push(...superlatives);
+  }
+
+  /* ---- Hipster ---- */
+  if (season.popularity) {
+    const h = computeHipster(data, season.popularity);
+    if (h.hipster || h.basic) {
+      slides.push({
+        kind: "section",
+        theme: "lagoon",
+        icon: "hipster",
+        eyebrow: "Part six",
+        title: "Hipster or basic?",
+        line: "We looked up how many people actually listen to your songs.",
+      });
+      if (h.hipster) {
+        slides.push({
+          kind: "reveal",
+          theme: "lagoon",
+          icon: "hipster",
+          eyebrow: "Biggest hipster",
+          headline: h.hipster.name,
+          detail: `Their typical song has ${compact(h.hipster.typical)} listeners. You probably haven't heard of it.`,
+        });
+      }
+      if (h.basic) {
+        slides.push({
+          kind: "reveal",
+          theme: "lemon",
+          icon: "basic",
+          eyebrow: "Most basic",
+          headline: h.basic.name,
+          detail: `Their typical song has ${compact(h.basic.typical)} listeners. Pumpkin spice energy.`,
+        });
+      }
+    }
+  }
+
+  /* ---- Outro ---- */
+  slides.push({ kind: "outro", theme: "grape", podium: o.race.slice(0, 3).map((r) => ({ name: r.name, points: r.final })) });
+  return slides;
+}
+
+/** Compares how far each group leaned toward its own gender beyond what chance would give. */
+function loyaltyTitle(women: number, men: number) {
+  const leans = (lift: number) => lift > 0.03;
+  if (leans(women) && leans(men)) return women > men ? "Both stuck together. The women more so." : "Both stuck together. The men more so.";
+  if (leans(women)) return "The women stuck together.";
+  if (leans(men)) return "The men stuck together.";
+  return "Nobody played favorites.";
+}

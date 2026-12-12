@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo } from "react";
 import { computeCouples } from "@/lib/couples";
 import { computeGender } from "@/lib/gender";
@@ -44,7 +45,15 @@ export default function Results({ season, onDelete }: { season: Season; onDelete
   return (
     <main>
       <SeasonHeader season={season} />
-      <h1>{champ ? `${champ.name} took the crown.` : "Your league, wrapped."}</h1>
+      <div className="results-head">
+        <h1>{champ ? `${champ.name} took the crown.` : "Your league, wrapped."}</h1>
+        <Link href={`/seasons/${season.id}/wrapped`} className="wrapped-cta">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden>
+            <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" />
+          </svg>
+          View Wrapped
+        </Link>
+      </div>
       {champ && (
         <p className="lede">
           {plural(champ.final, "point")}

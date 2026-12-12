@@ -1,0 +1,194 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+import type { Slide } from "@/lib/wrapped";
+import AwardIcon from "./AwardIcon";
+
+/** A full-screen, click-through story: tap the right side (or →) for next, the left side (or ←) for back. */
+export default function WrappedStory({ slides, exitHref }: { slides: Slide[]; exitHref: string }) {
+  const [index, setIndex] = useState(0);
+  const slide = slides[index];
+  const go = useCallback((step: number) => setIndex((i) => Math.min(slides.length - 1, Math.max(0, i + step))), [slides.length]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "ArrowRight" || e.key === " ") {
+        e.preventDefault();
+        go(1);
+      } else if (e.key === "ArrowLeft") go(-1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [go]);
+
+  return (
+    <div className="wrapped-backdrop">
+      <div className={`wrapped theme-${slide.theme}`}>
+        <div className="wrapped-progress" aria-hidden>
+          {slides.map((_, i) => (
+            <span key={i} className={i < index ? "done" : i === index ? "now" : ""} />
+          ))}
+        </div>
+        <Link href={exitHref} className="wrapped-close" aria-label="Close Wrapped">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </Link>
+
+        <Shapes seed={index} />
+
+        {/* Tap zones: left third goes back, the rest goes forward. */}
+        <button type="button" className="wrapped-tap back" aria-label="Previous" onClick={() => go(-1)} disabled={index === 0} />
+        <button type="button" className="wrapped-tap next" aria-label="Next" onClick={() => go(1)} disabled={index === slides.length - 1} />
+
+        {/* key forces the entrance animations to replay on every slide. */}
+        <div className="wrapped-body" key={index} aria-live="polite">
+          <SlideView slide={slide} exitHref={exitHref} onReplay={() => setIndex(0)} />
+        </div>
+
+        {index === 0 && <p className="wrapped-hint">Tap to start</p>}
+      </div>
+    </div>
+  );
+}
+
+/** Staggered entrance: each piece animates in after the one before. */
+const at = (i: number) => ({ "--i": i }) as React.CSSProperties;
+
+function SlideView({ slide, exitHref, onReplay }: { slide: Slide; exitHref: string; onReplay: () => void }) {
+  switch (slide.kind) {
+    case "cover":
+      return (
+        <div className="w-center">
+          <div className="w-logo w-pop" style={at(0)}>
+            <svg viewBox="0 0 20 20" width="44" height="44">
+              <rect x="3" y="8" width="3" height="9" rx="1.5" />
+              <rect x="8.5" y="3" width="3" height="14" rx="1.5" />
+              <rect x="14" y="10" width="3" height="7" rx="1.5" />
+            </svg>
+          </div>
+          <p className="w-eyebrow w-in" style={at(1)}>{slide.eyebrow}</p>
+          <h1 className="w-title w-in" style={at(2)}>{slide.title}</h1>
+        </div>
+      );
+    case "section":
+      return (
+        <div className="w-center">
+          <p className="w-eyebrow w-in" style={at(0)}>{slide.eyebrow}</p>
+          <div className="w-icon big w-pop" style={at(1)}>
+            <AwardIcon name={slide.icon} size={64} />
+          </div>
+          <h1 className="w-title w-in" style={at(2)}>{slide.title}</h1>
+          <p className="w-line w-in" style={at(3)}>{slide.line}</p>
+        </div>
+      );
+    case "reveal":
+      return (
+        <div className="w-stack">
+          {slide.icon && (
+            <div className="w-icon w-pop" style={at(0)}>
+              <AwardIcon name={slide.icon} size={36} />
+            </div>
+          )}
+          <p className="w-eyebrow w-in" style={at(1)}>{slide.eyebrow}</p>
+          {/* The name lands a beat later, for the drumroll. */}
+          <h1 className="w-headline w-reveal" style={at(3)}>{slide.headline}</h1>
+          <p className="w-line w-in" style={at(5)}>{slide.detail}</p>
+        </div>
+      );
+    case "number":
+      return (
+        <div className="w-stack">
+          <p className="w-eyebrow w-in" style={at(0)}>{slide.eyebrow}</p>
+          <p className="w-number w-reveal" style={at(1)}>{slide.value}</p>
+          <p className="w-unit w-in" style={at(2)}>{slide.unit}</p>
+          <p className="w-line w-in" style={at(4)}>{slide.detail}</p>
+        </div>
+      );
+    case "versus": {
+      const max = Math.max(...slide.sides.map((s) => s.value), 0.0001);
+      return (
+        <div className="w-stack">
+          <p className="w-eyebrow w-in" style={at(0)}>{slide.eyebrow}</p>
+          <div className="w-versus">
+            {slide.sides.map((s, i) => (
+              <div key={s.label} className="w-side w-in" style={at(1 + i)}>
+                <p className="w-side-value">{s.display}</p>
+                <div className="w-bar">
+                  <span className="w-grow" style={{ ...at(2 + i), width: `${(s.value / max) * 100}%` }} />
+                </div>
+                <p className="w-side-label">{s.label}</p>
+              </div>
+            ))}
+          </div>
+          <h1 className="w-subtitle w-in" style={at(4)}>{slide.title}</h1>
+          <p className="w-line w-in" style={at(5)}>{slide.detail}</p>
+        </div>
+      );
+    }
+    case "list":
+      return (
+        <div className="w-stack top">
+          <p className="w-eyebrow w-in" style={at(0)}>{slide.eyebrow}</p>
+          <h1 className="w-subtitle w-in" style={at(1)}>{slide.title}</h1>
+          <ol className="w-list">
+            {slide.rows.map((r, i) => (
+              <li key={r.name} className="w-in" style={at(2 + i * 0.5)}>
+                <span className="w-list-name">
+                  {r.name}
+                  {r.note && <small>{r.note}</small>}
+                </span>
+                <span className="w-list-value">{r.value}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      );
+    case "outro":
+      return (
+        <div className="w-center">
+          <p className="w-eyebrow w-in" style={at(0)}>That&apos;s a wrap</p>
+          <h1 className="w-title w-in" style={at(1)}>See you next season.</h1>
+          <div className="w-podium">
+            {[1, 0, 2].map((place) =>
+              slide.podium[place] ? (
+                <div key={place} className={`w-step p${place + 1} w-rise`} style={at(2 + place)}>
+                  <span className="w-step-name">{slide.podium[place].name}</span>
+                  <span className="w-step-block">{place + 1}</span>
+                </div>
+              ) : null,
+            )}
+          </div>
+          <div className="w-actions w-in" style={at(6)}>
+            <button type="button" className="w-button" onClick={onReplay}>Watch again</button>
+            <Link href={exitHref} className="w-button ghost">See all the stats</Link>
+          </div>
+        </div>
+      );
+  }
+}
+
+/** Soft floating shapes behind the text; a new arrangement every slide. */
+function Shapes({ seed }: { seed: number }) {
+  const r = (n: number) => {
+    const x = Math.sin(seed * 97.13 + n * 13.7) * 10000;
+    return x - Math.floor(x);
+  };
+  return (
+    <div className="wrapped-shapes" aria-hidden>
+      {[0, 1, 2].map((n) => (
+        <span
+          key={`${seed}-${n}`}
+          className={`w-shape s${n}`}
+          style={{
+            left: `${-10 + r(n) * 80}%`,
+            top: `${-10 + r(n + 5) * 80}%`,
+            width: `${40 + r(n + 9) * 50}%`,
+            animationDelay: `${-r(n + 3) * 6}s`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
