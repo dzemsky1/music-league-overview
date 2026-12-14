@@ -50,9 +50,6 @@ export default function PlayersPage() {
   const players = [...applyMerges(season.data, tags).competitors].sort((a, b) =>
     a.name.localeCompare(b.name, undefined, { sensitivity: "base" }),
   );
-  const couples = Math.floor(
-    players.filter((p) => partnerOf(tags, p.id)).length / 2,
-  );
 
   return (
     <main>
@@ -62,7 +59,7 @@ export default function PlayersPage() {
         Tag couples to see who gives their partner more points than the song
         deserves. Couples are ranked in the Cheating Couples Index on the
         Voting tab, and get their own part of Wrapped once there are at least
-        two. {couples} couple{couples === 1 ? "" : "s"} tagged so far.
+        two.
       </p>
       <p className="lede">
         Use the pencil to rename someone. Returning players keep their names
