@@ -66,7 +66,6 @@ function SongsReport({ stats, season, canEdit }: { stats: SongStats; season: Sea
   return (
     <>
       <section>
-        <p className="takeaway first">{verdict(stats.popularityPays)}</p>
         <div className="chart-card">
           <div className="chart-head">
             <div>
@@ -91,12 +90,6 @@ function SongsReport({ stats, season, canEdit }: { stats: SongStats; season: Sea
       </section>
 
       <section>
-        {stats.bestGenre && (
-          <p className="takeaway first">
-            {genreName(stats.bestGenre.genre)} scored best at {one(stats.bestGenre.avgPoints)} points per song
-            {stats.worstGenre && `; ${genreName(stats.worstGenre.genre)} scored worst at ${one(stats.worstGenre.avgPoints)}`}.
-          </p>
-        )}
         <div className="chart-card">
           <div className="chart-head">
             <div>
@@ -109,7 +102,6 @@ function SongsReport({ stats, season, canEdit }: { stats: SongStats; season: Sea
       </section>
 
       <section>
-        <p className="takeaway first">Who plays what</p>
         <div className="chart-card">
           <div className="chart-head">
             <div>
@@ -139,12 +131,6 @@ function SongsReport({ stats, season, canEdit }: { stats: SongStats; season: Sea
 
       {stats.decades.length > 0 && (
         <section>
-          {stats.oldest && stats.newest && (
-            <p className="takeaway first">
-              The oldest pick was {stats.oldest.title} by {stats.oldest.artists} ({stats.oldest.year}, from {stats.oldest.submitter}).
-              The newest was {stats.newest.title} ({stats.newest.year}, from {stats.newest.submitter}).
-            </p>
-          )}
           <div className="chart-card">
             <div className="chart-head">
               <div>
@@ -313,15 +299,6 @@ function Tile({ label, winner, detail }: { label: string; winner: string; detail
       <span className="sub wrap">{detail}</span>
     </div>
   );
-}
-
-function verdict(r: number | null) {
-  if (r === null) return "Not enough songs to tell whether popularity paid off.";
-  if (r >= 0.3) return "Popular songs did better here. The bigger the song, the more points it tended to get.";
-  if (r <= -0.3) return "This league rewards deep cuts. Obscure songs tended to score more points.";
-  if (r >= 0.1) return "Popular songs had a slight edge, but not by much.";
-  if (r <= -0.1) return "Deep cuts had a slight edge, but not by much.";
-  return "Popularity barely mattered. Big hits and deep cuts scored about the same.";
 }
 
 async function fetchSongs(season: Season) {
