@@ -63,7 +63,7 @@ export function useWrappedMusic(slides: Slide[]) {
     const t0 = performance.now();
     const step = (t: number) => {
       const k = Math.min(1, (t - t0) / FADE_MS);
-      a.volume = from + (to - from) * k;
+      a.volume = Math.min(1, Math.max(0, from + (to - from) * k));
       if (k < 1) timers.set(a, requestAnimationFrame(step));
       else done?.();
     };
