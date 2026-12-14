@@ -625,8 +625,7 @@ main.narrow { max-width: 480px; }
 .fx-chirp .fx-text { font-size: 15px; font-style: italic; font-weight: 600; letter-spacing: 0.04em; }
 .fx-zzz .fx-text, .fx-vinyl .fx-text, .fx-radio .fx-text, .fx-plusone .fx-text { opacity: 0.7; }
 .fx-lightning .fx-p { width: 60px; height: 60px; filter: drop-shadow(0 0 12px #fff35c); }
-.fx-frost .fx-p, .fx-hearts .fx-p, .fx-pingpong .fx-p, .fx-crown .fx-p, .fx-sparkle .fx-p { color: color-mix(in srgb, var(--ink) 70%, transparent); }
-.fx-sparkle .fx-p { color: #ffe066; }
+.fx-frost .fx-p, .fx-hearts .fx-p, .fx-pingpong .fx-p, .fx-crown .fx-p { color: color-mix(in srgb, var(--ink) 70%, transparent); }
 
 @keyframes fx-spin { to { transform: rotate(360deg); } }
 @keyframes fx-bounce { 0%, 100% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-14px) rotate(-6deg); } 60% { transform: translateY(0) rotate(4deg); } }
@@ -765,3 +764,18 @@ main.narrow { max-width: 480px; }
 .tone-gold { --tint: #fff5d9; --tone: #a86b00; }
 .tone-green { --tint: #e6f5e8; --tone: #1e7d32; }
 .award-badge[class*="tone-"] { background: var(--tint); box-shadow: none; color: var(--tone); }
+
+
+.fx-sparkle .fx-p { color: #ffe066; }
+/* Most honest couple: a soft heavenly sky, with cherubs, halos and feathers floating up */
+.theme-heaven { background: linear-gradient(170deg, #fffdf4 0%, #eaf1ff 55%, #f6e6ff 100%); --ink: #2b1d4a; --shape: rgba(255, 255, 255, 0.6); }
+.fx-heaven .fx-p { filter: drop-shadow(0 2px 6px rgba(120, 100, 180, 0.18)); }
+.fx-heaven .fx-p-inner > span { display: block; width: 100%; height: 100%; }
+.fx-heaven .fx-p { width: calc(36px * var(--s)); height: calc(36px * var(--s)); }
+.fx-heaven .fx-p:has(.fx-heaven-cherub) { width: calc(70px * var(--s)); height: calc(70px * var(--s)); }
+.fx-heaven .fx-p:has(.fx-heaven-feather) { width: calc(40px * var(--s)); height: calc(40px * var(--s)); }
+.fx-heaven .fx-heaven-cherub { animation: fx-flutter 0.9s ease-in-out infinite alternate; }
+.fx-heaven .fx-heaven-feather { animation: fx-sway 2.4s ease-in-out infinite alternate; }
+.theme-heaven .w-headline { text-shadow: 0 0 22px rgba(255, 255, 255, 0.95); }
+@keyframes fx-flutter { from { transform: translateY(0) rotate(-4deg); } to { transform: translateY(-4px) rotate(4deg); } }
+@keyframes fx-sway { from { transform: rotate(-25deg); } to { transform: rotate(25deg); } }

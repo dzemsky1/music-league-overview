@@ -64,7 +64,6 @@ export default function WrappedStory({
           </svg>
         </Link>
 
-
         {/* Tap zones: left third goes back, the rest goes forward. */}
         <button
           type="button"
@@ -252,29 +251,42 @@ function SlideView({
     }
     case "list":
       return (
-        <div className="w-stack top">
-          <p className="w-eyebrow w-in" style={at(0)}>
-            {slide.eyebrow}
-          </p>
-          <h1 className="w-subtitle w-in" style={at(1)}>
-            {slide.title}
-          </h1>
-          {/* Long lists tighten up so the last rows never fall off the screen. */}
-          <ol
-            className={`w-list${slide.rows.length > 16 ? " two-col" : slide.rows.length > 9 ? " dense" : ""}`}
-            style={slide.rows.length > 16 ? { gridTemplateRows: `repeat(${Math.ceil(slide.rows.length / 2)}, auto)` } : undefined}
-          >
-            {slide.rows.map((r, i) => (
-              <li key={r.name} className="w-in" style={at(2 + i * (slide.rows.length > 12 ? 0.25 : 0.5))}>
-                <span className="w-list-name">
-                  {r.name}
-                  {r.note && <small>{r.note}</small>}
-                </span>
-                <span className="w-list-value">{r.value}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
+        <>
+          {slide.fx && <Particles fx={slide.fx} />}
+          <div className="w-stack top">
+            <p className="w-eyebrow w-in" style={at(0)}>
+              {slide.eyebrow}
+            </p>
+            <h1 className="w-subtitle w-in" style={at(1)}>
+              {slide.title}
+            </h1>
+            {/* Long lists tighten up so the last rows never fall off the screen. */}
+            <ol
+              className={`w-list${slide.rows.length > 16 ? " two-col" : slide.rows.length > 9 ? " dense" : ""}`}
+              style={
+                slide.rows.length > 16
+                  ? {
+                      gridTemplateRows: `repeat(${Math.ceil(slide.rows.length / 2)}, auto)`,
+                    }
+                  : undefined
+              }
+            >
+              {slide.rows.map((r, i) => (
+                <li
+                  key={r.name}
+                  className="w-in"
+                  style={at(2 + i * (slide.rows.length > 12 ? 0.25 : 0.5))}
+                >
+                  <span className="w-list-name">
+                    {r.name}
+                    {r.note && <small>{r.note}</small>}
+                  </span>
+                  <span className="w-list-value">{r.value}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </>
       );
     case "pairs":
       return (

@@ -11,7 +11,8 @@ export type Fx =
   | "hearts" // biggest fan
   | "pingpong" // mutual admiration
   | "wind" // coldest shoulder
-  | "sparkle" // most honest couple
+  | "sparkle" // what actually scored
+  | "heaven" // most honest couple
   | "embers" // biggest cheaters
   | "rings" // genre loyalist
   | "lightning" // controversial
@@ -46,6 +47,27 @@ const FLAKE = (
 );
 const ARROW_DOWN = <path d="M12 3v15m-6-6l6 6 6-6" stroke="currentColor" strokeWidth="2.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />;
 const BOLT = <path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="currentColor" />;
+const HALO = <ellipse cx="12" cy="12" rx="9" ry="3.6" fill="none" stroke="#f5c400" strokeWidth="2.4" />;
+const FEATHER = (
+  <g fill="#fff" stroke="#c9b8e8" strokeWidth="0.8" strokeLinecap="round">
+    <path d="M18.5 3.5c-6 1-10.5 6.5-11.5 13l-1.5 4 2.5-2.5c6.5-1 11.5-6 10.5-14.5z" />
+    <path d="M6 20l9-11" fill="none" />
+  </g>
+);
+const CHERUB = (
+  <g strokeLinejoin="round">
+    <path d="M8 13c-3-3.5-7-3-7.2-.6C.6 15 4 17.6 8.4 16.4z" fill="#fff" stroke="#c9b8e8" strokeWidth="0.8" />
+    <path d="M16 13c3-3.5 7-3 7.2-.6.2 2.6-3.2 5.2-7.6 4z" fill="#fff" stroke="#c9b8e8" strokeWidth="0.8" />
+    <circle cx="12" cy="14" r="5" fill="#ffdcc2" />
+    <circle cx="9.8" cy="15.4" r="1" fill="#ff9fb0" />
+    <circle cx="14.2" cy="15.4" r="1" fill="#ff9fb0" />
+    <circle cx="10.4" cy="13.4" r="0.6" fill="#3a2a40" />
+    <circle cx="13.6" cy="13.4" r="0.6" fill="#3a2a40" />
+    <path d="M10.8 16.4q1.2 1 2.4 0" fill="none" stroke="#3a2a40" strokeWidth="0.6" strokeLinecap="round" />
+    <path d="M10 9.4q2-1.4 4 0" fill="none" stroke="#e6b98f" strokeWidth="1" strokeLinecap="round" />
+    <ellipse cx="12" cy="6" rx="4.2" ry="1.4" fill="none" stroke="#f5c400" strokeWidth="1.2" />
+  </g>
+);
 const svg = (body: ReactNode) => (
   <svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden>
     {body}
@@ -68,6 +90,16 @@ export const FX: Record<Fx, Spec> = {
   pingpong: { layout: "left", hero: "m-beat", particles: { motion: "drift", count: 14, seconds: 6, content: () => svg(HEART) } },
   wind: { layout: "left", hero: "m-gust", particles: { motion: "drift", count: 12, seconds: 2.6, content: () => <span className="fx-gust" /> } },
   sparkle: { layout: "left", hero: "", particles: { motion: "twinkle", count: 14, seconds: 2.2, content: () => svg(STAR) } },
+  heaven: {
+    layout: "left",
+    hero: "",
+    particles: {
+      motion: "rise",
+      count: 20,
+      seconds: 10,
+      content: (i) => <span className={`fx-heaven-${["cherub", "halo", "feather", "halo"][i % 4]}`}>{svg([CHERUB, HALO, FEATHER, HALO][i % 4])}</span>,
+    },
+  },
   embers: {
     layout: "center",
     hero: "",

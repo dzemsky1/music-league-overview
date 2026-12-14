@@ -10,7 +10,7 @@ import { applyMerges, type PlayerTags, type Season } from "./store";
 /** Background palette for a slide. Each section gets its own. */
 export type Theme =
   | "grape" | "sunset" | "lagoon" | "candy" | "night" | "lemon" | "inferno"
-  | "gold" | "frost" | "meadow" | "dawn" | "storm";
+  | "gold" | "frost" | "meadow" | "dawn" | "storm" | "heaven";
 
 export type ListRow = { name: string; value: string; note?: string };
 
@@ -48,7 +48,7 @@ export type Slide =
       sides: [{ label: string; value: number; display: string }, { label: string; value: number; display: string }];
       detail: string;
     }
-  | { kind: "list"; theme: Theme; eyebrow: string; title: string; rows: ListRow[] }
+  | { kind: "list"; theme: Theme; eyebrow: string; title: string; rows: ListRow[]; fx?: Fx }
   | { kind: "pairs"; theme: Theme; eyebrow: string; title: string; top: ListRow[]; bottom: ListRow[] }
   | { kind: "outro"; theme: Theme; podium: { name: string; points: number }[] };
 
@@ -220,9 +220,9 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
     if (couples.length > 1) {
       slides.push({
         kind: "reveal",
-        theme: "lagoon",
+        theme: "heaven",
         art: "angel",
-        fx: "sparkle",
+        fx: "heaven",
         eyebrow: "Most honest couple",
         headline: honest.names.join(" & "),
         detail: `${signed(honest.totalExcess)} extra points to each other. Angels. ${honest.verdict}.`,
@@ -245,12 +245,13 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
       fx: "embers",
       eyebrow: "The biggest cheaters",
       headline: cheaters.names.join(" & "),
-      detail: `${signed(cheaters.totalExcess)} extra points to each other, beyond what their songs earned. Verdict: ${cheaters.verdict.toLowerCase()}.`,
+      detail: `${signed(cheaters.totalExcess)} extra points to each other. I'm sure you just have similar taste… I'm sure…`,
     });
     if (couples.length > 1) {
       slides.push({
         kind: "list",
-        theme: "candy",
+        theme: "inferno",
+        fx: "embers",
         eyebrow: "The cheating couples index",
         title: "Every couple, ranked",
         rows: couples.map((c) => ({ name: c.names.join(" & "), value: signed(c.totalExcess), note: c.verdict })),
