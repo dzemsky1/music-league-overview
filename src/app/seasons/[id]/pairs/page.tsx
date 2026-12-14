@@ -9,7 +9,7 @@ import SeasonHeader, { SeasonNotFound } from "@/components/SeasonHeader";
 import type { Direction } from "@/lib/couples";
 import { computeCouples } from "@/lib/couples";
 import { computeVotingPairs } from "@/lib/pairs";
-import { applyMerges, EMPTY_TAGS, useSeason } from "@/lib/store";
+import { applyMerges, EMPTY_TAGS, useCanEdit, useSeason } from "@/lib/store";
 
 const TOP = 10;
 
@@ -26,6 +26,7 @@ type Row = {
 export default function PairsPage() {
   const { id } = useParams<{ id: string }>();
   const season = useSeason(id);
+  const canEdit = useCanEdit(season);
   const tags = season?.tags ?? EMPTY_TAGS;
   const data = useMemo(() => (season ? applyMerges(season.data, tags) : null), [season, tags]);
   const pairs = useMemo(() => (data ? computeVotingPairs(data, tags) : null), [data, tags]);
@@ -74,7 +75,7 @@ export default function PairsPage() {
         rows={mutual}
         metric="points"
       />
-      <CouplesCheating couples={couples} seasonId={season.id} />
+      <CouplesCheating couples={couples} seasonId={season.id} canEdit={canEdit} />
 
       <section>
         <h2>Who favors whom</h2>

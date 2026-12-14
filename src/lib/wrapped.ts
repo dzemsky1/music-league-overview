@@ -283,7 +283,8 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
 
   /* ---- Couples cheating ---- */
   const couples = computeCouples(data, tags);
-  if (couples.length) {
+  // One couple can't be compared with anyone, so the section needs at least two.
+  if (couples.length >= 2) {
     slides.push({
       kind: "section",
       theme: "candy",

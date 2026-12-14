@@ -5,7 +5,15 @@ import type { CoupleScore } from "@/lib/couples";
 import DirectionDetail, { signed } from "./DirectionDetail";
 
 /** Couples ranked by how many extra points they gave each other, above what their songs earned. */
-export default function CouplesCheating({ couples, seasonId }: { couples: CoupleScore[]; seasonId: string }) {
+export default function CouplesCheating({
+  couples,
+  seasonId,
+  canEdit,
+}: {
+  couples: CoupleScore[];
+  seasonId: string;
+  canEdit: boolean;
+}) {
   // Bars share one scale so couples can be compared at a glance.
   const scale = Math.max(1, ...couples.map((c) => Math.abs(c.totalExcess)));
 
@@ -32,8 +40,14 @@ export default function CouplesCheating({ couples, seasonId }: { couples: Couple
       ) : (
         <div className="empty-card">
           <p className="name">No couples tagged yet</p>
-          <p className="sub">Mark who&apos;s together and they&apos;ll be ranked here.</p>
-          <Link href={`/seasons/${seasonId}/players`} className="button">Tag couples</Link>
+          {canEdit ? (
+            <>
+              <p className="sub">Tag who&apos;s together and they&apos;ll be ranked here.</p>
+              <Link href={`/seasons/${seasonId}/players`} className="button">Tag couples</Link>
+            </>
+          ) : (
+            <p className="sub">Once the person who uploaded this season tags couples, they&apos;ll be ranked here.</p>
+          )}
         </div>
       )}
 
