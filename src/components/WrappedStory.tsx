@@ -9,10 +9,20 @@ import { FX, Particles } from "./WrappedFx";
 import WrappedRace from "./WrappedRace";
 
 /** A full-screen, click-through story: tap the right side (or →) for next, the left side (or ←) for back. */
-export default function WrappedStory({ slides, exitHref }: { slides: Slide[]; exitHref: string }) {
+export default function WrappedStory({
+  slides,
+  exitHref,
+}: {
+  slides: Slide[];
+  exitHref: string;
+}) {
   const [index, setIndex] = useState(0);
   const slide = slides[index];
-  const go = useCallback((step: number) => setIndex((i) => Math.min(slides.length - 1, Math.max(0, i + step))), [slides.length]);
+  const go = useCallback(
+    (step: number) =>
+      setIndex((i) => Math.min(slides.length - 1, Math.max(0, i + step))),
+    [slides.length],
+  );
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -30,24 +40,56 @@ export default function WrappedStory({ slides, exitHref }: { slides: Slide[]; ex
       <div className={`wrapped theme-${slide.theme}`}>
         <div className="wrapped-progress" aria-hidden>
           {slides.map((_, i) => (
-            <span key={i} className={i < index ? "done" : i === index ? "now" : ""} />
+            <span
+              key={i}
+              className={i < index ? "done" : i === index ? "now" : ""}
+            />
           ))}
         </div>
-        <Link href={exitHref} className="wrapped-close" aria-label="Close Wrapped">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+        <Link
+          href={exitHref}
+          className="wrapped-close"
+          aria-label="Close Wrapped"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="22"
+            height="22"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          >
             <path d="M6 6l12 12M18 6L6 18" />
           </svg>
         </Link>
 
-        <Shapes seed={index} />
+        {/* The cover gets music notes instead of shapes. */}
+        {slide.kind !== "cover" && <Shapes seed={index} />}
 
         {/* Tap zones: left third goes back, the rest goes forward. */}
-        <button type="button" className="wrapped-tap back" aria-label="Previous" onClick={() => go(-1)} disabled={index === 0} />
-        <button type="button" className="wrapped-tap next" aria-label="Next" onClick={() => go(1)} disabled={index === slides.length - 1} />
+        <button
+          type="button"
+          className="wrapped-tap back"
+          aria-label="Previous"
+          onClick={() => go(-1)}
+          disabled={index === 0}
+        />
+        <button
+          type="button"
+          className="wrapped-tap next"
+          aria-label="Next"
+          onClick={() => go(1)}
+          disabled={index === slides.length - 1}
+        />
 
         {/* key forces the entrance animations to replay on every slide. */}
         <div className="wrapped-body" key={index} aria-live="polite">
-          <SlideView slide={slide} exitHref={exitHref} onReplay={() => setIndex(0)} />
+          <SlideView
+            slide={slide}
+            exitHref={exitHref}
+            onReplay={() => setIndex(0)}
+          />
         </div>
 
         {index === 0 && <p className="wrapped-hint">Tap to start</p>}
@@ -59,26 +101,43 @@ export default function WrappedStory({ slides, exitHref }: { slides: Slide[]; ex
 /** Staggered entrance: each piece animates in after the one before. */
 const at = (i: number) => ({ "--i": i }) as React.CSSProperties;
 
-function SlideView({ slide, exitHref, onReplay }: { slide: Slide; exitHref: string; onReplay: () => void }) {
+function SlideView({
+  slide,
+  exitHref,
+  onReplay,
+}: {
+  slide: Slide;
+  exitHref: string;
+  onReplay: () => void;
+}) {
   switch (slide.kind) {
     case "cover":
       return (
-        <div className="w-center">
-          <div className="w-logo w-pop" style={at(0)}>
-            <svg viewBox="0 0 20 20" width="44" height="44">
-              <rect x="3" y="8" width="3" height="9" rx="1.5" />
-              <rect x="8.5" y="3" width="3" height="14" rx="1.5" />
-              <rect x="14" y="10" width="3" height="7" rx="1.5" />
-            </svg>
+        <>
+          <Particles fx="notes" />
+          <div className="w-center cover">
+            <div className="w-logo w-pop" style={at(0)}>
+              <svg viewBox="0 0 20 20" width="44" height="44">
+                <rect x="3" y="8" width="3" height="9" rx="1.5" />
+                <rect x="8.5" y="3" width="3" height="14" rx="1.5" />
+                <rect x="14" y="10" width="3" height="7" rx="1.5" />
+              </svg>
+            </div>
+            <p className="w-eyebrow w-in" style={at(1)}>
+              {slide.eyebrow}
+            </p>
+            <h1 className="w-title w-in" style={at(2)}>
+              {slide.title}
+            </h1>
           </div>
-          <p className="w-eyebrow w-in" style={at(1)}>{slide.eyebrow}</p>
-          <h1 className="w-title w-in" style={at(2)}>{slide.title}</h1>
-        </div>
+        </>
       );
     case "section":
       return (
         <div className="w-center">
-          <p className="w-eyebrow w-in" style={at(0)}>{slide.eyebrow}</p>
+          <p className="w-eyebrow w-in" style={at(0)}>
+            {slide.eyebrow}
+          </p>
           {slide.race ? (
             <div className="w-race-wrap w-in" style={at(1)}>
               <WrappedRace lines={slide.race} />
@@ -92,8 +151,12 @@ function SlideView({ slide, exitHref, onReplay }: { slide: Slide; exitHref: stri
               <AwardIcon name={slide.icon} size={64} />
             </div>
           )}
-          <h1 className="w-title w-in" style={at(2)}>{slide.title}</h1>
-          <p className="w-line w-in" style={at(3)}>{slide.line}</p>
+          <h1 className="w-title w-in" style={at(2)}>
+            {slide.title}
+          </h1>
+          <p className="w-line w-in" style={at(3)}>
+            {slide.line}
+          </p>
         </div>
       );
     case "reveal": {
@@ -103,25 +166,41 @@ function SlideView({ slide, exitHref, onReplay }: { slide: Slide; exitHref: stri
       return (
         <>
           {slide.fx && <Particles fx={slide.fx} />}
-          <div className={`w-stack layout-${layout}${slide.fx ? ` fx-${slide.fx}` : ""}`}>
+          <div
+            className={`w-stack layout-${layout}${slide.fx ? ` fx-${slide.fx}` : ""}`}
+          >
             {slide.art ? (
-              <div className={`w-art ${big ? "" : "small"} w-pop`} style={at(0)}>
+              <div
+                className={`w-art ${big ? "" : "small"} w-pop`}
+                style={at(0)}
+              >
                 <CoupleInBed mood={slide.art} />
               </div>
             ) : (
               slide.icon && (
-                <div className={`fx-hero-wrap${big ? " big" : ""} w-pop`} style={at(0)}>
+                <div
+                  className={`fx-hero-wrap${big ? " big" : ""} w-pop`}
+                  style={at(0)}
+                >
                   {fx?.rays && <span className="fx-rays" />}
-                  <div className={`w-icon fx-hero ${fx?.hero ?? ""}${big ? " big" : ""}`}>
+                  <div
+                    className={`w-icon fx-hero ${fx?.hero ?? ""}${big ? " big" : ""}`}
+                  >
                     <AwardIcon name={slide.icon} size={big ? 64 : 40} />
                   </div>
                 </div>
               )
             )}
-            <p className="w-eyebrow w-in" style={at(1)}>{slide.eyebrow}</p>
+            <p className="w-eyebrow w-in" style={at(1)}>
+              {slide.eyebrow}
+            </p>
             {/* The name lands a beat later, for the drumroll. */}
-            <h1 className="w-headline w-reveal" style={at(3)}>{slide.headline}</h1>
-            <p className="w-line w-in" style={at(5)}>{slide.detail}</p>
+            <h1 className="w-headline w-reveal" style={at(3)}>
+              {slide.headline}
+            </h1>
+            <p className="w-line w-in" style={at(5)}>
+              {slide.detail}
+            </p>
           </div>
         </>
       );
@@ -129,38 +208,59 @@ function SlideView({ slide, exitHref, onReplay }: { slide: Slide; exitHref: stri
     case "number":
       return (
         <div className="w-stack">
-          <p className="w-eyebrow w-in" style={at(0)}>{slide.eyebrow}</p>
-          <p className="w-number w-reveal" style={at(1)}>{slide.value}</p>
-          <p className="w-unit w-in" style={at(2)}>{slide.unit}</p>
-          <p className="w-line w-in" style={at(4)}>{slide.detail}</p>
+          <p className="w-eyebrow w-in" style={at(0)}>
+            {slide.eyebrow}
+          </p>
+          <p className="w-number w-reveal" style={at(1)}>
+            {slide.value}
+          </p>
+          <p className="w-unit w-in" style={at(2)}>
+            {slide.unit}
+          </p>
+          <p className="w-line w-in" style={at(4)}>
+            {slide.detail}
+          </p>
         </div>
       );
     case "versus": {
       const max = Math.max(...slide.sides.map((s) => s.value), 0.0001);
       return (
         <div className="w-stack">
-          <p className="w-eyebrow w-in" style={at(0)}>{slide.eyebrow}</p>
+          <p className="w-eyebrow w-in" style={at(0)}>
+            {slide.eyebrow}
+          </p>
           <div className="w-versus">
             {slide.sides.map((s, i) => (
               <div key={s.label} className="w-side w-in" style={at(1 + i)}>
                 <p className="w-side-value">{s.display}</p>
                 <div className="w-bar">
-                  <span className="w-grow" style={{ ...at(2 + i), width: `${(s.value / max) * 100}%` }} />
+                  <span
+                    className="w-grow"
+                    style={{ ...at(2 + i), width: `${(s.value / max) * 100}%` }}
+                  />
                 </div>
                 <p className="w-side-label">{s.label}</p>
               </div>
             ))}
           </div>
-          <h1 className="w-subtitle w-in" style={at(4)}>{slide.title}</h1>
-          <p className="w-line w-in" style={at(5)}>{slide.detail}</p>
+          <h1 className="w-subtitle w-in" style={at(4)}>
+            {slide.title}
+          </h1>
+          <p className="w-line w-in" style={at(5)}>
+            {slide.detail}
+          </p>
         </div>
       );
     }
     case "list":
       return (
         <div className="w-stack top">
-          <p className="w-eyebrow w-in" style={at(0)}>{slide.eyebrow}</p>
-          <h1 className="w-subtitle w-in" style={at(1)}>{slide.title}</h1>
+          <p className="w-eyebrow w-in" style={at(0)}>
+            {slide.eyebrow}
+          </p>
+          <h1 className="w-subtitle w-in" style={at(1)}>
+            {slide.title}
+          </h1>
           <ol className="w-list">
             {slide.rows.map((r, i) => (
               <li key={r.name} className="w-in" style={at(2 + i * 0.5)}>
@@ -177,9 +277,15 @@ function SlideView({ slide, exitHref, onReplay }: { slide: Slide; exitHref: stri
     case "pairs":
       return (
         <div className="w-stack top">
-          <p className="w-eyebrow w-in" style={at(0)}>{slide.eyebrow}</p>
-          <h1 className="w-subtitle w-in" style={at(1)}>{slide.title}</h1>
-          <p className="w-table-label w-in" style={at(2)}>Thick as thieves</p>
+          <p className="w-eyebrow w-in" style={at(0)}>
+            {slide.eyebrow}
+          </p>
+          <h1 className="w-subtitle w-in" style={at(1)}>
+            {slide.title}
+          </h1>
+          <p className="w-table-label w-in" style={at(2)}>
+            Thick as thieves
+          </p>
           <ol className="w-list w-pairs">
             {slide.top.map((r, i) => (
               <li key={r.name} className="w-in" style={at(2.5 + i * 0.5)}>
@@ -189,7 +295,9 @@ function SlideView({ slide, exitHref, onReplay }: { slide: Slide; exitHref: stri
               </li>
             ))}
           </ol>
-          <p className="w-table-label w-in" style={at(5)}>Barely on speaking terms</p>
+          <p className="w-table-label w-in" style={at(5)}>
+            Barely on speaking terms
+          </p>
           <ol className="w-list w-pairs cold">
             {slide.bottom.map((r, i) => (
               <li key={r.name} className="w-in" style={at(5.5 + i * 0.5)}>
@@ -204,21 +312,35 @@ function SlideView({ slide, exitHref, onReplay }: { slide: Slide; exitHref: stri
     case "outro":
       return (
         <div className="w-center">
-          <p className="w-eyebrow w-in" style={at(0)}>That&apos;s a wrap</p>
-          <h1 className="w-title w-in" style={at(1)}>See you next season.</h1>
+          <p className="w-eyebrow w-in" style={at(0)}>
+            That&apos;s a wrap
+          </p>
+          <h1 className="w-title w-in" style={at(1)}>
+            See you next season.
+          </h1>
           <div className="w-podium">
             {[1, 0, 2].map((place) =>
               slide.podium[place] ? (
-                <div key={place} className={`w-step p${place + 1} w-rise`} style={at(2 + place)}>
-                  <span className="w-step-name">{slide.podium[place].name}</span>
+                <div
+                  key={place}
+                  className={`w-step p${place + 1} w-rise`}
+                  style={at(2 + place)}
+                >
+                  <span className="w-step-name">
+                    {slide.podium[place].name}
+                  </span>
                   <span className="w-step-block">{place + 1}</span>
                 </div>
               ) : null,
             )}
           </div>
           <div className="w-actions w-in" style={at(6)}>
-            <button type="button" className="w-button" onClick={onReplay}>Watch again</button>
-            <Link href={exitHref} className="w-button ghost">See all the stats</Link>
+            <button type="button" className="w-button" onClick={onReplay}>
+              Watch again
+            </button>
+            <Link href={exitHref} className="w-button ghost">
+              See all the stats
+            </Link>
           </div>
         </div>
       );

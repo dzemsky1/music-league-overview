@@ -21,7 +21,8 @@ export type Fx =
   | "sunrise" // early bird
   | "zzz" // procrastinator
   | "vinyl" // hipster
-  | "radio"; // basic
+  | "radio" // basic
+  | "notes"; // cover
 
 export type Layout = "left" | "center" | "low";
 
@@ -80,6 +81,11 @@ export const FX: Record<Fx, Spec> = {
   sunrise: { layout: "low", hero: "m-sunrise", rays: true },
   zzz: { layout: "left", hero: "m-swing", particles: { motion: "rise", count: 10, seconds: 4.5, content: (i) => text(i % 3 ? "z" : "Z") } },
   vinyl: { layout: "center", hero: "m-spin", particles: { motion: "rise", count: 12, seconds: 5, content: (i) => text(i % 2 ? "♪" : "♫") } },
+  notes: {
+    layout: "center",
+    hero: "",
+    particles: { motion: "rise", count: 26, seconds: 7, content: (i) => text(["♪", "♫", "♬", "♩"][i % 4]) },
+  },
   radio: { layout: "left", hero: "m-pulse", particles: { motion: "rise", count: 12, seconds: 5, content: (i) => text(i % 2 ? "♪" : "♫") } },
 };
 
