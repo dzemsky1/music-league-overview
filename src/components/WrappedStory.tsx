@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { Slide } from "@/lib/wrapped";
 import AwardIcon from "./AwardIcon";
 import CoupleInBed from "./CoupleInBed";
+import TasteDuo from "./TasteDuo";
 import { FX, Particles } from "./WrappedFx";
 import WrappedRace from "./WrappedRace";
 import { MuteButton, NowPlaying, useWrappedMusic } from "./WrappedMusic";
@@ -184,7 +185,11 @@ function SlideView({
           <div
             className={`w-stack layout-${layout}${slide.fx ? ` fx-${slide.fx}` : ""}`}
           >
-            {slide.art ? (
+            {slide.duo ? (
+              <div className="w-art w-pop" style={at(0)}>
+                <TasteDuo kind={slide.duo.kind} names={slide.duo.names} />
+              </div>
+            ) : slide.art ? (
               <div
                 className={`w-art ${big ? "" : "small"} w-pop`}
                 style={at(0)}

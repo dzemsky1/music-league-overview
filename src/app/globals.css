@@ -864,3 +864,33 @@ main.narrow { max-width: 480px; }
 .top-songs .song-title { color: var(--text); font-weight: 600; }
 .top-songs .song-by { font-size: 12px; }
 .taste-pairs .hrow { grid-template-columns: minmax(0, 200px) 1fr 44px; }
+
+/* Taste twins / polar opposites illustration (Wrapped) */
+.duo-art { display: block; width: 100%; height: auto; overflow: visible; }
+.duo-art .td-bob, .duo-art .td-pump, .duo-art .td-shake, .duo-art .td-note, .duo-art .td-think { transform-box: fill-box; }
+.td-initial { font-size: 26px; font-weight: 800; fill: rgba(255, 255, 255, 0.92); }
+.td-note { font-size: 22px; fill: #fff; animation: td-rise 1.2s ease-out infinite; }
+.td-note.n2 { animation-delay: -0.6s; }
+.td-bob { transform-origin: 50% 100%; animation: td-bob 0.6s ease-in-out infinite alternate; }
+.td-pump { transform-origin: 0% 100%; animation: td-pump 0.6s ease-in-out infinite alternate; }
+.td-pump.r { transform-origin: 100% 100%; animation-name: td-pump-r; }
+.td-shake { transform-origin: 50% 100%; animation: td-shake 1.6s ease-in-out infinite; }
+.td-shake.late { animation-delay: -0.8s; }
+.td-think { font-size: 20px; font-weight: 800; opacity: 0; animation: td-swap 2.4s steps(1) infinite; }
+.td-think.love { fill: #ff2d6f; }
+.td-think.hate { fill: #2b0016; animation-delay: -1.2s; }
+.td-think.love.late { animation-delay: -1.2s; }
+.td-think.hate.late { animation-delay: 0s; }
+.td-crack { stroke-dasharray: 260; stroke-dashoffset: 260; animation: td-crack 0.8s 0.4s ease-out forwards; }
+@keyframes td-bob { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+@keyframes td-pump { from { transform: rotate(10deg); } to { transform: rotate(-14deg); } }
+@keyframes td-pump-r { from { transform: rotate(-10deg); } to { transform: rotate(14deg); } }
+@keyframes td-shake { 0%, 60%, 100% { transform: rotate(0); } 70% { transform: rotate(-8deg); } 80% { transform: rotate(8deg); } 90% { transform: rotate(-5deg); } }
+@keyframes td-swap { 0% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes td-rise { 0% { opacity: 0; transform: translateY(14px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-22px); } }
+@keyframes td-crack { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .duo-art * { animation: none !important; }
+  .td-think.love, .td-note { opacity: 1; }
+  .td-crack { stroke-dashoffset: 0; }
+}

@@ -1,5 +1,6 @@
 import type { AwardIconName } from "@/components/AwardIcon";
 import type { CoupleMood } from "@/components/CoupleInBed";
+import type { DuoKind } from "@/components/TasteDuo";
 import type { Fx, Layout } from "@/components/WrappedFx";
 import { computeCouples } from "./couples";
 import { computeSongs, genreName, UNKNOWN_GENRE, type Song, type SongInfoMap } from "./songs";
@@ -36,6 +37,8 @@ export type Slide = (
       theme: Theme;
       icon?: AwardIconName;
       art?: CoupleMood;
+      /** Two players drawn together, for the taste slides. */
+      duo?: { kind: DuoKind; names: [string, string] };
       /** The slide's own little animated scene. */
       fx?: Fx;
       layout?: Layout;
@@ -239,6 +242,7 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
         kind: "reveal",
         theme: "lagoon",
         icon: "locked",
+        duo: { kind: "twins", names: twins.names },
         eyebrow: "Taste twins",
         headline: twins.names.join(" & "),
         detail: `${twins.match}% taste match. Same ballot, different names.`,
@@ -247,6 +251,7 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
         kind: "reveal",
         theme: "storm",
         icon: "opposites",
+        duo: { kind: "opposites", names: opposites.names },
         eyebrow: "Polar opposites",
         headline: opposites.names.join(" & "),
         detail: `${opposites.match}% taste match. Their ballots rarely agreed.`,
@@ -510,7 +515,7 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
       theme: "grape",
       icon: "trophy",
       eyebrow: nextPart(),
-      title: "Superlatives",
+      title: "More superlatives",
       line: "A few more honors. Some of them are compliments.",
     });
     slides.push(...superlatives);
