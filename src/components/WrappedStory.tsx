@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { Slide } from "@/lib/wrapped";
 import AwardIcon from "./AwardIcon";
 import CoupleInBed from "./CoupleInBed";
+import { FX, Particles } from "./WrappedFx";
 
 /** A full-screen, click-through story: tap the right side (or →) for next, the left side (or ←) for back. */
 export default function WrappedStory({ slides, exitHref }: { slides: Slide[]; exitHref: string }) {
@@ -90,26 +91,36 @@ function SlideView({ slide, exitHref, onReplay }: { slide: Slide; exitHref: stri
           <p className="w-line w-in" style={at(3)}>{slide.line}</p>
         </div>
       );
-    case "reveal":
+    case "reveal": {
+      const fx = slide.fx ? FX[slide.fx] : undefined;
+      const layout = slide.layout ?? fx?.layout ?? "left";
+      const big = layout !== "left";
       return (
-        <div className="w-stack">
-          {slide.art ? (
-            <div className="w-art small w-pop" style={at(0)}>
-              <CoupleInBed mood={slide.art} />
-            </div>
-          ) : (
-            slide.icon && (
-              <div className="w-icon w-pop" style={at(0)}>
-                <AwardIcon name={slide.icon} size={36} />
+        <>
+          {slide.fx && <Particles fx={slide.fx} />}
+          <div className={`w-stack layout-${layout}${slide.fx ? ` fx-${slide.fx}` : ""}`}>
+            {slide.art ? (
+              <div className={`w-art ${big ? "" : "small"} w-pop`} style={at(0)}>
+                <CoupleInBed mood={slide.art} />
               </div>
-            )
-          )}
-          <p className="w-eyebrow w-in" style={at(1)}>{slide.eyebrow}</p>
-          {/* The name lands a beat later, for the drumroll. */}
-          <h1 className="w-headline w-reveal" style={at(3)}>{slide.headline}</h1>
-          <p className="w-line w-in" style={at(5)}>{slide.detail}</p>
-        </div>
+            ) : (
+              slide.icon && (
+                <div className={`fx-hero-wrap${big ? " big" : ""} w-pop`} style={at(0)}>
+                  {fx?.rays && <span className="fx-rays" />}
+                  <div className={`w-icon fx-hero ${fx?.hero ?? ""}${big ? " big" : ""}`}>
+                    <AwardIcon name={slide.icon} size={big ? 64 : 40} />
+                  </div>
+                </div>
+              )
+            )}
+            <p className="w-eyebrow w-in" style={at(1)}>{slide.eyebrow}</p>
+            {/* The name lands a beat later, for the drumroll. */}
+            <h1 className="w-headline w-reveal" style={at(3)}>{slide.headline}</h1>
+            <p className="w-line w-in" style={at(5)}>{slide.detail}</p>
+          </div>
+        </>
       );
+    }
     case "number":
       return (
         <div className="w-stack">
@@ -152,6 +163,33 @@ function SlideView({ slide, exitHref, onReplay }: { slide: Slide; exitHref: stri
                   {r.name}
                   {r.note && <small>{r.note}</small>}
                 </span>
+                <span className="w-list-value">{r.value}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      );
+    case "pairs":
+      return (
+        <div className="w-stack top">
+          <p className="w-eyebrow w-in" style={at(0)}>{slide.eyebrow}</p>
+          <h1 className="w-subtitle w-in" style={at(1)}>{slide.title}</h1>
+          <p className="w-table-label w-in" style={at(2)}>Thick as thieves</p>
+          <ol className="w-list w-pairs">
+            {slide.top.map((r, i) => (
+              <li key={r.name} className="w-in" style={at(2.5 + i * 0.5)}>
+                <span className="w-rank">{i + 1}</span>
+                <span className="w-list-name">{r.name}</span>
+                <span className="w-list-value">{r.value}</span>
+              </li>
+            ))}
+          </ol>
+          <p className="w-table-label w-in" style={at(5)}>Barely on speaking terms</p>
+          <ol className="w-list w-pairs cold">
+            {slide.bottom.map((r, i) => (
+              <li key={r.name} className="w-in" style={at(5.5 + i * 0.5)}>
+                <span className="w-rank">{i + 1}</span>
+                <span className="w-list-name">{r.name}</span>
                 <span className="w-list-value">{r.value}</span>
               </li>
             ))}

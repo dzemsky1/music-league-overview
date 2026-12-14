@@ -1,5 +1,6 @@
 import type { AwardIconName } from "@/components/AwardIcon";
 import type { CoupleMood } from "@/components/CoupleInBed";
+import type { Fx, Layout } from "@/components/WrappedFx";
 import { computeCouples } from "./couples";
 import { computeGender } from "./gender";
 import { compact, computeHipster } from "./hipster";
@@ -8,14 +9,27 @@ import { computeVotingPairs, supportFor } from "./pairs";
 import { applyMerges, type PlayerTags, type Season } from "./store";
 
 /** Background palette for a slide. Each section gets its own. */
-export type Theme = "grape" | "sunset" | "lagoon" | "candy" | "night" | "lemon" | "inferno";
+export type Theme =
+  | "grape" | "sunset" | "lagoon" | "candy" | "night" | "lemon" | "inferno"
+  | "gold" | "frost" | "meadow" | "dawn" | "storm";
 
 export type ListRow = { name: string; value: string; note?: string };
 
 export type Slide =
   | { kind: "cover"; theme: Theme; eyebrow: string; title: string }
   | { kind: "section"; theme: Theme; icon: AwardIconName; eyebrow: string; title: string; line: string; art?: CoupleMood }
-  | { kind: "reveal"; theme: Theme; icon?: AwardIconName; art?: CoupleMood; eyebrow: string; headline: string; detail: string }
+  | {
+      kind: "reveal";
+      theme: Theme;
+      icon?: AwardIconName;
+      art?: CoupleMood;
+      /** The slide's own little animated scene. */
+      fx?: Fx;
+      layout?: Layout;
+      eyebrow: string;
+      headline: string;
+      detail: string;
+    }
   | { kind: "number"; theme: Theme; eyebrow: string; value: string; unit: string; detail: string }
   | {
       kind: "versus";
@@ -26,6 +40,7 @@ export type Slide =
       detail: string;
     }
   | { kind: "list"; theme: Theme; eyebrow: string; title: string; rows: ListRow[] }
+  | { kind: "pairs"; theme: Theme; eyebrow: string; title: string; top: ListRow[]; bottom: ListRow[] }
   | { kind: "outro"; theme: Theme; podium: { name: string; points: number }[] };
 
 const plural = (n: number, word: string) => `${n} ${Math.abs(n) === 1 ? word : `${word}s`}`;
@@ -55,8 +70,9 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
     const margin = second ? champ.final - second.final : 0;
     slides.push({
       kind: "reveal",
-      theme: "sunset",
+      theme: "gold",
       icon: "trophy",
+      fx: "confetti",
       eyebrow: "Your champion",
       headline: champ.name,
       detail: `${plural(champ.final, "point")}${
@@ -80,6 +96,7 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
         kind: "reveal",
         theme: "lemon",
         icon: "crown",
+        fx: "crown",
         eyebrow: "Their number one supporter. The kingmaker:",
         headline: kingmaker.voterName,
         detail: `Gave ${champ.name} ${plural(kingmaker.given, "point")} this season. ${
@@ -90,8 +107,9 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
     if (critic && critic.given < (kingmaker?.given ?? 0)) {
       slides.push({
         kind: "reveal",
-        theme: "lagoon",
+        theme: "frost",
         icon: "cold",
+        fx: "frost",
         eyebrow: `But not everyone was so fond of ${champ.name}…`,
         headline: critic.voterName,
         detail: critic.given > 0 ? `Gave them just ${plural(critic.given, "point")} all season.` : "Didn't give them a single point all season.",
@@ -122,8 +140,9 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
     });
     slides.push({
       kind: "reveal",
-      theme: "lemon",
+      theme: "candy",
       icon: "fan",
+      fx: "hearts",
       eyebrow: "Biggest fan",
       headline: `${fan.voterName} → ${fan.partnerName}`,
       detail: `${plural(fan.given, "point")} over the season. Somebody's a fan.`,
@@ -132,8 +151,9 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
     if (mutual) {
       slides.push({
         kind: "reveal",
-        theme: "lemon",
+        theme: "grape",
         icon: "couple",
+        fx: "pingpong",
         eyebrow: "Mutual admiration society",
         headline: mutual.names.join(" & "),
         detail: `${plural(mutual.given, "point")} back and forth.`,
@@ -145,9 +165,24 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
         kind: "reveal",
         theme: "lagoon",
         icon: "cold",
+        fx: "wind",
         eyebrow: "Coldest shoulder",
         headline: `${cold.voterName} → ${cold.partnerName}`,
         detail: `${plural(cold.given, "point")} in ${plural(cold.rounds, "round")}. Everyone else gave them ${one(cold.expected)} a round.`,
+      });
+    }
+    // Pairs by points traded both ways: the tightest bonds and the frostiest.
+    const ranked = [...pairs.mutual].sort((a, b) => b.given - a.given || b.excess - a.excess);
+    if (ranked.length >= 4) {
+      const row = (m: (typeof ranked)[number]) => ({ name: m.names.join(" & "), value: plural(m.given, "pt") });
+      const n = Math.min(3, Math.floor(ranked.length / 2));
+      slides.push({
+        kind: "pairs",
+        theme: "sunset",
+        eyebrow: "Points traded, both ways",
+        title: "Top pairs",
+        top: ranked.slice(0, n).map(row),
+        bottom: ranked.slice(-n).reverse().map(row),
       });
     }
   }
@@ -171,6 +206,7 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
         kind: "reveal",
         theme: "lagoon",
         art: "angel",
+        fx: "sparkle",
         eyebrow: "Most honest couple",
         headline: honest.names.join(" & "),
         detail: `${signed(honest.totalExcess)} extra points to each other. Angels. ${honest.verdict}.`,
@@ -189,6 +225,8 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
       kind: "reveal",
       theme: "inferno",
       icon: "couple",
+      art: "devil",
+      fx: "embers",
       eyebrow: "The biggest cheaters",
       headline: cheaters.names.join(" & "),
       detail: `${signed(cheaters.totalExcess)} extra points to each other, beyond what their songs earned. Verdict: ${cheaters.verdict.toLowerCase()}.`,
@@ -252,6 +290,7 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
         kind: "reveal",
         theme: "night",
         icon: "conforming",
+        fx: "rings",
         eyebrow: "Most gender conforming",
         headline: conf.name,
         detail: `${pct(conf.sameShare)} of their points went to ${songs(conf.gender)} songs.`,
@@ -262,6 +301,7 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
         kind: "reveal",
         theme: "candy",
         icon: "opposites",
+        fx: "rings",
         eyebrow: "Opposites attract",
         headline: opp.name,
         detail: `${pct(1 - opp.sameShare)} of their points went to ${songs(opp.gender === "m" ? "f" : "m")} songs.`,
@@ -275,8 +315,9 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
     const c = o.controversial;
     superlatives.push({
       kind: "reveal",
-      theme: "sunset",
+      theme: "storm",
       icon: "controversial",
+      fx: "lightning",
       eyebrow: "Most controversial song",
       headline: short(c.title),
       detail: `${c.submitter}'s pick. +${c.up} up, −${c.down} down. You loved it or you didn't.`,
@@ -287,6 +328,7 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
       kind: "reveal",
       theme: "night",
       icon: "downvote",
+      fx: "downpour",
       eyebrow: "Downvote magnet",
       headline: o.downvoteMagnet.name,
       detail: `Took ${plural(o.downvoteMagnet.points, "downvote point")}. Haters gonna hate.`,
@@ -295,8 +337,9 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
   if (o.crickets) {
     superlatives.push({
       kind: "reveal",
-      theme: "lagoon",
+      theme: "meadow",
       icon: "crickets",
+      fx: "chirp",
       eyebrow: "Crickets",
       headline: o.crickets.name,
       detail: `Got zero points from a voter ${plural(o.crickets.zeros, "time")}. *chirp chirp*`,
@@ -307,6 +350,7 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
       kind: "reveal",
       theme: "lemon",
       icon: "lukewarm",
+      fx: "plusone",
       eyebrow: "Lukewarm",
       headline: o.lukewarm.name,
       detail: `Got a single point ${plural(o.lukewarm.ones, "time")}. Liked, never loved.`,
@@ -315,8 +359,9 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
   if (o.contrarian) {
     superlatives.push({
       kind: "reveal",
-      theme: "grape",
+      theme: "candy",
       icon: "contrarian",
+      fx: "flip",
       eyebrow: "Contrarian",
       headline: o.contrarian.name,
       detail: `The songs they loved got ${one(o.contrarian.theirPicks)} points each from everyone else. A typical song got ${one(o.contrarian.typical)}.`,
@@ -325,8 +370,9 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
   if (o.earlyBird) {
     superlatives.push({
       kind: "reveal",
-      theme: "sunset",
+      theme: "dawn",
       icon: "early",
+      fx: "sunrise",
       eyebrow: "Early bird",
       headline: o.earlyBird.name,
       detail: o.earlyBird.firsts ? `First to submit in ${o.earlyBird.firsts} of ${plural(o.earlyBird.rounds, "round")}.` : "Always one of the first in.",
@@ -337,6 +383,7 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
       kind: "reveal",
       theme: "night",
       icon: "late",
+      fx: "zzz",
       eyebrow: "Procrastinator",
       headline: o.procrastinator.name,
       detail: o.procrastinator.lasts
@@ -371,8 +418,9 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
       if (h.hipster) {
         slides.push({
           kind: "reveal",
-          theme: "lagoon",
+          theme: "night",
           icon: "hipster",
+          fx: "vinyl",
           eyebrow: "Biggest hipster",
           headline: h.hipster.name,
           detail: `Their typical song has ${compact(h.hipster.typical)} listeners. You probably haven't heard of it.`,
@@ -383,6 +431,7 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
           kind: "reveal",
           theme: "lemon",
           icon: "basic",
+          fx: "radio",
           eyebrow: "Most basic",
           headline: h.basic.name,
           detail: `Their typical song has ${compact(h.basic.typical)} listeners. Pumpkin spice energy.`,
