@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { getPending } from "@/lib/pending";
 import { useEffect, useState } from "react";
 import Landing from "@/components/Landing";
 import { plural } from "@/components/Results";
@@ -21,8 +23,13 @@ const monthYear = (iso: string) =>
   new Date(iso).toLocaleDateString(undefined, { month: "short", year: "numeric" });
 
 export default function Home() {
+  const router = useRouter();
   const user = useUser();
   const seasons = useMySeasons();
+  // Signed in with a league uploaded before the account existed: finish saving it.
+  useEffect(() => {
+    if (user && getPending()) router.replace("/upload");
+  }, [user, router]);
   if (user === undefined) return null;
 
   if (!user) return <Landing />;

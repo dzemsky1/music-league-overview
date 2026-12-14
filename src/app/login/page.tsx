@@ -2,6 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
+import { useHasPending } from "@/lib/pending";
 import { useUser } from "@/lib/store";
 import { supabase } from "@/lib/supabase";
 
@@ -20,7 +21,9 @@ function Login() {
   // Only follow same-site paths.
   const destination = next?.startsWith("/") && !next.startsWith("//") ? next : "/";
   const user = useUser();
-  const [mode, setMode] = useState<"login" | "signup">("login");
+  const params = useSearchParams();
+  const [mode, setMode] = useState<"login" | "signup">(params.get("signup") ? "signup" : "login");
+  const waiting = useHasPending();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -44,14 +47,21 @@ function Login() {
     setBusy(false);
     if (error) return setError(error.message);
     // With email confirmation on, sign-up returns no session until the link is clicked.
-    if (mode === "signup" && !data.session) setMessage("Check your email to confirm your account, then log in.");
+    if (mode === "signup" && !data.session)
+      setMessage(
+        waiting
+          ? "Check your email to confirm your account, then log in here. Your league will be waiting."
+          : "Check your email to confirm your account, then log in.",
+      );
   }
 
   return (
     <main className="narrow">
       <h1>{mode === "login" ? "Log in." : "Create an account."}</h1>
       <p className="lede">
-        {mode === "login"
+        {waiting
+          ? "Your league is uploaded and waiting. Create a free account to see its analytics."
+          : mode === "login"
           ? "To add seasons and tag players. Viewing a shared league doesn't need an account."
           : "Your seasons belong to your account. Anyone you share a link with can view without one."}
       </p>

@@ -2,15 +2,17 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { plural } from "@/components/Results";
 import { loadExport, type LeagueData } from "@/lib/parse";
+import { clearPending, getPending, setPending } from "@/lib/pending";
 import { carriedTags, fingerprintOf, groupByLeague, saveSeason, tagsFor, useMySeasons, useUser } from "@/lib/store";
 
 export default function UploadPage() {
   const router = useRouter();
   const user = useUser();
-  const seasons = useMySeasons() ?? [];
+  const mine = useMySeasons();
+  const seasons = mine ?? [];
   const leagues = groupByLeague(seasons);
 
   const [data, setData] = useState<LeagueData | null>(null);
@@ -26,6 +28,25 @@ export default function UploadPage() {
   );
   const defaultSeasonName = `Season ${(existingLeague?.seasons.length ?? 0) + 1}`;
   const duplicate = data && seasons.find((s) => s.fingerprint === fingerprintOf(data));
+
+  // Uploaded before signing up: once there's an account, save it and go straight in.
+  const finishing = useRef(false);
+  const [finishError, setFinishError] = useState<string | null>(null);
+  useEffect(() => {
+    const pending = getPending();
+    // Waits for their existing seasons, so returning players keep their tags.
+    if (!user || !mine || !pending || finishing.current) return;
+    finishing.current = true;
+    saveSeason({ ...pending, tags: tagsFor(pending.data, carriedTags(mine)) })
+      .then((season) => {
+        clearPending();
+        router.replace(`/seasons/${season.id}`);
+      })
+      .catch((err) => {
+        finishing.current = false;
+        setFinishError(`Couldn't save: ${err instanceof Error ? err.message : "please try again."}`);
+      });
+  }, [user, mine, router]);
 
   async function handleFiles(list: FileList | null) {
     if (!list?.length) return;
@@ -45,6 +66,12 @@ export default function UploadPage() {
   async function save(e: React.FormEvent) {
     e.preventDefault();
     if (!data || !leagueName.trim() || saving) return;
+    // No account yet: hold onto the upload and create one first.
+    if (!user) {
+      setPending({ leagueName: leagueName.trim(), seasonName: seasonName?.trim() || defaultSeasonName, data });
+      router.push("/login?next=/upload&signup=1");
+      return;
+    }
     setSaving(true);
     try {
       const season = await saveSeason({
@@ -62,14 +89,11 @@ export default function UploadPage() {
   }
 
   if (user === undefined) return null;
-  if (user === null) {
+  if (user && getPending()) {
     return (
       <main>
-        <h1>Log in to add a season.</h1>
-        <p className="lede">Seasons belong to the account that uploads them. Anyone you share the link with can view without an account.</p>
-        <div className="empty">
-          <Link href="/login?next=/upload" className="button">Log in or sign up</Link>
-        </div>
+        <h1>Saving your league…</h1>
+        {finishError && <p className="error">{finishError}</p>}
       </main>
     );
   }
@@ -123,7 +147,9 @@ export default function UploadPage() {
           {error && <p className="error">{error}</p>}
 
           <div className="actions">
-            <button className="button" type="submit" disabled={saving}>{saving ? "Saving…" : "Save and tag players"}</button>
+            <button className="button" type="submit" disabled={saving}>
+              {saving ? "Saving…" : user ? "Save and tag players" : "Continue"}
+            </button>
             <button className="button ghost" type="button" onClick={() => setData(null)}>
               Choose a different file
             </button>
@@ -135,7 +161,7 @@ export default function UploadPage() {
 
   return (
     <main>
-      <h1>Add a season.</h1>
+      <h1>{user ? "Add a season." : "Analyze your league."}</h1>
       <p className="lede">
         Drop in the .zip export from Music League. Each export is one season.
       </p>
@@ -168,7 +194,11 @@ export default function UploadPage() {
       </label>
 
       {error && <p className="error">{error}</p>}
-      <p className="privacy">Saved to your account. Anyone with a season&apos;s link can view it.</p>
+      <p className="privacy">
+        {user
+          ? "Saved to your account. Anyone with a season's link can view it."
+          : "Next you'll create a free account to see your league's analytics."}
+      </p>
     </main>
   );
 }
