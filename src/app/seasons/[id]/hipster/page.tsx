@@ -4,19 +4,19 @@ import { useParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import SeasonHeader, { SeasonNotFound } from "@/components/SeasonHeader";
 import { compact, computeHipster, type PlayerPop, type PopSong } from "@/lib/hipster";
-import { applyMerges, EMPTY_TAGS, setSeasonPopularity, useTagsFor, useSeasons, type Season } from "@/lib/store";
+import { applyMerges, EMPTY_TAGS, setSeasonPopularity, useCanEdit, useSeason, type Season } from "@/lib/store";
 
 export default function HipsterPage() {
   const { id } = useParams<{ id: string }>();
-  const seasons = useSeasons();
-  const season = seasons?.find((s) => s.id === id);
-  const tags = useTagsFor(season) ?? EMPTY_TAGS;
+  const season = useSeason(id);
+  const canEdit = useCanEdit(season);
+  const tags = season?.tags ?? EMPTY_TAGS;
   const stats = useMemo(
     () => (season?.popularity ? computeHipster(applyMerges(season.data, tags), season.popularity) : null),
     [season, tags],
   );
 
-  if (!seasons) return null;
+  if (season === undefined) return null;
   if (!season) return <SeasonNotFound />;
 
   return (
@@ -26,7 +26,7 @@ export default function HipsterPage() {
       <p className="lede">Who digs for deep cuts and who plays the hits.</p>
 
       {!stats ? (
-        season.published ? (
+        !canEdit ? (
           <section className="empty-card">
             <p className="name">Song popularity hasn&apos;t been looked up for this season</p>
           </section>
@@ -36,7 +36,7 @@ export default function HipsterPage() {
       ) : stats.songs.length === 0 ? (
         <section className="empty-card">
           <p className="name">Last.fm didn&apos;t recognize any of these songs</p>
-          {!season.published && <RefreshButton season={season} />}
+          {canEdit && <RefreshButton season={season} />}
         </section>
       ) : (
         <>
@@ -88,7 +88,7 @@ export default function HipsterPage() {
             Popularity from Last.fm.
             {stats.missing.length > 0 &&
               ` Not found, so left out: ${stats.missing.map((m) => `${m.title} (${m.artists})`).join(", ")}.`}{" "}
-            {!season.published && <RefreshButton season={season} />}
+            {canEdit && <RefreshButton season={season} />}
           </p>
         </>
       )}
@@ -114,7 +114,7 @@ async function fetchPopularity(season: Season) {
   });
   const json = await res.json();
   if (!res.ok) throw new Error(json.error ?? "Couldn't reach Last.fm.");
-  setSeasonPopularity(season.id, json.results);
+  setSeasonPopularity(season, json.results);
 }
 
 function useFetcher(season: Season) {

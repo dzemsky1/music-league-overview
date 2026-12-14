@@ -1,10 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useUser } from "@/lib/store";
+import { supabase } from "@/lib/supabase";
 
 export default function AppHeader() {
   const pathname = usePathname();
+  const router = useRouter();
+  const user = useUser();
+
   return (
     <header className="app-header">
       <div className="app-header-inner">
@@ -19,11 +24,31 @@ export default function AppHeader() {
           <span className="brand-name">League Wrapped</span>
         </Link>
         <nav className="app-nav" aria-label="Main">
-          <Link href="/" className="nav-link" aria-current={pathname === "/" ? "page" : undefined}>
-            Leagues
-          </Link>
-          {pathname !== "/upload" && (
-            <Link href="/upload" className="button small">Add season</Link>
+          {user && (
+            <>
+              <Link href="/" className="nav-link" aria-current={pathname === "/" ? "page" : undefined}>
+                Your leagues
+              </Link>
+              <button
+                type="button"
+                className="nav-link as-button"
+                title={user.email ?? undefined}
+                onClick={async () => {
+                  await supabase().auth.signOut();
+                  router.push("/");
+                }}
+              >
+                Log out
+              </button>
+              {pathname !== "/upload" && (
+                <Link href="/upload" className="button small">Add season</Link>
+              )}
+            </>
+          )}
+          {user === null && pathname !== "/login" && (
+            <Link href={`/login?next=${encodeURIComponent(pathname)}`} className="button small ghost">
+              Log in
+            </Link>
           )}
         </nav>
       </div>

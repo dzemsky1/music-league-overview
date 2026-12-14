@@ -4,7 +4,7 @@ import { usePathname, useParams, useRouter, useSearchParams } from "next/navigat
 import { Suspense, useMemo } from "react";
 import SeasonHeader, { SeasonNotFound } from "@/components/SeasonHeader";
 import { computeProfiles, type PersonPoints, type ProfileSong } from "@/lib/profile";
-import { applyMerges, EMPTY_TAGS, partnerOf, useTagsFor, useSeasons } from "@/lib/store";
+import { applyMerges, EMPTY_TAGS, partnerOf, useSeason } from "@/lib/store";
 
 const LIST = 3;
 
@@ -22,12 +22,11 @@ function Profiles() {
   const router = useRouter();
   const pathname = usePathname();
   const selected = useSearchParams().get("p");
-  const seasons = useSeasons();
-  const season = seasons?.find((s) => s.id === id);
-  const tags = useTagsFor(season) ?? EMPTY_TAGS;
+  const season = useSeason(id);
+  const tags = season?.tags ?? EMPTY_TAGS;
   const profiles = useMemo(() => (season ? computeProfiles(applyMerges(season.data, tags)) : []), [season, tags]);
 
-  if (!seasons) return null;
+  if (season === undefined) return null;
   if (!season) return <SeasonNotFound />;
 
   const p = profiles.find((x) => x.id === selected) ?? profiles[0];

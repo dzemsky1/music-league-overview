@@ -541,3 +541,10 @@ td small { font-weight: 400; color: var(--muted); }
 @keyframes ci-shake { from { transform: rotate(-1.5deg); } to { transform: rotate(1.5deg); } }
 @keyframes ci-slip { 0%, 100% { transform: translateX(-5px) rotate(-4deg); } 50% { transform: translateX(5px) rotate(4deg); } }
 @media (prefers-reduced-motion: reduce) { .couple-art .ci-halo, .couple-art .ci-tail { animation: none !important; } }
+/* Accounts */
+main.narrow { max-width: 480px; }
+.nav-link.as-button { background: none; border: 0; padding: 0; font-family: inherit; cursor: pointer; }
+.app-nav .button.small.ghost { padding: 8px 18px; border: 1.5px solid var(--purple); }
+.import-offer { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.import-offer .actions { gap: 16px; }
+

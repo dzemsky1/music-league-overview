@@ -1,83 +1,29 @@
-import { useMemo, useSyncExternalStore } from "react";
-import publishedSeasons from "@/data/published.json";
+import type { User } from "@supabase/supabase-js";
+import { useEffect, useSyncExternalStore } from "react";
 import type { LeagueData } from "./parse";
+import { supabase, supabaseConfigured } from "./supabase";
 
-/** One uploaded export = one season of a league. Saved in this browser's localStorage. */
+/** One uploaded export = one season of a league. Stored in Supabase; anyone can view, the owner can edit. */
 export type Season = {
   id: string;
+  ownerId: string;
   leagueName: string;
   seasonName: string;
   uploadedAt: string;
   /** Sorted round IDs: identifies the same export if it's uploaded twice. */
   fingerprint: string;
   data: LeagueData;
+  tags: PlayerTags;
   /** Last.fm popularity by Spotify URI (null = not found), fetched once for the Hipster tab. */
   popularity?: Record<string, { listeners: number; playcount: number; url: string } | null>;
-  /** Shipped with the site for everyone to see, read-only. Carries its own tags. */
-  published?: boolean;
-  tags?: PlayerTags;
 };
 
 export type League = { name: string; seasons: Season[] };
 
-/** A localStorage-backed value that React components can subscribe to. */
-function createStore<T>(key: string, empty: T) {
-  const listeners = new Set<() => void>();
-  let cache: { raw: string | null; value: T } | null = null;
-
-  function read(): T {
-    const raw = localStorage.getItem(key);
-    if (cache?.raw !== raw) {
-      let value = empty;
-      try {
-        if (raw) value = JSON.parse(raw);
-      } catch {}
-      cache = { raw, value };
-    }
-    return cache!.value;
-  }
-
-  function write(value: T) {
-    localStorage.setItem(key, JSON.stringify(value));
-    listeners.forEach((l) => l());
-  }
-
-  function subscribe(listener: () => void) {
-    listeners.add(listener);
-    const onStorage = (e: StorageEvent) => e.key === key && listener();
-    window.addEventListener("storage", onStorage);
-    return () => {
-      listeners.delete(listener);
-      window.removeEventListener("storage", onStorage);
-    };
-  }
-
-  /** The current value, or null while rendering on the server. */
-  const use = () => useSyncExternalStore(subscribe, read, () => null);
-
-  return { read, write, use };
-}
-
-const seasonStore = createStore<Season[]>("league-wrapped:seasons", []);
-
-/** Seasons published with the site (src/data/published.json): visible to every visitor, read-only. */
-const PUBLISHED = publishedSeasons as unknown as Season[];
-
-/** Published seasons plus this browser's own, or null while rendering on the server. */
-export function useSeasons(): Season[] | null {
-  const local = seasonStore.use();
-  return useMemo(() => {
-    if (!local) return null;
-    const ids = new Set(PUBLISHED.map((s) => s.id));
-    return [...PUBLISHED, ...local.filter((s) => !ids.has(s.id))];
-  }, [local]);
-}
-
-/* ---------- Player tags: gender and couples, keyed by Music League competitor ID ---------- */
+/* ---------- Player tags: gender, couples and merged accounts, keyed by Music League competitor ID ---------- */
 
 export type Gender = "m" | "f";
 
-/** Tags apply across every league and season, since competitor IDs are per Music League account. */
 export type PlayerTags = {
   genders: Record<string, Gender>;
   /** Each pair is [competitorId, competitorId]; a person is in at most one couple. */
@@ -88,31 +34,272 @@ export type PlayerTags = {
 
 export const EMPTY_TAGS: PlayerTags = { genders: {}, couples: [], merges: {} };
 
-const tagStore = createStore<PlayerTags>("league-wrapped:players", EMPTY_TAGS);
+/* ---------- Auth ---------- */
 
-export const usePlayerTags = tagStore.use;
+type AuthState = { user: User | null; ready: boolean };
+let auth: AuthState = { user: null, ready: false };
+const authListeners = new Set<() => void>();
+let authStarted = false;
 
-/** Tags to use for a season: a published season's own, otherwise this browser's (null on the server). */
-export function useTagsFor(season: Season | undefined): PlayerTags | null {
-  const local = tagStore.use();
-  return season?.published ? (season.tags ?? EMPTY_TAGS) : local;
+function startAuth() {
+  if (authStarted) return;
+  authStarted = true;
+  if (!supabaseConfigured) {
+    console.warn("Supabase isn't configured; treating everyone as signed out.");
+    auth = { user: null, ready: true };
+    queueMicrotask(() => authListeners.forEach((l) => l()));
+    return;
+  }
+  const sb = supabase();
+  const set = (user: User | null) => {
+    if (auth.ready && (user?.id ?? null) === (auth.user?.id ?? null)) return;
+    mine = null;
+    auth = { user, ready: true };
+    authListeners.forEach((l) => l());
+    notify();
+  };
+  sb.auth.getSession().then(({ data }) => set(data.session?.user ?? null));
+  sb.auth.onAuthStateChange((_event, session) => set(session?.user ?? null));
 }
 
-/** The season plus the tags for its players, ready to be published with the site. */
-export function exportSeason(season: Season, tags: PlayerTags): Season {
-  const ids = new Set(season.data.competitors.map((c) => c.id));
+/** The signed-in user: undefined while loading, null when signed out. */
+export function useUser(): User | null | undefined {
+  const state = useSyncExternalStore(
+    (l) => {
+      startAuth();
+      authListeners.add(l);
+      return () => authListeners.delete(l);
+    },
+    () => auth,
+    () => null,
+  );
+  return state?.ready ? state.user : undefined;
+}
+
+/** Whether the signed-in user can edit this season. */
+export function useCanEdit(season: Season | null | undefined) {
+  const user = useUser();
+  return !!season && !!user && user.id === season.ownerId;
+}
+
+/* ---------- Seasons cache ---------- */
+
+type Row = {
+  id: string;
+  owner_id: string;
+  league_name: string;
+  season_name: string;
+  fingerprint: string;
+  data: LeagueData;
+  tags: PlayerTags | null;
+  popularity: Season["popularity"] | null;
+  created_at: string;
+};
+
+const fromRow = (r: Row): Season => ({
+  id: r.id,
+  ownerId: r.owner_id,
+  leagueName: r.league_name,
+  seasonName: r.season_name,
+  uploadedAt: r.created_at,
+  fingerprint: r.fingerprint,
+  data: r.data,
+  tags: { ...EMPTY_TAGS, ...(r.tags ?? {}) },
+  popularity: r.popularity ?? undefined,
+});
+
+/** id -> season (null = not found). */
+const seasons = new Map<string, Season | null>();
+const pending = new Set<string>();
+/** The signed-in user's seasons, or null until loaded. */
+let mine: Season[] | null = null;
+let mineLoading = false;
+let version = 0;
+const listeners = new Set<() => void>();
+function notify() {
+  version++;
+  listeners.forEach((l) => l());
+}
+const subscribe = (l: () => void) => {
+  listeners.add(l);
+  return () => listeners.delete(l);
+};
+const useVersion = () => useSyncExternalStore(subscribe, () => version, () => -1);
+
+function remember(season: Season) {
+  seasons.set(season.id, season);
+  if (mine) {
+    mine = mine.some((s) => s.id === season.id) ? mine.map((s) => (s.id === season.id ? season : s)) : [...mine, season];
+  }
+  notify();
+}
+
+async function loadSeason(id: string) {
+  if (pending.has(id)) return;
+  pending.add(id);
+  const { data, error } = await supabase().from("seasons").select("*").eq("id", id).maybeSingle<Row>();
+  pending.delete(id);
+  // A malformed ID is just "not found".
+  if (error && !/invalid input syntax/i.test(error.message)) console.error(error);
+  seasons.set(id, data ? fromRow(data) : null);
+  notify();
+}
+
+/** One season, readable by anyone. undefined while loading, null when it doesn't exist. */
+export function useSeason(id: string): Season | null | undefined {
+  const v = useVersion();
+  useEffect(() => {
+    if (!seasons.has(id)) loadSeason(id);
+  }, [id]);
+  return v < 0 ? undefined : seasons.get(id);
+}
+
+/** The signed-in user's seasons: undefined while loading, [] when signed out. */
+export function useMySeasons(): Season[] | undefined {
+  const user = useUser();
+  const v = useVersion();
+  useEffect(() => {
+    if (!user || mine || mineLoading) return;
+    mineLoading = true;
+    supabase()
+      .from("seasons")
+      .select("*")
+      .eq("owner_id", user.id)
+      .then(({ data, error }) => {
+        mineLoading = false;
+        if (error) console.error(error);
+        mine = ((data as Row[] | null) ?? []).map(fromRow);
+        mine.forEach((s) => seasons.set(s.id, s));
+        notify();
+      });
+  }, [user, v]);
+  if (user === undefined || v < 0) return undefined;
+  if (user === null) return [];
+  return mine ?? undefined;
+}
+
+/* ---------- Season changes (owner only; the database enforces it) ---------- */
+
+export async function saveSeason(input: {
+  leagueName: string;
+  seasonName: string;
+  data: LeagueData;
+  tags?: PlayerTags;
+  popularity?: Season["popularity"];
+}): Promise<Season> {
+  const { data, error } = await supabase()
+    .from("seasons")
+    .insert({
+      league_name: input.leagueName.trim(),
+      season_name: input.seasonName.trim(),
+      fingerprint: fingerprintOf(input.data),
+      data: input.data,
+      tags: input.tags ?? EMPTY_TAGS,
+      popularity: input.popularity ?? null,
+    })
+    .select("*")
+    .single<Row>();
+  if (error) throw error;
+  const season = fromRow(data);
+  remember(season);
+  return season;
+}
+
+async function update(before: Season, changes: Partial<Row>, after: Season) {
+  remember(after); // optimistic
+  const { error } = await supabase().from("seasons").update(changes).eq("id", before.id);
+  if (error) {
+    remember(before);
+    alert(`Couldn't save: ${error.message}`);
+  }
+}
+
+/** Applies a change to a season's tags and saves it. */
+export function updateTags(season: Season, change: (tags: PlayerTags) => PlayerTags) {
+  const current = seasons.get(season.id) ?? season;
+  const tags = change(current.tags);
+  return update(current, { tags }, { ...current, tags });
+}
+
+export function setSeasonPopularity(season: Season, popularity: NonNullable<Season["popularity"]>) {
+  const current = seasons.get(season.id) ?? season;
+  return update(current, { popularity }, { ...current, popularity });
+}
+
+export async function deleteSeason(season: Season) {
+  const { error } = await supabase().from("seasons").delete().eq("id", season.id);
+  if (error) throw error;
+  seasons.set(season.id, null);
+  if (mine) mine = mine.filter((s) => s.id !== season.id);
+  notify();
+}
+
+/** Tags from the user's other seasons, so a new season starts with returning players already tagged. */
+export function carriedTags(list: Season[]): PlayerTags {
+  return list.reduce<PlayerTags>(
+    (acc, s) => ({
+      genders: { ...s.tags.genders, ...acc.genders },
+      couples: [...acc.couples, ...s.tags.couples.filter((c) => !acc.couples.some((a) => a.some((x) => c.includes(x))))],
+      merges: { ...(s.tags.merges ?? {}), ...(acc.merges ?? {}) },
+    }),
+    EMPTY_TAGS,
+  );
+}
+
+/** Only the tags that involve this season's players. */
+export function tagsFor(data: LeagueData, tags: PlayerTags): PlayerTags {
+  const ids = new Set(data.competitors.map((c) => c.id));
   const merges = Object.fromEntries(Object.entries(tags.merges ?? {}).filter(([from]) => ids.has(from)));
   const inSeason = (id: string) => ids.has(id) || Object.values(merges).includes(id);
   return {
-    ...season,
-    published: true,
-    tags: {
-      genders: Object.fromEntries(Object.entries(tags.genders).filter(([id]) => inSeason(id))),
-      couples: tags.couples.filter((c) => c.some(inSeason)),
-      merges,
-    },
+    genders: Object.fromEntries(Object.entries(tags.genders).filter(([id]) => inSeason(id))),
+    couples: tags.couples.filter((c) => c.some(inSeason)),
+    merges,
   };
 }
+
+/* ---------- Seasons saved in this browser before accounts ---------- */
+
+const LEGACY_SEASONS = "league-wrapped:seasons";
+const LEGACY_TAGS = "league-wrapped:players";
+const LEGACY_DONE = "league-wrapped:imported";
+
+type LegacySeason = { leagueName: string; seasonName: string; data: LeagueData; popularity?: Season["popularity"] };
+
+/** Seasons from the old browser-only version that haven't been imported yet. */
+export function legacySeasons(): LegacySeason[] {
+  if (typeof localStorage === "undefined" || localStorage.getItem(LEGACY_DONE)) return [];
+  try {
+    return JSON.parse(localStorage.getItem(LEGACY_SEASONS) ?? "[]");
+  } catch {
+    return [];
+  }
+}
+
+/** Copies this browser's old seasons (and their tags) into the signed-in account. */
+export async function importLegacy() {
+  let tags: PlayerTags = EMPTY_TAGS;
+  try {
+    tags = { ...EMPTY_TAGS, ...JSON.parse(localStorage.getItem(LEGACY_TAGS) ?? "{}") };
+  } catch {}
+  for (const s of legacySeasons()) {
+    await saveSeason({
+      leagueName: s.leagueName,
+      seasonName: s.seasonName,
+      data: s.data,
+      popularity: s.popularity,
+      tags: tagsFor(s.data, tags),
+    });
+  }
+  localStorage.setItem(LEGACY_DONE, new Date().toISOString());
+}
+
+/** Hides the import offer without importing. */
+export function dismissLegacy() {
+  localStorage.setItem(LEGACY_DONE, "dismissed");
+}
+
+/* ---------- Tag helpers (pure) ---------- */
 
 export function genderOf(tags: PlayerTags, id: string): Gender | null {
   return tags.genders[id] ?? null;
@@ -123,23 +310,19 @@ export function partnerOf(tags: PlayerTags, id: string): string | null {
   return pair ? (pair[0] === id ? pair[1] : pair[0]) : null;
 }
 
-export function setGender(id: string, gender: Gender | null) {
-  const tags = tagStore.read();
+export function withGender(tags: PlayerTags, id: string, gender: Gender | null): PlayerTags {
   const genders = { ...tags.genders };
   if (gender) genders[id] = gender;
   else delete genders[id];
-  tagStore.write({ ...tags, genders });
+  return { ...tags, genders };
 }
 
 /** Pairs id with partnerId (breaking up any existing couples either was in), or uncouples id when partnerId is null. */
-export function setPartner(id: string, partnerId: string | null) {
-  const tags = tagStore.read();
+export function withPartner(tags: PlayerTags, id: string, partnerId: string | null): PlayerTags {
   const couples = tags.couples.filter((c) => !c.includes(id) && (!partnerId || !c.includes(partnerId)));
   if (partnerId && partnerId !== id) couples.push([id, partnerId]);
-  tagStore.write({ ...tags, couples });
+  return { ...tags, couples };
 }
-
-/* ---------- Merged accounts ---------- */
 
 /** The account an ID counts as, after merges. */
 export function resolveId(tags: PlayerTags, id: string): string {
@@ -157,10 +340,9 @@ export function aliasesOf(tags: PlayerTags, id: string): string[] {
   return Object.keys(tags.merges ?? {}).filter((a) => resolveId(tags, a) === id);
 }
 
-/** Counts everything by mergedId as keptId's, everywhere. The kept account keeps its own tags; gaps are filled from the merged one. */
-export function mergePlayers(mergedId: string, keptId: string) {
-  const tags = tagStore.read();
-  if (resolveId(tags, keptId) === mergedId || mergedId === keptId) return;
+/** Counts everything by mergedId as keptId's. The kept account keeps its own tags; gaps are filled from the merged one. */
+export function withMerge(tags: PlayerTags, mergedId: string, keptId: string): PlayerTags {
+  if (resolveId(tags, keptId) === mergedId || mergedId === keptId) return tags;
   const merges = { ...(tags.merges ?? {}), [mergedId]: keptId };
 
   const genders = { ...tags.genders };
@@ -172,14 +354,13 @@ export function mergePlayers(mergedId: string, keptId: string) {
     .map((c) => (keptCoupled ? c : (c.map((x) => (x === mergedId ? keptId : x)) as [string, string])))
     .filter((c) => !c.includes(mergedId) && c[0] !== c[1]);
 
-  tagStore.write({ genders, couples, merges });
+  return { genders, couples, merges };
 }
 
-export function unmergePlayer(mergedId: string) {
-  const tags = tagStore.read();
+export function withoutMerge(tags: PlayerTags, mergedId: string): PlayerTags {
   const merges = { ...(tags.merges ?? {}) };
   delete merges[mergedId];
-  tagStore.write({ ...tags, merges });
+  return { ...tags, merges };
 }
 
 /** The season's data with merged accounts folded into the account they were merged into. */
@@ -207,43 +388,22 @@ export function fingerprintOf(data: LeagueData) {
 }
 
 /** Season start date, taken from its earliest round. */
-export function startedAt(season: Season) {
+export function startedAt(season: Pick<Season, "data" | "uploadedAt">) {
   return season.data.rounds[0]?.created ?? season.uploadedAt;
 }
 
-export function groupByLeague(seasons: Season[]): League[] {
+export function groupByLeague(list: Season[]): League[] {
   const leagues = new Map<string, Season[]>();
-  for (const s of seasons) {
+  for (const s of list) {
     const k = s.leagueName.trim().toLowerCase();
     leagues.set(k, [...(leagues.get(k) ?? []), s]);
   }
   return [...leagues.values()]
-    .map((list) => {
-      const seasons = [...list].sort((a, b) => startedAt(a).localeCompare(startedAt(b)));
-      return { name: seasons[seasons.length - 1].leagueName, seasons };
+    .map((l) => {
+      const sorted = [...l].sort((a, b) => startedAt(a).localeCompare(startedAt(b)));
+      return { name: sorted[sorted.length - 1].leagueName, seasons: sorted };
     })
     .sort((a, b) =>
       startedAt(b.seasons[b.seasons.length - 1]).localeCompare(startedAt(a.seasons[a.seasons.length - 1])),
     );
-}
-
-export function saveSeason(input: Omit<Season, "id" | "uploadedAt" | "fingerprint">): Season {
-  const season: Season = {
-    ...input,
-    leagueName: input.leagueName.trim(),
-    seasonName: input.seasonName.trim(),
-    id: crypto.randomUUID(),
-    uploadedAt: new Date().toISOString(),
-    fingerprint: fingerprintOf(input.data),
-  };
-  seasonStore.write([...seasonStore.read(), season]);
-  return season;
-}
-
-export function setSeasonPopularity(id: string, popularity: NonNullable<Season["popularity"]>) {
-  seasonStore.write(seasonStore.read().map((s) => (s.id === id ? { ...s, popularity } : s)));
-}
-
-export function deleteSeason(id: string) {
-  seasonStore.write(seasonStore.read().filter((s) => s.id !== id));
 }
