@@ -323,7 +323,7 @@ function SlideView({
             {slide.title}
           </h1>
           <p className="w-table-label w-in" style={at(2)}>
-            Thick as thieves
+            {slide.labels?.[0] ?? "Thick as thieves"}
           </p>
           <ol className="w-list w-pairs">
             {slide.top.map((r, i) => (
@@ -335,7 +335,7 @@ function SlideView({
             ))}
           </ol>
           <p className="w-table-label w-in" style={at(5)}>
-            Barely on speaking terms
+            {slide.labels?.[1] ?? "Barely on speaking terms"}
           </p>
           <ol className="w-list w-pairs cold">
             {slide.bottom.map((r, i) => (

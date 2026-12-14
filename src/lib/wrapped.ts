@@ -5,6 +5,7 @@ import { computeCouples } from "./couples";
 import { computeSongs, genreName, UNKNOWN_GENRE, type Song, type SongInfoMap } from "./songs";
 import { computeOverview, timingLine } from "./overview";
 import { computeVotingPairs, supportFor } from "./pairs";
+import { computeProfiles } from "./profile";
 import { computeStats } from "./stats";
 import { applyMerges, type PlayerTags, type Season } from "./store";
 
@@ -61,7 +62,7 @@ export type Slide = (
       detail: string;
     }
   | { kind: "list"; theme: Theme; eyebrow: string; title: string; rows: ListRow[]; fx?: Fx }
-  | { kind: "pairs"; theme: Theme; eyebrow: string; title: string; top: ListRow[]; bottom: ListRow[] }
+  | { kind: "pairs"; theme: Theme; eyebrow: string; title: string; top: ListRow[]; bottom: ListRow[]; labels?: [string, string] }
   | {
       kind: "outro";
       theme: Theme;
@@ -227,6 +228,53 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
         top: ranked.slice(0, n).map(row),
         bottom: ranked.slice(-n).reverse().map(row),
       });
+    }
+
+    // Taste: how alike two players voted on everyone else's songs.
+    const taste = computeProfiles(data)
+      .flatMap((p) => p.taste.filter((t) => p.id < t.id).map((t) => ({ names: [p.name, t.name], ids: [p.id, t.id], match: t.match })))
+      .sort((a, b) => b.match - a.match || a.names.join().localeCompare(b.names.join()));
+    if (taste.length >= 2) {
+      const twins = taste[0];
+      const opposites = taste[taste.length - 1];
+      slides.push({
+        kind: "reveal",
+        theme: "lagoon",
+        icon: "locked",
+        eyebrow: "Taste twins",
+        headline: twins.names.join(" & "),
+        detail: `${twins.match}% taste match. Same ballot, different names.`,
+      });
+      slides.push({
+        kind: "reveal",
+        theme: "storm",
+        icon: "opposites",
+        eyebrow: "Polar opposites",
+        headline: opposites.names.join(" & "),
+        detail: `${opposites.match}% taste match. Their ballots rarely agreed.`,
+      });
+      if (taste.length >= 6) {
+        // Nobody appears twice within a list, unless there aren't enough people to go around.
+        const pick = (list: typeof taste) => {
+          const used = new Set<string>();
+          const out: typeof taste = [];
+          for (const t of list) if (out.length < 3 && !t.ids.some((id) => used.has(id))) { out.push(t); t.ids.forEach((id) => used.add(id)); }
+          for (const t of list) if (out.length < 3 && !out.includes(t)) out.push(t);
+          return out;
+        };
+        const top = pick(taste);
+        const bottom = pick([...taste].reverse().filter((t) => !top.includes(t))).sort((a, b) => a.match - b.match);
+        const row = (t: (typeof taste)[number]) => ({ name: t.names.join(" & "), value: `${t.match}%` });
+        slides.push({
+          kind: "pairs",
+          theme: "lagoon",
+          eyebrow: "Taste match",
+          title: "Most and least alike",
+          labels: ["Same wavelength", "Different planets"],
+          top: top.map(row),
+          bottom: bottom.map(row),
+        });
+      }
     }
   }
 
