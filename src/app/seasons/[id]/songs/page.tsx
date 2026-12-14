@@ -103,27 +103,10 @@ function SongsReport({ stats, season, canEdit }: { stats: SongStats; season: Sea
           <div className="chart-head">
             <div>
               <p className="chart-title">Songs submitted, by genre</p>
-              <p className="sub">With the average points each genre&apos;s songs scored.</p>
+              <p className="sub">With the average points each genre&apos;s songs scored. Click a genre to see its songs.</p>
             </div>
           </div>
-          <div className="hchart genre-chart">
-            <div className="hrow head">
-              <span />
-              <span />
-              <span className="hval">Songs</span>
-              <span className="hval">Pts/song</span>
-            </div>
-            {stats.genres.map((g) => (
-              <div key={g.genre} className="hrow">
-                <span className="hname">{genreName(g.genre)}</span>
-                <span className="htrack">
-                  <span className="hbar" style={{ width: `${(g.songs / stats.genres[0].songs) * 100}%`, background: colorOf(g.genre) }} />
-                </span>
-                <span className="hval">{g.songs}</span>
-                <span className="hval">{one(g.avgPoints)}</span>
-              </div>
-            ))}
-          </div>
+          <GenreChart stats={stats} colorOf={colorOf} />
         </div>
       </section>
 
@@ -248,6 +231,58 @@ function SongsReport({ stats, season, canEdit }: { stats: SongStats; season: Sea
         {canEdit && <RefreshButton season={season} />}
       </p>
     </>
+  );
+}
+
+function GenreChart({ stats, colorOf }: { stats: SongStats; colorOf: (g: string) => string }) {
+  const [open, setOpen] = useState<string | null>(null);
+  const most = stats.genres[0]?.songs ?? 1;
+  return (
+    <div className="hchart genre-chart">
+      <div className="hrow head">
+        <span />
+        <span />
+        <span className="hval">Songs</span>
+        <span className="hval">Pts/song</span>
+      </div>
+      {stats.genres.map((g) => {
+        const isOpen = open === g.genre;
+        const songs = stats.songs.filter((s) => s.genre === g.genre).sort((a, b) => b.points - a.points);
+        return (
+          <div key={g.genre} className={`genre-item${isOpen ? " open" : ""}`}>
+            <button type="button" className="hrow genre-row" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : g.genre)}>
+              <span className="hname">
+                <svg className="chev" width="10" height="10" viewBox="0 0 10 10" aria-hidden>
+                  <path d="M3 1.5L6.5 5 3 8.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                {genreName(g.genre)}
+              </span>
+              <span className="htrack">
+                <span className="hbar" style={{ width: `${(g.songs / most) * 100}%`, background: colorOf(g.genre) }} />
+              </span>
+              <span className="hval">{g.songs}</span>
+              <span className="hval">{one(g.avgPoints)}</span>
+            </button>
+            {isOpen && (
+              <ol className="genre-songs">
+                {songs.map((s) => (
+                  <li key={s.uri + s.submitterId}>
+                    <span className="gs-title">
+                      <strong>{s.title}</strong>
+                      <span className="sub">
+                        {s.artists} · from {s.submitter}
+                        {s.year ? ` · ${s.year}` : ""}
+                      </span>
+                    </span>
+                    <span className="gs-pts">{s.points} {Math.abs(s.points) === 1 ? "pt" : "pts"}</span>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
+        );
+      })}
+    </div>
   );
 }
 
