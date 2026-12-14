@@ -722,3 +722,31 @@ main.narrow { max-width: 480px; }
 .gs-title { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .gs-title .sub { font-size: 12px; }
 .gs-pts { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* Player stats: at a glance */
+.glance { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 28px; }
+.glance-card { position: relative; border-radius: 20px; padding: 20px 22px; display: flex; flex-direction: column; gap: 2px; background: var(--tint); }
+.glance-icon { position: absolute; top: 18px; right: 18px; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: #fff; color: var(--tone); }
+.glance-label { font-size: 13px; font-weight: 700; color: var(--tone); margin-right: 52px; }
+.glance-name {
+  align-self: flex-start; margin-right: 52px; margin-top: 2px; padding: 0; border: 0; background: none; cursor: pointer;
+  font-family: inherit; font-size: 24px; font-weight: 800; line-height: 1.2; color: var(--text); text-align: left; overflow-wrap: anywhere;
+  text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; transition: text-decoration-color 0.15s;
+}
+.glance-name:hover { text-decoration-color: var(--tone); }
+.glance-name:focus-visible { outline: 2px solid var(--tone); outline-offset: 2px; border-radius: 4px; }
+.glance-detail { font-size: 14px; color: var(--muted); font-weight: 500; }
+.tone-grape { --tint: #f5eafb; --tone: #8a00ab; }
+.tone-teal { --tint: #e3f5ef; --tone: #00775f; }
+.tone-orange { --tint: #fff0e6; --tone: #c24e12; }
+.tone-blue { --tint: #e8f1fd; --tone: #1a63c2; }
+@media (max-width: 640px) { .glance { grid-template-columns: 1fr; } }
+
+/* Player stats: the three numbers as one strip */
+.profile-stats.strip { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; background: var(--card); border-radius: 20px; }
+.profile-stats.strip .tile { background: none; border-radius: 0; }
+.profile-stats.strip .tile + .tile { border-left: 1px solid var(--line); }
+@media (max-width: 640px) {
+  .profile-stats.strip { grid-template-columns: 1fr; }
+  .profile-stats.strip .tile + .tile { border-left: 0; border-top: 1px solid var(--line); }
+}

@@ -2,6 +2,7 @@
 
 import { usePathname, useParams, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useMemo } from "react";
+import AwardIcon from "@/components/AwardIcon";
 import SeasonHeader, { SeasonNotFound } from "@/components/SeasonHeader";
 import { computeProfiles, type PersonPoints, type ProfileSong, type TasteMatch } from "@/lib/profile";
 import { applyMerges, EMPTY_TAGS, partnerOf, useSeason } from "@/lib/store";
@@ -61,8 +62,16 @@ function Profiles() {
         {p.best ? `. Best moment: ${ordinal(p.best.place)} place in ${p.best.roundName}.` : "."}
       </p>
 
+      <Glance
+        twin={p.taste[0]}
+        opposite={p.taste.length > 1 ? p.taste[p.taste.length - 1] : undefined}
+        fan={p.gotFrom[0]}
+        critic={p.gotFrom.length > 1 ? p.gotFrom[p.gotFrom.length - 1] : undefined}
+        onPick={(id) => router.replace(`${pathname}?p=${id}`, { scroll: false })}
+      />
+
       <section>
-        <div className="profile-stats">
+        <div className="profile-stats strip">
           <Stat label="Final place" value={ordinal(p.place)} sub={`of ${p.players} players`} />
           <Stat
             label="Voting speed"
@@ -142,6 +151,45 @@ function Profiles() {
         </div>
       </section>
     </main>
+  );
+}
+
+/** The four people who say the most about a player, up top. */
+function Glance({
+  twin,
+  opposite,
+  fan,
+  critic,
+  onPick,
+}: {
+  twin?: TasteMatch;
+  opposite?: TasteMatch;
+  fan?: PersonPoints;
+  critic?: PersonPoints;
+  onPick: (id: string) => void;
+}) {
+  const cards = [
+    twin && { tone: "grape", icon: "conforming" as const, label: "Taste twin", id: twin.id, name: twin.name, detail: `${twin.match}% match` },
+    opposite && { tone: "teal", icon: "opposites" as const, label: "Least similar taste", id: opposite.id, name: opposite.name, detail: `${opposite.match}% match` },
+    fan && { tone: "orange", icon: "fan" as const, label: "Biggest fan", id: fan.id, name: fan.name, detail: `Gave them ${plural(fan.points, "point")}` },
+    critic && { tone: "blue", icon: "downvote" as const, label: "Toughest critic", id: critic.id, name: critic.name, detail: `Gave them ${plural(critic.points, "point")}` },
+  ].filter((c) => !!c);
+  if (!cards.length) return null;
+  return (
+    <section className="glance" aria-label="At a glance">
+      {cards.map((c) => (
+        <div key={c.label} className={`glance-card tone-${c.tone}`}>
+          <span className="glance-icon" aria-hidden>
+            <AwardIcon name={c.icon} size={22} />
+          </span>
+          <span className="glance-label">{c.label}</span>
+          <button type="button" className="glance-name" onClick={() => onPick(c.id)} title={`See ${c.name}'s stats`}>
+            {c.name}
+          </button>
+          <span className="glance-detail">{c.detail}</span>
+        </div>
+      ))}
+    </section>
   );
 }
 
