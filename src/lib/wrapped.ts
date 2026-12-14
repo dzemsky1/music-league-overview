@@ -450,18 +450,6 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
       detail: `${timingLine(o.procrastinator, "last")} Deadlines are a suggestion.`,
     });
   }
-  const loyalist = season.songInfo ? computeSongs(data, season.songInfo).loyalist : null;
-  if (loyalist) {
-    superlatives.push({
-      kind: "reveal",
-      theme: "candy",
-      icon: "target",
-      fx: "rings",
-      eyebrow: "Genre loyalist",
-      headline: loyalist.name,
-      detail: `${Math.round(loyalist.topShare * 100)}% of their songs were ${genreName(loyalist.topGenre)}. They know what they like.`,
-    });
-  }
   if (superlatives.length) {
     slides.push({
       kind: "section",
