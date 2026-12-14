@@ -5,6 +5,8 @@ import { computeCouples } from "@/lib/couples";
 import { computeSongs, genreName } from "@/lib/songs";
 import { computeOverview, timingLine } from "@/lib/overview";
 import { computeVotingPairs, supportFor } from "@/lib/pairs";
+import { computeTastePairs } from "@/lib/profile";
+import { computeStats } from "@/lib/stats";
 import { applyMerges, type Season } from "@/lib/store";
 import { fmt, signed } from "./DirectionDetail";
 import AwardIcon, { AWARDS } from "./AwardIcon";
@@ -81,6 +83,17 @@ function awardTiles(
 ): Tile[] {
   const tiles: Tile[] = [];
 
+  // The season's best song; ties go to the song more people voted for.
+  const best = [...computeStats(data).ranked].sort((a, b) => b.points - a.points || b.voters - a.voters);
+  if (best[0] && best[0].points > 0) {
+    const tied = best.filter((s) => s.points === best[0].points).length > 1;
+    tiles.push({
+      label: "Song of the season",
+      winner: shortTitle(best[0].title),
+      detail: `${best[0].submitter}'s pick. ${plural(best[0].points, "point")}${tied ? ", tied for the most" : ""}.`,
+    });
+  }
+
   // Season awards, only on this page.
   if (o.controversial) {
     const c = o.controversial;
@@ -129,12 +142,22 @@ function awardTiles(
     });
   }
   // One headline from each tab.
-  const couple = computeCouples(data, tags)[0];
+  const couples = computeCouples(data, tags);
+  const couple = couples[0];
   tiles.push(
     couple
-      ? { label: "Biggest cheaters", winner: couple.names.join(" & "), detail: `${couple.verdict}. ${signed(couple.totalExcess)} extra points.` }
+      ? { label: "Biggest cheaters", winner: couple.names.join(" & "), detail: `${signed(couple.totalExcess)} extra points to each other.` }
       : { label: "Biggest cheaters", winner: "Locked", detail: "Tag couples to unlock.", locked: true },
   );
+  // Needs two couples, so it's never the same couple as the cheaters.
+  if (couples.length >= 2) {
+    const honest = couples[couples.length - 1];
+    tiles.push({
+      label: "Most honest couple",
+      winner: honest.names.join(" & "),
+      detail: `${signed(honest.totalExcess)} extra points to each other.`,
+    });
+  }
 
   const pairs = computeVotingPairs(data, tags);
   const oneWay = pairs.oneWay;
@@ -155,6 +178,14 @@ function awardTiles(
       detail: `Gave them ${plural(fan.given, "point")} over the season.`,
     });
   }
+  const mutual = [...pairs.mutual].sort((a, b) => b.given - a.given || b.excess - a.excess)[0];
+  if (mutual) {
+    tiles.push({
+      label: "Mutual admiration society",
+      winner: mutual.names.join(" & "),
+      detail: `${plural(mutual.given, "point")} back and forth.`,
+    });
+  }
   // Fewest points one player gave another; among ties, the snub furthest below what everyone else gave.
   const cold = [...oneWay].sort((a, b) => a.given - b.given || a.excess - b.excess)[0];
   if (cold && cold !== fan) {
@@ -163,6 +194,14 @@ function awardTiles(
       winner: `${cold.voterName} → ${cold.partnerName}`,
       detail: `Gave them ${plural(cold.given, "point")} over ${plural(cold.rounds, "round")}. Everyone else averaged ${fmt(cold.expected)}.`,
     });
+  }
+
+  const taste = computeTastePairs(data);
+  if (taste.length >= 2) {
+    const twins = taste[0];
+    const opposites = taste[taste.length - 1];
+    tiles.push({ label: "Taste twins", winner: twins.names.join(" & "), detail: `${twins.match}% taste match. They vote alike.` });
+    tiles.push({ label: "Polar opposites", winner: opposites.names.join(" & "), detail: `${opposites.match}% taste match. Their ballots rarely agree.` });
   }
 
   if (season.songInfo) {

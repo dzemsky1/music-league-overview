@@ -203,4 +203,9 @@ export const AWARDS: Record<string, { icon: AwardIconName; tone: AwardTone }> = 
   "Fresh ears": { icon: "sparkles", tone: "green" },
   "Biggest hipster": { icon: "hipster", tone: "teal" },
   "Basic Bitch": { icon: "basic", tone: "gold" },
+  "Song of the season": { icon: "trophy", tone: "gold" },
+  "Mutual admiration society": { icon: "couple", tone: "pink" },
+  "Most honest couple": { icon: "sparkles", tone: "blue" },
+  "Taste twins": { icon: "conforming", tone: "grape" },
+  "Polar opposites": { icon: "opposites", tone: "teal" },
 };
