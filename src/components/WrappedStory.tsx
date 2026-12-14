@@ -64,8 +64,6 @@ export default function WrappedStory({
           </svg>
         </Link>
 
-        {/* The cover gets music notes instead of shapes. */}
-        {slide.kind !== "cover" && <Shapes seed={index} />}
 
         {/* Tap zones: left third goes back, the rest goes forward. */}
         <button
@@ -349,28 +347,4 @@ function SlideView({
         </div>
       );
   }
-}
-
-/** Soft floating shapes behind the text; a new arrangement every slide. */
-function Shapes({ seed }: { seed: number }) {
-  const r = (n: number) => {
-    const x = Math.sin(seed * 97.13 + n * 13.7) * 10000;
-    return x - Math.floor(x);
-  };
-  return (
-    <div className="wrapped-shapes" aria-hidden>
-      {[0, 1, 2].map((n) => (
-        <span
-          key={`${seed}-${n}`}
-          className={`w-shape s${n}`}
-          style={{
-            left: `${-10 + r(n) * 80}%`,
-            top: `${-10 + r(n + 5) * 80}%`,
-            width: `${40 + r(n + 9) * 50}%`,
-            animationDelay: `${-r(n + 3) * 6}s`,
-          }}
-        />
-      ))}
-    </div>
-  );
 }

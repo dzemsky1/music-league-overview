@@ -464,10 +464,6 @@ td small { font-weight: 400; color: var(--muted); }
 
 .wrapped-hint { position: absolute; bottom: 28px; left: 0; right: 0; text-align: center; z-index: 2; pointer-events: none; font-size: 14px; font-weight: 700; opacity: 0.8; animation: w-pulse 1.6s ease-in-out infinite; }
 
-.wrapped-shapes { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
-.w-shape { position: absolute; aspect-ratio: 1; border-radius: 50%; background: var(--shape); animation: w-float 9s ease-in-out infinite alternate, w-shape-in 0.8s ease-out both; }
-.w-shape.s1 { border-radius: 38% 62% 55% 45% / 45% 40% 60% 55%; }
-.w-shape.s2 { border-radius: 24px; transform: rotate(18deg); }
 
 /* Entrances, staggered by --i */
 .w-in { animation: w-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i) * 0.18s + 0.1s); }
@@ -480,8 +476,6 @@ td small { font-weight: 400; color: var(--muted); }
 @keyframes w-reveal { from { opacity: 0; transform: scale(1.35); filter: blur(10px); } to { opacity: 1; transform: none; filter: none; } }
 @keyframes w-rise { from { opacity: 0; transform: translateY(60px); } to { opacity: 1; transform: none; } }
 @keyframes w-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes w-float { from { translate: 0 0; scale: 1; } to { translate: 6% -8%; scale: 1.12; } }
-@keyframes w-shape-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes w-pulse { 50% { opacity: 0.4; } }
 
 @media (prefers-reduced-motion: reduce) {

@@ -258,6 +258,85 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
     }
   }
 
+  /* ---- Your sound: genres, eras, hipsters ---- */
+  if (season.songInfo) {
+    const st = computeSongs(data, season.songInfo);
+    const top = st.genres.find((g) => g.genre !== UNKNOWN_GENRE);
+    if (top) {
+      slides.push({
+        kind: "section",
+        theme: "lagoon",
+        icon: "genre",
+        eyebrow: nextPart(),
+        title: "Your sound",
+        line: "Genres, eras, deep cuts and hits. Here's what this league actually listens to.",
+      });
+      slides.push({
+        kind: "number",
+        theme: "candy",
+        eyebrow: "This league's genre",
+        value: `${Math.round(top.share * 100)}%`,
+        unit: `of songs were ${genreName(top.genre)}`,
+        detail: st.genres.length > 2 ? `Then ${st.genres.filter((g) => g !== top && g.genre !== UNKNOWN_GENRE).slice(0, 2).map((g) => genreName(g.genre)).join(" and ")}.` : "",
+      });
+      if (st.bestGenre) {
+        slides.push({
+          kind: "reveal",
+          theme: "sunset",
+          icon: "genre",
+          fx: "sparkle",
+          eyebrow: "What actually scored",
+          headline: genreName(st.bestGenre.genre),
+          detail: `${one(st.bestGenre.avgPoints)} points per song. The average song got ${one(st.avgPoints)}.`,
+        });
+      }
+      if (st.loyalist) {
+        slides.push({
+          kind: "reveal",
+          theme: "grape",
+          icon: "genre",
+          fx: "rings",
+          eyebrow: "Genre loyalist",
+          headline: st.loyalist.name,
+          detail: `${Math.round(st.loyalist.topShare * 100)}% of their songs were ${genreName(st.loyalist.topGenre)}. They know what they like.`,
+        });
+      }
+      if (st.oldSoul) {
+        slides.push({
+          kind: "reveal",
+          theme: "gold",
+          icon: "vinyl",
+          fx: "vinyl",
+          eyebrow: "Old soul",
+          headline: st.oldSoul.name,
+          detail: `Their typical song came out in ${st.oldSoul.era}. They don't make 'em like they used to.`,
+        });
+      }
+      if (st.hipster) {
+        slides.push({
+          kind: "reveal",
+          theme: "night",
+          icon: "hipster",
+          fx: "zzz",
+          eyebrow: "Biggest hipster",
+          headline: st.hipster.name,
+          detail: "The deepest cuts in the league. You probably haven't heard of them.",
+        });
+      }
+      if (st.basic) {
+        slides.push({
+          kind: "reveal",
+          theme: "lemon",
+          icon: "basic",
+          fx: "radio",
+          eyebrow: "Most basic",
+          headline: st.basic.name,
+          detail: "The biggest hits in the league. Pumpkin spice energy.",
+        });
+      }
+    }
+  }
+
   /* ---- Superlatives ---- */
   const superlatives: Slide[] = [];
   if (o.controversial) {
@@ -339,85 +418,6 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
       line: "A few more honors. Some of them are compliments.",
     });
     slides.push(...superlatives);
-  }
-
-  /* ---- Your sound: genres, eras, hipsters ---- */
-  if (season.songInfo) {
-    const st = computeSongs(data, season.songInfo);
-    const top = st.genres.find((g) => g.genre !== UNKNOWN_GENRE);
-    if (top) {
-      slides.push({
-        kind: "section",
-        theme: "lagoon",
-        icon: "genre",
-        eyebrow: nextPart(),
-        title: "Your sound",
-        line: "Genres, eras, deep cuts and hits. Here's what this league actually listens to.",
-      });
-      slides.push({
-        kind: "number",
-        theme: "candy",
-        eyebrow: "This league's genre",
-        value: `${Math.round(top.share * 100)}%`,
-        unit: `of songs were ${genreName(top.genre)}`,
-        detail: st.genres.length > 2 ? `Then ${st.genres.filter((g) => g !== top && g.genre !== UNKNOWN_GENRE).slice(0, 2).map((g) => genreName(g.genre)).join(" and ")}.` : "",
-      });
-      if (st.bestGenre) {
-        slides.push({
-          kind: "reveal",
-          theme: "sunset",
-          icon: "genre",
-          fx: "sparkle",
-          eyebrow: "What actually scored",
-          headline: genreName(st.bestGenre.genre),
-          detail: `${one(st.bestGenre.avgPoints)} points per song. The average song got ${one(st.avgPoints)}.`,
-        });
-      }
-      if (st.loyalist) {
-        slides.push({
-          kind: "reveal",
-          theme: "grape",
-          icon: "genre",
-          fx: "rings",
-          eyebrow: "Genre loyalist",
-          headline: st.loyalist.name,
-          detail: `${Math.round(st.loyalist.topShare * 100)}% of their songs were ${genreName(st.loyalist.topGenre)}. They know what they like.`,
-        });
-      }
-      if (st.oldSoul) {
-        slides.push({
-          kind: "reveal",
-          theme: "gold",
-          icon: "vinyl",
-          fx: "vinyl",
-          eyebrow: "Old soul",
-          headline: st.oldSoul.name,
-          detail: `Their typical song came out in ${st.oldSoul.era}. They don't make 'em like they used to.`,
-        });
-      }
-      if (st.hipster) {
-        slides.push({
-          kind: "reveal",
-          theme: "night",
-          icon: "hipster",
-          fx: "zzz",
-          eyebrow: "Biggest hipster",
-          headline: st.hipster.name,
-          detail: "The deepest cuts in the league. You probably haven't heard of them.",
-        });
-      }
-      if (st.basic) {
-        slides.push({
-          kind: "reveal",
-          theme: "lemon",
-          icon: "basic",
-          fx: "radio",
-          eyebrow: "Most basic",
-          headline: st.basic.name,
-          detail: "The biggest hits in the league. Pumpkin spice energy.",
-        });
-      }
-    }
   }
 
   /* ---- Outro ---- */
