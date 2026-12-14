@@ -77,8 +77,7 @@ export default function PairsPage() {
       <CouplesCheating couples={couples} seasonId={season.id} />
 
       <section>
-        <h2>Everyone vs. everyone</h2>
-        <p className="sub wrap board-desc">Each square is the extra points the player on the left gave the player on top, compared with what was expected.</p>
+        <h2>Who favors whom</h2>
         <Heatmap players={players} directions={pairs.oneWay} />
       </section>
     </main>
