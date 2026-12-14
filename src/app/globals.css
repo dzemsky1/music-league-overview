@@ -924,3 +924,25 @@ main.narrow { max-width: 480px; }
 }
 .select:hover { border-color: var(--purple); }
 .select:focus-visible { outline: 2px solid var(--purple); outline-offset: 2px; }
+
+/* Phones: each bar row puts its name on its own line, so the bar gets the full width */
+@media (max-width: 640px) {
+  .chart-card { padding: 20px 16px; }
+  .hchart .hrow { grid-template-columns: minmax(0, 1fr) 44px; padding: 4px 0; }
+  .hchart .hrow > .hname { grid-column: 1 / -1; padding: 0 0 4px; }
+  .hchart .hrow > .htrack { grid-column: 1; height: 16px; align-self: center; }
+  .hchart .hrow > .hval { padding: 0; align-self: center; line-height: 16px; }
+  .hchart.genre-chart .hrow { grid-template-columns: minmax(0, 1fr) 40px 60px; }
+  .genre-chart .hrow.head > span:first-child { display: none; }
+  .top-songs .hname { line-height: 1.3; }
+  /* Heatmaps fit the screen: a narrow name column and cells that shrink */
+  .heatmap-card { padding: 20px 16px; }
+  .heatmap { grid-template-columns: 58px repeat(var(--cols), minmax(0, 1fr)) !important; padding-right: 28px; min-width: 0; gap: 2px; }
+  .hm-row { font-size: 11px; padding-right: 6px; max-width: 58px; }
+  .hm-col { height: 72px; }
+  .hm-col span { font-size: 11px; }
+  .hm-cell { border-radius: 3px; }
+  .hm-heart { font-size: 10px; }
+}
+.pill-toggle button { white-space: nowrap; }
+.board-title h2 { min-width: 0; }

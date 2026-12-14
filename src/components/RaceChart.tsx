@@ -1,17 +1,28 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Round } from "@/lib/parse";
 import type { RaceLine } from "@/lib/overview";
 
-const W = 640;
-const H = 320;
-const M = { top: 16, right: 180, bottom: 36, left: 36 };
+/** Drawn at the width it's shown at, so text stays readable on phones. */
+const WIDE = 640;
 /** Podium colors, in place order. Validated as a colorblind-safe set; names are always labeled. */
 const PODIUM = ["#9e00c4", "#f47230", "#00b894"];
 
 export default function RaceChart({ rounds, race }: { rounds: Round[]; race: RaceLine[] }) {
   const [hover, setHover] = useState<RaceLine | null>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const [W, setW] = useState(WIDE);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setW(Math.round(e.contentRect.width) || WIDE));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const narrow = W < 480;
+  const H = narrow ? 280 : 320;
+  const M = { top: 16, right: narrow ? 84 : 180, bottom: 36, left: 32 };
   const all = race.flatMap((r) => r.totals);
   const lo = Math.min(0, ...all);
   const hi = Math.max(1, ...all);
@@ -44,7 +55,7 @@ export default function RaceChart({ rounds, race }: { rounds: Round[]; race: Rac
   const order = [...race].sort((a, b) => Number(!!color(a)) - Number(!!color(b)) || Number(a === hover) - Number(b === hover));
 
   return (
-    <div>
+    <div ref={box}>
       <p className="heatmap-readout scatter-readout" aria-live="polite">
         {hover ? (
           <>
@@ -95,18 +106,20 @@ export default function RaceChart({ rounds, race }: { rounds: Round[]; race: Rac
 
         {labels.map(({ r, y: ly }) => (
           <text key={r.id} x={x(n - 1) + 12} y={ly} className="end-label" dominantBaseline="middle">
-            {ordinal(r.place)} {r.name} · {r.final}
+            {narrow ? `${short(r.name)} ${r.final}` : `${ordinal(r.place)} ${r.name} · ${r.final}`}
           </text>
         ))}
         {hover && !podium.includes(hover) && (
           <text x={x(n - 1) + 12} y={y(hover.final)} className="end-label" dominantBaseline="middle">
-            {ordinal(hover.place)} {hover.name}
+            {narrow ? short(hover.name) : `${ordinal(hover.place)} ${hover.name}`}
           </text>
         )}
       </svg>
     </div>
   );
 }
+
+const short = (name: string) => (name.length > 8 ? `${name.slice(0, 7)}…` : name);
 
 function ordinal(n: number) {
   const s = ["th", "st", "nd", "rd"];

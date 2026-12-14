@@ -164,7 +164,7 @@ function TasteGrid({ pairs }: { pairs: TastePair[] }) {
       <div className="heatmap-scroll">
         <div
           className="heatmap"
-          style={{ gridTemplateColumns: `auto repeat(${players.length}, minmax(28px, 1fr))` }}
+          style={{ gridTemplateColumns: `auto repeat(${players.length}, minmax(28px, 1fr))`, ["--cols" as string]: players.length }}
           onMouseLeave={() => setHover(null)}
         >
           <span className="hm-corner" />
