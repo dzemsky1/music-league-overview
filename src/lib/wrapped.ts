@@ -334,6 +334,17 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
           detail: "The biggest hits in the league. Pumpkin spice energy.",
         });
       }
+      // Everyone, deepest cuts first.
+      const byPopularity = [...st.players].filter((p) => p.songs.length).sort((a, b) => a.popularity - b.popularity);
+      if (byPopularity.length > 2) {
+        slides.push({
+          kind: "list",
+          theme: "night",
+          eyebrow: "Average song popularity, out of 100",
+          title: "From hipster to basic",
+          rows: byPopularity.map((p) => ({ name: p.name, value: String(Math.round(p.popularity / 10000)) })),
+        });
+      }
     }
   }
 
