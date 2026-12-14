@@ -7,25 +7,17 @@ import SeasonHeader, { SeasonNotFound } from "@/components/SeasonHeader";
 import {
   aliasesOf,
   applyMerges,
-  genderOf,
   partnerOf,
   updateTags,
   useCanEdit,
   useSeason,
   useUser,
-  withGender,
   withMerge,
   withName,
   withoutMerge,
   withPartner,
-  type Gender,
   type Season,
 } from "@/lib/store";
-
-const GENDERS: { value: Gender; label: string }[] = [
-  { value: "m", label: "M" },
-  { value: "f", label: "F" },
-];
 
 export default function PlayersPage() {
   const { id } = useParams<{ id: string }>();
@@ -58,7 +50,6 @@ export default function PlayersPage() {
   const players = [...applyMerges(season.data, tags).competitors].sort((a, b) =>
     a.name.localeCompare(b.name, undefined, { sensitivity: "base" }),
   );
-  const tagged = players.filter((p) => genderOf(tags, p.id)).length;
   const couples = Math.floor(
     players.filter((p) => partnerOf(tags, p.id)).length / 2,
   );
@@ -68,14 +59,13 @@ export default function PlayersPage() {
       <SeasonHeader season={season} />
       <h1>Players</h1>
       <p className="lede">
-        {tagged} of {players.length} tagged · {couples} couple
+        {couples} couple
         {couples === 1 ? "" : "s"}. Use the pencil to rename someone. Returning
         players keep their names and tags in your next season.
       </p>
 
       <section className="card">
         {players.map((p) => {
-          const gender = genderOf(tags, p.id);
           const partner = partnerOf(tags, p.id);
           return (
             <div key={p.id} className="row player">
@@ -161,31 +151,6 @@ export default function PlayersPage() {
                       Undo
                     </button>
                   </p>
-                ))}
-              </div>
-
-              <div
-                className="segmented"
-                role="group"
-                aria-label={`${p.name}'s gender`}
-              >
-                {GENDERS.map((g) => (
-                  <button
-                    key={g.value}
-                    type="button"
-                    aria-pressed={gender === g.value}
-                    onClick={() =>
-                      updateTags(season, (t) =>
-                        withGender(
-                          t,
-                          p.id,
-                          gender === g.value ? null : g.value,
-                        ),
-                      )
-                    }
-                  >
-                    {g.label}
-                  </button>
                 ))}
               </div>
 

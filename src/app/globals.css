@@ -232,7 +232,7 @@ td small { font-weight: 400; color: var(--muted); }
   .breakdown { padding: 8px 16px 24px; }
 }
 
-/* Gender page */
+/* Horizontal bar charts */
 .tiles.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .tile { background: var(--card); border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 6px; }
 .tile-label { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--muted); }

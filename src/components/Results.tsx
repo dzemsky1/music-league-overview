@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { computeCouples } from "@/lib/couples";
-import { computeGender } from "@/lib/gender";
 import { computeSongs, genreName } from "@/lib/songs";
 import { computeOverview } from "@/lib/overview";
 import { computeVotingPairs, supportFor } from "@/lib/pairs";
@@ -28,8 +27,6 @@ const BADGES: Record<string, AwardIconName> = {
   Kingmaker: "crown",
   "Biggest fan": "fan",
   "Coldest shoulder": "cold",
-  "Most gender conforming": "conforming",
-  "Opposites attract": "opposites",
   "Biggest hipster": "hipster",
   "Most basic": "basic",
   "Genre loyalist": "genre",
@@ -198,17 +195,6 @@ function awardTiles(
       winner: `${cold.voterName} → ${cold.partnerName}`,
       detail: `Gave them ${plural(cold.given, "point")} over ${plural(cold.rounds, "round")}. Everyone else averaged ${fmt(cold.expected)}.`,
     });
-  }
-
-  const gender = computeGender(data, tags);
-  if (gender.average.m.players && gender.average.f.players) {
-    const conf = gender.mostConforming[0];
-    const opp = gender.oppositesAttract[0];
-    const songs = (g: "m" | "f") => (g === "m" ? "men's" : "women's");
-    if (conf) tiles.push({ label: "Most gender conforming", winner: conf.name, detail: `${Math.round(conf.sameShare * 100)}% of points to ${songs(conf.gender)} songs.` });
-    if (opp) tiles.push({ label: "Opposites attract", winner: opp.name, detail: `${Math.round((1 - opp.sameShare) * 100)}% of points to ${songs(opp.gender === "m" ? "f" : "m")} songs.` });
-  } else {
-    tiles.push({ label: "Gender awards", winner: "Locked", detail: "Tag genders to unlock.", locked: true });
   }
 
   if (season.songInfo) {

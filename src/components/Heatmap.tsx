@@ -4,15 +4,13 @@ import { Fragment, useState } from "react";
 import type { Direction } from "@/lib/couples";
 import { fmt, signed } from "./DirectionDetail";
 
-const NEUTRAL = "#efefef";
-const POS = "#9e00c4";
-const NEG = "#00b894";
+const FAINT = "#f4ecf8";
+const HUE = "#9e00c4";
 
-/** Shade for extra points: two hues around a gray midpoint. */
-function shade(value: number, max: number) {
-  const t = max ? Math.min(1, Math.abs(value) / max) : 0;
-  if (Math.abs(value) < 0.05) return NEUTRAL;
-  return `color-mix(in oklab, ${value > 0 ? POS : NEG} ${Math.round(t * 100)}%, ${NEUTRAL})`;
+/** One hue: the least generous pairs are faintest, the most generous darkest. */
+function shade(value: number, lo: number, hi: number) {
+  const t = hi > lo ? (value - lo) / (hi - lo) : 0.5;
+  return `color-mix(in oklab, ${HUE} ${Math.round(6 + t * 94)}%, ${FAINT})`;
 }
 
 export default function Heatmap({
@@ -24,7 +22,8 @@ export default function Heatmap({
 }) {
   const [hover, setHover] = useState<(Direction & { couple?: boolean }) | null>(null);
   const cell = new Map(directions.map((d) => [`${d.voterId}|${d.partnerId}`, d]));
-  const max = Math.max(...directions.map((d) => Math.abs(d.excess)), 1);
+  const lo = Math.min(...directions.map((d) => d.excess), 0);
+  const hi = Math.max(...directions.map((d) => d.excess), 0);
 
   return (
     <div className="heatmap-card">
@@ -74,13 +73,13 @@ export default function Heatmap({
                     key={col.id}
                     type="button"
                     className={`hm-cell${hover === d ? " active" : ""}`}
-                    style={{ background: shade(d.excess, max) }}
+                    style={{ background: shade(d.excess, lo, hi) }}
                     aria-label={`${d.voterName} gave ${d.partnerName} ${fmt(d.given)} points, expected ${fmt(d.expected)}${d.couple ? " (a couple)" : ""}`}
                     onMouseEnter={() => setHover(d)}
                     onFocus={() => setHover(d)}
                   >
                     {d.couple && (
-                      <span className={`hm-heart${Math.abs(d.excess) / max > 0.5 ? " light" : ""}`} aria-hidden>
+                      <span className={`hm-heart${hi > lo && (d.excess - lo) / (hi - lo) > 0.5 ? " light" : ""}`} aria-hidden>
                         ♥
                       </span>
                     )}
@@ -98,11 +97,8 @@ export default function Heatmap({
 function HeatLegend() {
   return (
     <div className="hm-legend">
-      <span>Less than expected</span>
-      <span
-        className="hm-ramp"
-        style={{ background: `linear-gradient(90deg, ${NEG}, ${NEUTRAL} 50%, ${POS})` }}
-      />
+      <span>Fewer extra points</span>
+      <span className="hm-ramp" style={{ background: `linear-gradient(90deg, ${FAINT}, ${HUE})` }} />
       <span>More</span>
     </div>
   );

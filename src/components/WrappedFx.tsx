@@ -13,7 +13,7 @@ export type Fx =
   | "wind" // coldest shoulder
   | "sparkle" // most honest couple
   | "embers" // biggest cheaters
-  | "rings" // gender
+  | "rings" // genre loyalist
   | "lightning" // controversial
   | "downpour" // downvote magnet
   | "chirp" // crickets

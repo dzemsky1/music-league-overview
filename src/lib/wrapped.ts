@@ -2,7 +2,6 @@ import type { AwardIconName } from "@/components/AwardIcon";
 import type { CoupleMood } from "@/components/CoupleInBed";
 import type { Fx, Layout } from "@/components/WrappedFx";
 import { computeCouples } from "./couples";
-import { computeGender } from "./gender";
 import { computeSongs, genreName, UNKNOWN_GENRE } from "./songs";
 import { computeOverview } from "./overview";
 import { computeVotingPairs, supportFor } from "./pairs";
@@ -55,7 +54,6 @@ export type Slide =
 
 const plural = (n: number, word: string) => `${n} ${Math.abs(n) === 1 ? word : `${word}s`}`;
 const signed = (n: number) => `${n >= 0 ? "+" : "−"}${Math.abs(Math.round(n * 10) / 10)}`;
-const people = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const one = (n: number) => (Math.round(n * 10) / 10).toString();
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 const short = (title: string) => title.replace(/\s+-\s+.*$/, "").replace(/\s*\((feat|with|from)[^)]*\)/i, "").trim() || title;
@@ -260,73 +258,6 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
     }
   }
 
-  /* ---- Gender ---- */
-  const gender = computeGender(data, tags);
-  if (gender.average.m.players && gender.average.f.players) {
-    slides.push({
-      kind: "section",
-      theme: "night",
-      icon: "conforming",
-      eyebrow: nextPart(),
-      title: "Battle of the sexes",
-      line: "Men vs. women. Who scored more, and who stuck with their own?",
-    });
-    const m = gender.average.m.perRound;
-    const f = gender.average.f.perRound;
-    slides.push({
-      kind: "versus",
-      theme: "night",
-      eyebrow: "Points per round",
-      title: Math.abs(m - f) < 0.05 ? "Dead even." : m > f ? "The men outscored the women." : "The women outscored the men.",
-      sides: [
-        { label: "The average woman", value: f, display: one(f) },
-        { label: "The average man", value: m, display: one(m) },
-      ],
-      detail: `Per song, across ${people(gender.average.f.players, "woman", "women")} and ${people(gender.average.m.players, "man", "men")}.`,
-    });
-    const loyal = (g: "m" | "f") => gender.loyalty.find((l) => l.gender === g);
-    const lf = loyal("f");
-    const lm = loyal("m");
-    if (lf && lm) {
-      slides.push({
-        kind: "versus",
-        theme: "night",
-        eyebrow: "Sticking with your own",
-        title: loyaltyTitle(lf.sameShare - lf.blindShare, lm.sameShare - lm.blindShare),
-        sides: [
-          { label: "Women → women's songs", value: lf.sameShare, display: pct(lf.sameShare) },
-          { label: "Men → men's songs", value: lm.sameShare, display: pct(lm.sameShare) },
-        ],
-        detail: `Voting blind, you'd expect about ${pct(lf.blindShare)} and ${pct(lm.blindShare)}.`,
-      });
-    }
-    const conf = gender.mostConforming[0];
-    const opp = gender.oppositesAttract[0];
-    const songs = (g: "m" | "f") => (g === "m" ? "men's" : "women's");
-    if (conf) {
-      slides.push({
-        kind: "reveal",
-        theme: "night",
-        icon: "conforming",
-        fx: "rings",
-        eyebrow: "Most gender conforming",
-        headline: conf.name,
-        detail: `${pct(conf.sameShare)} of their points went to ${songs(conf.gender)} songs.`,
-      });
-    }
-    if (opp) {
-      slides.push({
-        kind: "reveal",
-        theme: "candy",
-        icon: "opposites",
-        fx: "rings",
-        eyebrow: "Opposites attract",
-        headline: opp.name,
-        detail: `${pct(1 - opp.sameShare)} of their points went to ${songs(opp.gender === "m" ? "f" : "m")} songs.`,
-      });
-    }
-  }
-
   /* ---- Superlatives ---- */
   const superlatives: Slide[] = [];
   if (o.controversial) {
@@ -494,11 +425,3 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
   return slides;
 }
 
-/** Compares how far each group leaned toward its own gender beyond what chance would give. */
-function loyaltyTitle(women: number, men: number) {
-  const leans = (lift: number) => lift > 0.03;
-  if (leans(women) && leans(men)) return women > men ? "Both stuck together. The women more so." : "Both stuck together. The men more so.";
-  if (leans(women)) return "The women stuck together.";
-  if (leans(men)) return "The men stuck together.";
-  return "Nobody played favorites.";
-}
