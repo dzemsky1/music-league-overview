@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { useCanEdit, type Season } from "@/lib/store";
 
 export default function SeasonHeader({ season }: { season: Season }) {
@@ -31,13 +32,7 @@ export default function SeasonHeader({ season }: { season: Season }) {
           View Wrapped
         </Link>
       </div>
-      <nav className="tabs" aria-label="Season sections">
-        {tabs.map((t) => (
-          <Link key={t.href} href={t.href} aria-current={pathname === t.href ? "page" : undefined}>
-            {t.label}
-          </Link>
-        ))}
-      </nav>
+      <ScrollTabs tabs={tabs} pathname={pathname} />
     </>
   );
 }
@@ -50,5 +45,40 @@ export function SeasonNotFound() {
         Seasons are saved in the browser they were added in. <Link href="/">See your leagues</Link>
       </p>
     </main>
+  );
+}
+
+/** Tabs that scroll sideways on small screens, with a fade and arrow on whichever side has more. */
+function ScrollTabs({ tabs, pathname }: { tabs: { href: string; label: string }[]; pathname: string }) {
+  const ref = useRef<HTMLElement>(null);
+  const [more, setMore] = useState({ left: false, right: false });
+
+  useEffect(() => {
+    const nav = ref.current;
+    if (!nav) return;
+    const update = () =>
+      setMore({ left: nav.scrollLeft > 2, right: nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 2 });
+    // Bring the current tab into view, in case it sits past the edge.
+    const current = nav.querySelector<HTMLElement>('[aria-current="page"]');
+    if (current) nav.scrollLeft = current.offsetLeft - (nav.clientWidth - current.offsetWidth) / 2;
+    update();
+    nav.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      nav.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [pathname]);
+
+  return (
+    <div className={`tabs-wrap${more.left ? " more-left" : ""}${more.right ? " more-right" : ""}`}>
+      <nav ref={ref} className="tabs" aria-label="Season sections">
+        {tabs.map((t) => (
+          <Link key={t.href} href={t.href} aria-current={pathname === t.href ? "page" : undefined}>
+            {t.label}
+          </Link>
+        ))}
+      </nav>
+    </div>
   );
 }

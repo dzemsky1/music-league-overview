@@ -154,8 +154,18 @@ a { color: var(--purple); }
 
 
 /* Season tabs */
-.eyebrow + .tabs, .season-top + .tabs { margin-top: 12px; }
-.tabs { display: flex; gap: 4px; margin-bottom: 36px; border-bottom: 1px solid #e6e6e6; }
+.season-top + .tabs-wrap { margin-top: 12px; }
+.tabs-wrap { position: relative; margin-bottom: 36px; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid #e6e6e6; }
+/* A fade and an arrow on whichever side has more tabs to scroll to */
+.tabs-wrap::before, .tabs-wrap::after {
+  content: ""; position: absolute; top: 0; bottom: 1px; width: 48px; pointer-events: none;
+  opacity: 0; transition: opacity 0.2s;
+  display: flex; align-items: center; font-size: 22px; font-weight: 600; color: var(--muted);
+}
+.tabs-wrap::before { left: 0; justify-content: flex-start; content: "‹"; background: linear-gradient(90deg, var(--bg) 40%, transparent); }
+.tabs-wrap::after { right: 0; justify-content: flex-end; content: "›"; background: linear-gradient(270deg, var(--bg) 40%, transparent); }
+.tabs-wrap.more-left::before, .tabs-wrap.more-right::after { opacity: 1; }
 .tabs a {
   padding: 10px 14px; margin-bottom: -1px;
   font-size: 15px; font-weight: 600; color: var(--muted); text-decoration: none;
