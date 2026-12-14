@@ -52,7 +52,6 @@ export default function Results({ season, onDelete }: { season: Season; onDelete
           <div className="chart-head">
             <div>
               <p className="chart-title">Running total, round by round</p>
-              <p className="sub">Top three in color.</p>
             </div>
           </div>
           <RaceChart rounds={overview.rounds} race={overview.race} />
