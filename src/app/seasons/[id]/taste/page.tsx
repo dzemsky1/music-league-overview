@@ -1,0 +1,136 @@
+"use client";
+
+import { useParams } from "next/navigation";
+import { Fragment, useMemo, useState } from "react";
+import SeasonHeader, { SeasonNotFound } from "@/components/SeasonHeader";
+import { computeTastePairs, type TastePair } from "@/lib/profile";
+import { applyMerges, EMPTY_TAGS, useSeason } from "@/lib/store";
+
+const TOP = 10;
+
+export default function TastePage() {
+  const { id } = useParams<{ id: string }>();
+  const season = useSeason(id);
+  const tags = season?.tags ?? EMPTY_TAGS;
+  const pairs = useMemo(() => (season ? computeTastePairs(applyMerges(season.data, tags)) : []), [season, tags]);
+
+  if (season === undefined) return null;
+  if (!season) return <SeasonNotFound />;
+
+  return (
+    <main>
+      <SeasonHeader season={season} />
+      <h1>Taste</h1>
+      {pairs.length < 2 ? (
+        <section className="empty-card">
+          <p className="name">Not enough votes yet to compare tastes</p>
+        </section>
+      ) : (
+        <>
+          <PairChart title="Most alike" pairs={pairs.slice(0, TOP)} />
+          <PairChart title="Least alike" pairs={[...pairs].reverse().slice(0, TOP)} />
+          <section>
+            <h2>Everyone vs everyone</h2>
+            <TasteGrid pairs={pairs} />
+          </section>
+        </>
+      )}
+    </main>
+  );
+}
+
+function PairChart({ title, pairs }: { title: string; pairs: TastePair[] }) {
+  return (
+    <section>
+      <h2>{title}</h2>
+      <div className="chart-card">
+        <div className="hchart taste-pairs">
+          {pairs.map((p) => (
+            <div key={p.ids.join()} className="hrow" title={`Compared over ${p.songs} songs`}>
+              <span className="hname">{p.names.join(" & ")}</span>
+              <span className="htrack">
+                <span className="hbar" style={{ width: `${p.match}%`, background: "#9e00c4" }} />
+              </span>
+              <span className="hval">{p.match}%</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Same ramp as the voting heatmap: pale lavender to deep purple, spread by rank. */
+const LOW = "#f5f2f7";
+const MID = "#c9a2dc";
+const HIGH = "#6f008c";
+const shade = (t: number) =>
+  t < 0.5
+    ? `color-mix(in oklab, ${MID} ${Math.round(t * 200)}%, ${LOW})`
+    : `color-mix(in oklab, ${HIGH} ${Math.round((t - 0.5) * 200)}%, ${MID})`;
+
+function TasteGrid({ pairs }: { pairs: TastePair[] }) {
+  const [hover, setHover] = useState<TastePair | null>(null);
+  const players = [...new Map(pairs.flatMap((p) => p.ids.map((id, i) => [id, p.names[i]] as const)))]
+    .map(([id, name]) => ({ id, name }))
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
+  const cell = new Map(pairs.flatMap((p) => [[`${p.ids[0]}|${p.ids[1]}`, p], [`${p.ids[1]}|${p.ids[0]}`, p]] as const));
+  const sorted = pairs.map((p) => p.match).sort((a, b) => a - b);
+  const rank = (v: number) => (sorted.indexOf(v) + sorted.lastIndexOf(v)) / 2 / Math.max(1, sorted.length - 1);
+
+  return (
+    <div className="heatmap-card">
+      <div className="heatmap-head">
+        <p className="heatmap-readout" aria-live="polite">
+          {hover ? (
+            <>
+              <strong>{hover.names.join(" & ")}</strong> {hover.match}% match · over {hover.songs} songs
+            </>
+          ) : (
+            <span className="sub">Hover a square to see the numbers.</span>
+          )}
+        </p>
+        <div className="hm-legend">
+          <span>Less alike</span>
+          <span className="hm-ramp" style={{ background: `linear-gradient(90deg, ${LOW}, ${MID}, ${HIGH})` }} />
+          <span>More</span>
+        </div>
+      </div>
+      <div className="heatmap-scroll">
+        <div
+          className="heatmap"
+          style={{ gridTemplateColumns: `auto repeat(${players.length}, minmax(28px, 1fr))` }}
+          onMouseLeave={() => setHover(null)}
+        >
+          <span className="hm-corner" />
+          {players.map((p) => (
+            <span key={p.id} className={`hm-col${hover?.ids.includes(p.id) ? " on" : ""}`} title={p.name}>
+              <span>{p.name}</span>
+            </span>
+          ))}
+          {players.map((row) => (
+            <Fragment key={row.id}>
+              <span className={`hm-row${hover?.ids.includes(row.id) ? " on" : ""}`}>{row.name}</span>
+              {players.map((col) => {
+                if (row.id === col.id) return <span key={col.id} className="hm-cell self" aria-hidden />;
+                const p = cell.get(`${row.id}|${col.id}`);
+                if (!p) return <span key={col.id} className="hm-cell empty" aria-hidden />;
+                return (
+                  <button
+                    key={col.id}
+                    type="button"
+                    className={`hm-cell${hover === p ? " active" : ""}`}
+                    style={{ background: shade(rank(p.match)) }}
+                    aria-label={`${p.names.join(" and ")}: ${p.match}% taste match`}
+                    onMouseEnter={() => setHover(p)}
+                    onFocus={() => setHover(p)}
+                  />
+                );
+              })}
+            </Fragment>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -11,6 +11,7 @@ export default function SeasonHeader({ season }: { season: Season }) {
   const tabs = [
     { href: base, label: "Overview" },
     { href: `${base}/pairs`, label: "Voting pairs" },
+    { href: `${base}/taste`, label: "Taste" },
     { href: `${base}/songs`, label: "Songs" },
     { href: `${base}/profiles`, label: "Player stats" },
     // Tagging is the owner's job; everyone else sees the season read-only.

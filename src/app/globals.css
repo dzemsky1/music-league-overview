@@ -863,3 +863,4 @@ main.narrow { max-width: 480px; }
 .top-songs .song-title, .top-songs .song-by { overflow: hidden; text-overflow: ellipsis; }
 .top-songs .song-title { color: var(--text); font-weight: 600; }
 .top-songs .song-by { font-size: 12px; }
+.taste-pairs .hrow { grid-template-columns: minmax(0, 200px) 1fr 44px; }

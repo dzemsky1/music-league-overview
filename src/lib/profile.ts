@@ -230,3 +230,18 @@ export function computeProfiles(data: LeagueData): Profile[] {
     })
     .sort((a, b) => a.place - b.place || a.name.localeCompare(b.name));
 }
+
+export type TastePair = { ids: [string, string]; names: [string, string]; match: number; songs: number };
+
+/** Every pair of players by how alike they voted, most alike first. */
+export function computeTastePairs(data: LeagueData): TastePair[] {
+  const ids = [...new Set([...data.submissions.map((s) => s.submitterId), ...data.votes.map((v) => v.voterId)])];
+  const names = new Map(data.competitors.map((c) => [c.id, c.name]));
+  const out: TastePair[] = [];
+  for (const [a, list] of tasteMatches(data, ids)) {
+    for (const t of list) {
+      if (a < t.id) out.push({ ids: [a, t.id], names: [names.get(a) ?? "Unknown", t.name], match: t.match, songs: t.songs });
+    }
+  }
+  return out.sort((x, y) => y.match - x.match || x.names.join().localeCompare(y.names.join()));
+}

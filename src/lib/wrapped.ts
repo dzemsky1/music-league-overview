@@ -5,7 +5,7 @@ import { computeCouples } from "./couples";
 import { computeSongs, genreName, UNKNOWN_GENRE, type Song, type SongInfoMap } from "./songs";
 import { computeOverview, timingLine } from "./overview";
 import { computeVotingPairs, supportFor } from "./pairs";
-import { computeProfiles } from "./profile";
+import { computeTastePairs } from "./profile";
 import { computeStats } from "./stats";
 import { applyMerges, type PlayerTags, type Season } from "./store";
 
@@ -231,9 +231,7 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
     }
 
     // Taste: how alike two players voted on everyone else's songs.
-    const taste = computeProfiles(data)
-      .flatMap((p) => p.taste.filter((t) => p.id < t.id).map((t) => ({ names: [p.name, t.name], ids: [p.id, t.id], match: t.match })))
-      .sort((a, b) => b.match - a.match || a.names.join().localeCompare(b.names.join()));
+    const taste = computeTastePairs(data);
     if (taste.length >= 2) {
       const twins = taste[0];
       const opposites = taste[taste.length - 1];
