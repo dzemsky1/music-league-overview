@@ -10,11 +10,11 @@ import { applyMerges, type PlayerTags, type Season } from "./store";
 /** Background palette for a slide. Each section gets its own. */
 export type Theme =
   | "grape" | "sunset" | "lagoon" | "candy" | "night" | "lemon" | "inferno"
-  | "gold" | "frost" | "meadow" | "dawn" | "storm" | "heaven";
+  | "gold" | "frost" | "meadow" | "dawn" | "storm" | "heaven" | "studio";
 
 export type ListRow = { name: string; value: string; note?: string };
 
-export type Slide =
+export type Slide = (
   | { kind: "cover"; theme: Theme; eyebrow: string; title: string }
   | {
       kind: "section";
@@ -26,6 +26,8 @@ export type Slide =
       art?: CoupleMood;
       /** Draws the season's race chart in place of the icon. */
       race?: { totals: number[]; place: number }[];
+      /** A spinning record with these genres popping out around it. */
+      record?: string[];
     }
   | {
       kind: "reveal";
@@ -39,7 +41,16 @@ export type Slide =
       headline: string;
       detail: string;
     }
-  | { kind: "number"; theme: Theme; eyebrow: string; value: string; unit: string; detail: string }
+  | {
+      kind: "number";
+      theme: Theme;
+      eyebrow: string;
+      value: string;
+      unit: string;
+      detail: string;
+      /** A stacked bar of shares (0–1) under the number, biggest first. */
+      mix?: { label: string; share: number }[];
+    }
   | {
       kind: "versus";
       theme: Theme;
@@ -50,7 +61,11 @@ export type Slide =
     }
   | { kind: "list"; theme: Theme; eyebrow: string; title: string; rows: ListRow[]; fx?: Fx }
   | { kind: "pairs"; theme: Theme; eyebrow: string; title: string; top: ListRow[]; bottom: ListRow[] }
-  | { kind: "outro"; theme: Theme; podium: { name: string; points: number }[] };
+  | { kind: "outro"; theme: Theme; podium: { name: string; points: number }[] }
+) & {
+  /** A bouncing equalizer along the bottom. Slides in a row that share it keep it playing between them. */
+  eq?: boolean;
+};
 
 const plural = (n: number, word: string) => `${n} ${Math.abs(n) === 1 ? word : `${word}s`}`;
 const signed = (n: number) => `${n >= 0 ? "+" : "−"}${Math.abs(Math.round(n * 10) / 10)}`;
@@ -264,35 +279,31 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
     const st = computeSongs(data, season.songInfo);
     const top = st.genres.find((g) => g.genre !== UNKNOWN_GENRE);
     if (top) {
+      const named = st.genres.filter((g) => g.genre !== UNKNOWN_GENRE);
       slides.push({
         kind: "section",
-        theme: "lagoon",
+        theme: "studio",
+        eq: true,
         icon: "genre",
+        record: named.slice(0, 6).map((g) => genreName(g.genre)),
         eyebrow: nextPart(),
         title: "Your sound",
-        line: "Genres, eras, deep cuts and hits. Here's what this league actually listens to.",
+        line: "Enough about the votes. Let's talk about the music.",
       });
+      const rest = named.slice(4).reduce((n, g) => n + g.share, 0) + (st.genres.find((g) => g.genre === UNKNOWN_GENRE)?.share ?? 0);
       slides.push({
         kind: "number",
         theme: "candy",
+        eq: true,
         eyebrow: "This league's genre",
         value: `${Math.round(top.share * 100)}%`,
         unit: `of songs were ${genreName(top.genre)}`,
-        detail: st.genres.length > 2 ? `Then ${st.genres.filter((g) => g !== top && g.genre !== UNKNOWN_GENRE).slice(0, 2).map((g) => genreName(g.genre)).join(" and ")}.` : "",
+        detail: "",
+        mix: [...named.slice(0, 4).map((g) => ({ label: genreName(g.genre), share: g.share })), ...(rest > 0 ? [{ label: "Everything else", share: rest }] : [])],
       });
-      if (st.bestGenre) {
-        slides.push({
-          kind: "reveal",
-          theme: "sunset",
-          icon: "genre",
-          fx: "sparkle",
-          eyebrow: "What actually scored",
-          headline: genreName(st.bestGenre.genre),
-          detail: `${one(st.bestGenre.avgPoints)} points per song. The average song got ${one(st.avgPoints)}.`,
-        });
-      }
       if (st.loyalist) {
         slides.push({
+          eq: true,
           kind: "reveal",
           theme: "grape",
           icon: "genre",
@@ -302,23 +313,13 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
           detail: `${Math.round(st.loyalist.topShare * 100)}% of their songs were ${genreName(st.loyalist.topGenre)}. They know what they like.`,
         });
       }
-      if (st.oldSoul) {
-        slides.push({
-          kind: "reveal",
-          theme: "gold",
-          icon: "vinyl",
-          fx: "vinyl",
-          eyebrow: "Old soul",
-          headline: st.oldSoul.name,
-          detail: `Their typical song came out in ${st.oldSoul.era}. They don't make 'em like they used to.`,
-        });
-      }
       if (st.hipster) {
         slides.push({
+          eq: true,
           kind: "reveal",
           theme: "night",
           icon: "hipster",
-          fx: "zzz",
+          fx: "deepcuts",
           eyebrow: "Biggest hipster",
           headline: st.hipster.name,
           detail: "The deepest cuts in the league. You probably haven't heard of them.",
@@ -326,10 +327,11 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
       }
       if (st.basic) {
         slides.push({
+          eq: true,
           kind: "reveal",
           theme: "lemon",
           icon: "basic",
-          fx: "radio",
+          fx: "hits",
           eyebrow: "Basic Bitch",
           headline: st.basic.name,
           detail: "The biggest hits in the league. Pumpkin spice energy.",
@@ -339,8 +341,9 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
       const byPopularity = [...st.players].filter((p) => p.songs.length).sort((a, b) => a.popularity - b.popularity);
       if (byPopularity.length > 2) {
         slides.push({
+          eq: true,
           kind: "list",
-          theme: "night",
+          theme: "studio",
           eyebrow: "Average song popularity, out of 100",
           title: "From hipster to basic",
           rows: byPopularity.map((p) => ({ name: p.name, value: String(Math.round(p.popularity / 10000)) })),

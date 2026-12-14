@@ -7,6 +7,7 @@ import AwardIcon from "./AwardIcon";
 import CoupleInBed from "./CoupleInBed";
 import { FX, Particles } from "./WrappedFx";
 import WrappedRace from "./WrappedRace";
+import { Equalizer, MixBar, WrappedRecord } from "./WrappedSound";
 
 /** A full-screen, click-through story: tap the right side (or →) for next, the left side (or ←) for back. */
 export default function WrappedStory({
@@ -80,6 +81,9 @@ export default function WrappedStory({
           disabled={index === slides.length - 1}
         />
 
+        {/* Outside the keyed body, so it keeps playing from one slide to the next. */}
+        {slide.eq && <Equalizer />}
+
         {/* key forces the entrance animations to replay on every slide. */}
         <div className="wrapped-body" key={index} aria-live="polite">
           <SlideView
@@ -139,6 +143,8 @@ function SlideView({
             <div className="w-race-wrap w-in" style={at(1)}>
               <WrappedRace lines={slide.race} />
             </div>
+          ) : slide.record ? (
+            <WrappedRecord genres={slide.record} />
           ) : slide.art ? (
             <div className="w-art w-pop" style={at(1)}>
               <CoupleInBed mood={slide.art} />
@@ -214,9 +220,16 @@ function SlideView({
           <p className="w-unit w-in" style={at(2)}>
             {slide.unit}
           </p>
-          <p className="w-line w-in" style={at(4)}>
-            {slide.detail}
-          </p>
+          {slide.mix && (
+            <div className="w-in" style={at(3)}>
+              <MixBar mix={slide.mix} />
+            </div>
+          )}
+          {slide.detail && (
+            <p className="w-line w-in" style={at(4)}>
+              {slide.detail}
+            </p>
+          )}
         </div>
       );
     case "versus": {

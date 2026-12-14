@@ -21,7 +21,9 @@ export type Fx =
   | "plusone" // lukewarm
   | "sunrise" // early bird
   | "zzz" // procrastinator
-  | "vinyl" // hipster
+  | "vinyl" // old soul
+  | "deepcuts" // hipster
+  | "hits" // basic
   | "radio" // basic
   | "notes"; // cover
 
@@ -117,6 +119,16 @@ export const FX: Record<Fx, Spec> = {
     layout: "center",
     hero: "",
     particles: { motion: "rise", count: 26, seconds: 7, content: (i) => text(["♪", "♫", "♬", "♩"][i % 4]) },
+  },
+  deepcuts: {
+    layout: "left",
+    hero: "m-swing",
+    particles: { motion: "twinkle", count: 12, seconds: 2.8, content: (i) => text(["b-side", "demo", "deep cut", "live '74", "import", "rarities"][i % 6]) },
+  },
+  hits: {
+    layout: "left",
+    hero: "m-beat",
+    particles: { motion: "rise", count: 14, seconds: 5, content: (i) => text(["#1", "TOP 40", "♪", "ON REPEAT", "#1", "♫", "HIT"][i % 7]) },
   },
   radio: { layout: "left", hero: "m-pulse", particles: { motion: "rise", count: 12, seconds: 5, content: (i) => text(i % 2 ? "♪" : "♫") } },
 };
