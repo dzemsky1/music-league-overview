@@ -4,13 +4,16 @@ import { Fragment, useState } from "react";
 import type { Direction } from "@/lib/couples";
 import { fmt, signed } from "./DirectionDetail";
 
-const FAINT = "#f4ecf8";
-const HUE = "#9e00c4";
+/** One purple ramp: a pale, muted lavender at the low end, through mid purple, to deep purple. */
+const LOW = "#f5f2f7";
+const MID = "#c9a2dc";
+const HIGH = "#6f008c";
 
-/** One hue: the least generous pairs are faintest, the most generous darkest. */
-function shade(value: number, lo: number, hi: number) {
-  const t = hi > lo ? (value - lo) / (hi - lo) : 0.5;
-  return `color-mix(in oklab, ${HUE} ${Math.round(6 + t * 94)}%, ${FAINT})`;
+/** t is the cell's rank among all cells (0 = least extra, 1 = most), so shades spread evenly. */
+function shade(t: number) {
+  return t < 0.5
+    ? `color-mix(in oklab, ${MID} ${Math.round(t * 200)}%, ${LOW})`
+    : `color-mix(in oklab, ${HIGH} ${Math.round((t - 0.5) * 200)}%, ${MID})`;
 }
 
 export default function Heatmap({
@@ -22,8 +25,14 @@ export default function Heatmap({
 }) {
   const [hover, setHover] = useState<(Direction & { couple?: boolean }) | null>(null);
   const cell = new Map(directions.map((d) => [`${d.voterId}|${d.partnerId}`, d]));
-  const lo = Math.min(...directions.map((d) => d.excess), 0);
-  const hi = Math.max(...directions.map((d) => d.excess), 0);
+  // Rank each cell, so a couple of outliers don't squash everyone else into one shade.
+  const sorted = [...directions].map((d) => d.excess).sort((a, b) => a - b);
+  const rank = (v: number) => {
+    if (sorted.length < 2) return 0.5;
+    const first = sorted.indexOf(v);
+    const last = sorted.lastIndexOf(v);
+    return (first + last) / 2 / (sorted.length - 1);
+  };
 
   return (
     <div className="heatmap-card">
@@ -73,13 +82,13 @@ export default function Heatmap({
                     key={col.id}
                     type="button"
                     className={`hm-cell${hover === d ? " active" : ""}`}
-                    style={{ background: shade(d.excess, lo, hi) }}
+                    style={{ background: shade(rank(d.excess)) }}
                     aria-label={`${d.voterName} gave ${d.partnerName} ${fmt(d.given)} points, expected ${fmt(d.expected)}${d.couple ? " (a couple)" : ""}`}
                     onMouseEnter={() => setHover(d)}
                     onFocus={() => setHover(d)}
                   >
                     {d.couple && (
-                      <span className={`hm-heart${hi > lo && (d.excess - lo) / (hi - lo) > 0.5 ? " light" : ""}`} aria-hidden>
+                      <span className={`hm-heart${rank(d.excess) > 0.7 ? " light" : ""}`} aria-hidden>
                         ♥
                       </span>
                     )}
@@ -98,7 +107,7 @@ function HeatLegend() {
   return (
     <div className="hm-legend">
       <span>Fewer extra points</span>
-      <span className="hm-ramp" style={{ background: `linear-gradient(90deg, ${FAINT}, ${HUE})` }} />
+      <span className="hm-ramp" style={{ background: `linear-gradient(90deg, ${LOW}, ${MID}, ${HIGH})` }} />
       <span>More</span>
     </div>
   );
