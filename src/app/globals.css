@@ -741,7 +741,7 @@ main.narrow { max-width: 480px; }
 @media (max-width: 640px) { .glance { grid-template-columns: 1fr; } }
 
 /* Player stats: the three numbers as one strip */
-.profile-stats.strip { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; background: var(--card); border-radius: 20px; }
+.profile-stats.strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; background: var(--card); border-radius: 20px; }
 .profile-stats.strip .tile { background: none; border-radius: 0; }
 .profile-stats.strip .tile + .tile { border-left: 1px solid var(--line); }
 @media (max-width: 640px) {

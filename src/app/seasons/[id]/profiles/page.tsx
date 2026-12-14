@@ -72,7 +72,6 @@ function Profiles() {
 
       <section>
         <div className="profile-stats strip">
-          <Stat label="Final place" value={ordinal(p.place)} sub={`of ${p.players} players`} />
           <Stat
             label="Voting speed"
             value={p.voteSpeed ? duration(p.voteSpeed.hours) : "—"}
