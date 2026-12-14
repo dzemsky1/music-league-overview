@@ -3,7 +3,7 @@
 import { usePathname, useParams, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useMemo } from "react";
 import SeasonHeader, { SeasonNotFound } from "@/components/SeasonHeader";
-import { computeProfiles, type PersonPoints, type ProfileSong } from "@/lib/profile";
+import { computeProfiles, type PersonPoints, type ProfileSong, type TasteMatch } from "@/lib/profile";
 import { applyMerges, EMPTY_TAGS, partnerOf, useSeason } from "@/lib/store";
 
 const LIST = 3;
@@ -64,7 +64,6 @@ function Profiles() {
       <section>
         <div className="profile-stats">
           <Stat label="Final place" value={ordinal(p.place)} sub={`of ${p.players} players`} />
-          <Stat label="Per round" value={round1(p.perRound)} sub={`points over ${plural(p.roundsPlayed, "round")}`} />
           <Stat
             label="Voting speed"
             value={p.voteSpeed ? duration(p.voteSpeed.hours) : "—"}
@@ -95,6 +94,19 @@ function Profiles() {
           <PeopleCard label="Gave the least to" people={p.gaveTo.slice(-LIST).reverse()} partner={partner} />
         </div>
       </section>
+
+      {p.taste.length > 1 && (
+        <section>
+          <h2>Taste twins</h2>
+          <p className="sub wrap board-desc">
+            How alike their ballots were: the points each gave the same songs, in rounds they both voted.
+          </p>
+          <div className="tiles two">
+            <MatchCard label="Most similar taste" people={p.taste.slice(0, LIST)} partner={partner} />
+            <MatchCard label="Least similar taste" people={p.taste.slice(-LIST).reverse()} partner={partner} />
+          </div>
+        </section>
+      )}
 
       <section>
         <h2>Who voted for them</h2>
@@ -152,6 +164,25 @@ function SongTile({ label, song }: { label: string; song: ProfileSong }) {
       <p className="sub wrap">
         {plural(song.points, "point")}, {ordinal(song.place)} of {song.entries} in {song.roundName}.
       </p>
+    </div>
+  );
+}
+
+function MatchCard({ label, people, partner }: { label: string; people: TasteMatch[]; partner: string | null }) {
+  return (
+    <div className="tile">
+      <p className="tile-label">{label}</p>
+      <ol className="people-list">
+        {people.map((x) => (
+          <li key={x.id} title={`Compared over ${x.songs} songs`}>
+            <span className="name">
+              {x.name}
+              {x.id === partner && <span className="heart" title="Their partner"> ♥</span>}
+            </span>
+            <span className="score">{x.match}% match</span>
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }

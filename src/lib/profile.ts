@@ -2,6 +2,9 @@ import type { LeagueData } from "./parse";
 
 export type PersonPoints = { id: string; name: string; points: number };
 
+/** How alike two players voted: 0–100% match over the songs both could vote on. */
+export type TasteMatch = { id: string; name: string; match: number; songs: number };
+
 export type ProfileSong = {
   roundId: string;
   roundName: string;
@@ -34,7 +37,67 @@ export type Profile = {
   submitTiming: { position: number; rank: number; of: number } | null;
   /** Their song comments and vote comments. */
   comments: number;
+  /** Everyone else by how similarly they voted, most alike first. */
+  taste: TasteMatch[];
 };
+
+/** Pearson correlation; 0 when either side never varies. */
+function correlation(a: number[], b: number[]) {
+  const n = a.length;
+  const ma = a.reduce((s, x) => s + x, 0) / n;
+  const mb = b.reduce((s, x) => s + x, 0) / n;
+  let num = 0, da = 0, db = 0;
+  for (let i = 0; i < n; i++) {
+    num += (a[i] - ma) * (b[i] - mb);
+    da += (a[i] - ma) ** 2;
+    db += (b[i] - mb) ** 2;
+  }
+  return da && db ? num / Math.sqrt(da * db) : 0;
+}
+
+/**
+ * Compares two voters song by song: in every round they both voted in, the points each gave each
+ * song neither of them submitted (0 if they skipped it). Correlation -1..1 becomes a 0–100% match.
+ */
+function tasteMatches(data: LeagueData, ids: string[]) {
+  const given = new Map<string, number>(); // voter|round|uri -> points
+  const voted = new Set<string>(); // voter|round
+  for (const v of data.votes) {
+    const k = `${v.voterId}|${v.roundId}|${v.uri}`;
+    given.set(k, (given.get(k) ?? 0) + v.points);
+    voted.add(`${v.voterId}|${v.roundId}`);
+  }
+  const result = new Map<string, TasteMatch[]>();
+  const pair = new Map<string, { match: number; songs: number }>();
+  for (let i = 0; i < ids.length; i++) {
+    for (let j = i + 1; j < ids.length; j++) {
+      const [a, b] = [ids[i], ids[j]];
+      const xs: number[] = [];
+      const ys: number[] = [];
+      for (const s of data.submissions) {
+        if (s.submitterId === a || s.submitterId === b) continue;
+        if (!voted.has(`${a}|${s.roundId}`) || !voted.has(`${b}|${s.roundId}`)) continue;
+        xs.push(given.get(`${a}|${s.roundId}|${s.uri}`) ?? 0);
+        ys.push(given.get(`${b}|${s.roundId}|${s.uri}`) ?? 0);
+      }
+      if (xs.length < 4) continue;
+      const m = { match: Math.round(((correlation(xs, ys) + 1) / 2) * 100), songs: xs.length };
+      pair.set(`${a}|${b}`, m);
+      pair.set(`${b}|${a}`, m);
+    }
+  }
+  const names = new Map(data.competitors.map((c) => [c.id, c.name]));
+  for (const a of ids) {
+    result.set(
+      a,
+      ids
+        .filter((b) => b !== a && pair.has(`${a}|${b}`))
+        .map((b) => ({ id: b, name: names.get(b) ?? "Unknown", ...pair.get(`${a}|${b}`)! }))
+        .sort((x, y) => y.match - x.match || x.name.localeCompare(y.name)),
+    );
+  }
+  return result;
+}
 
 /**
  * Per-player breakdowns. Data should already have merges applied.
@@ -82,6 +145,7 @@ export function computeProfiles(data: LeagueData): Profile[] {
 
   // Players: anyone who submitted or voted.
   const ids = [...new Set([...data.submissions.map((s) => s.submitterId), ...data.votes.map((v) => v.voterId)])];
+  const taste = tasteMatches(data, ids);
 
   // Totals and final places.
   const totals = new Map(ids.map((id) => [id, 0]));
@@ -158,6 +222,7 @@ export function computeProfiles(data: LeagueData): Profile[] {
         gotFrom: byPoints(others.map((o) => ({ id: o, name: names.get(o) ?? "Unknown", points: flows.get(`${o}|${id}`) ?? 0 }))),
         voteSpeed: speed ? { hours: speed.hours, rank: rankIn(speeds, id, (s) => s.hours), of: speeds.length } : null,
         submitTiming: timing ? { position: timing.position, rank: rankIn(timings, id, (t) => t.position), of: timings.length } : null,
+        taste: taste.get(id) ?? [],
         comments:
           data.submissions.filter((s) => s.submitterId === id && s.comment.trim()).length +
           data.votes.filter((v) => v.voterId === id && v.comment.trim()).length,
