@@ -172,7 +172,7 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
         fx: "pingpong",
         eyebrow: "Mutual admiration society",
         headline: mutual.names.join(" & "),
-        detail: `${plural(mutual.given, "point")} back and forth.`,
+        detail: `${plural(mutual.given, "point")} back and forth. Get a room.`,
       });
     }
     const cold = [...pairs.oneWay].sort((a, b) => a.given - b.given || a.excess - b.excess)[0];
