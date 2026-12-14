@@ -17,7 +17,17 @@ export type ListRow = { name: string; value: string; note?: string };
 
 export type Slide =
   | { kind: "cover"; theme: Theme; eyebrow: string; title: string }
-  | { kind: "section"; theme: Theme; icon: AwardIconName; eyebrow: string; title: string; line: string; art?: CoupleMood }
+  | {
+      kind: "section";
+      theme: Theme;
+      icon: AwardIconName;
+      eyebrow: string;
+      title: string;
+      line: string;
+      art?: CoupleMood;
+      /** Draws the season's race chart in place of the icon. */
+      race?: { totals: number[]; place: number }[];
+    }
   | {
       kind: "reveal";
       theme: Theme;
@@ -66,7 +76,15 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
   /* ---- The race ---- */
   const [champ, second] = o.race;
   if (champ) {
-    slides.push({ kind: "section", theme: "sunset", icon: "trophy", eyebrow: nextPart(), title: "The race", line: "Somebody had to win." });
+    slides.push({
+      kind: "section",
+      theme: "sunset",
+      icon: "trophy",
+      eyebrow: nextPart(),
+      title: "The race",
+      line: `${plural(o.rounds.length, "round")}. ${o.leadChanges ? `${plural(o.leadChanges, "lead change")}.` : ""} Somebody had to win.`.replace(".  ", ". "),
+      race: o.race.map((r) => ({ totals: r.totals, place: r.place })),
+    });
     const margin = second ? champ.final - second.final : 0;
     slides.push({
       kind: "reveal",

@@ -64,8 +64,8 @@ export default function RaceChart({ rounds, race }: { rounds: Round[]; race: Rac
         ))}
         {rounds.map((r, i) => (
           <text key={r.id} x={x(i)} y={H - M.bottom + 20} className="tick" textAnchor="middle">
-            <title>{r.name}</title>
-            Round {i + 1}
+            <title>{`Round ${i + 1}: ${r.name}`}</title>
+            {i + 1}
           </text>
         ))}
 

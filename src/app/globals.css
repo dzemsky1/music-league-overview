@@ -669,3 +669,26 @@ main.narrow { max-width: 480px; }
 
 @media (prefers-reduced-motion: reduce) { .fx-layer { display: none; } }
 .fx-downpour .fx-p-inner, .fx-frost .fx-p-inner { animation: none; }
+
+/* Wrapped: the race, drawn in */
+.w-race-wrap { width: 100%; max-width: 340px; margin: 4px auto 6px; }
+.w-race { display: block; width: 100%; height: auto; overflow: visible; }
+.w-race-base { stroke: color-mix(in srgb, var(--ink) 25%, transparent); stroke-width: 1; stroke-dasharray: 2 4; }
+.w-race-line path {
+  fill: none; stroke: color-mix(in srgb, var(--ink) 28%, transparent); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 1; stroke-dashoffset: 1; animation: w-draw 2.4s cubic-bezier(0.45, 0, 0.25, 1) 0.5s forwards;
+}
+.w-race-line.p1 path, .w-race-line.p2 path, .w-race-line.p3 path { stroke: var(--ink); stroke-width: 2.6; }
+.w-race-line.p2 path, .w-race-line.p3 path { stroke: color-mix(in srgb, var(--ink) 65%, transparent); }
+.w-race-line.p1 path { stroke-width: 3.6; }
+.w-race-end { opacity: 0; animation: w-race-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 2.8s forwards; }
+.w-race-line.p2 .w-race-end { animation-delay: 3s; }
+.w-race-line.p1 .w-race-end { animation-delay: 3.2s; }
+.w-race-end circle { fill: var(--ink); }
+.w-race-end text { font-size: 11px; font-weight: 800; fill: #ff8a3d; }
+.w-race-line.p1 .w-race-end circle { r: 12; }
+.w-race-dot { fill: var(--ink); opacity: 0; animation: w-race-pop 0.3s ease-out 2.8s forwards; }
+.w-race-tick { fill: none; stroke: var(--ink); stroke-width: 1.2; opacity: 0; animation: w-race-pop 0.3s ease-out 2.8s forwards; }
+@keyframes w-draw { to { stroke-dashoffset: 0; } }
+@keyframes w-race-pop { from { opacity: 0; scale: 0.2; } to { opacity: 1; scale: 1; } }
+@media (prefers-reduced-motion: reduce) { .w-race-line path { stroke-dashoffset: 0; } .w-race-end { opacity: 1; } }

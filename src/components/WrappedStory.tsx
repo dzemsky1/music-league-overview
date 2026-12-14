@@ -6,6 +6,7 @@ import type { Slide } from "@/lib/wrapped";
 import AwardIcon from "./AwardIcon";
 import CoupleInBed from "./CoupleInBed";
 import { FX, Particles } from "./WrappedFx";
+import WrappedRace from "./WrappedRace";
 
 /** A full-screen, click-through story: tap the right side (or →) for next, the left side (or ←) for back. */
 export default function WrappedStory({ slides, exitHref }: { slides: Slide[]; exitHref: string }) {
@@ -78,7 +79,11 @@ function SlideView({ slide, exitHref, onReplay }: { slide: Slide; exitHref: stri
       return (
         <div className="w-center">
           <p className="w-eyebrow w-in" style={at(0)}>{slide.eyebrow}</p>
-          {slide.art ? (
+          {slide.race ? (
+            <div className="w-race-wrap w-in" style={at(1)}>
+              <WrappedRace lines={slide.race} />
+            </div>
+          ) : slide.art ? (
             <div className="w-art w-pop" style={at(1)}>
               <CoupleInBed mood={slide.art} />
             </div>
