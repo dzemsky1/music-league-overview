@@ -5,11 +5,12 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { plural } from "@/components/Results";
 import { loadExport, type LeagueData } from "@/lib/parse";
-import { fingerprintOf, groupByLeague, saveSeason, useSeasons } from "@/lib/store";
+import { carriedTags, fingerprintOf, groupByLeague, saveSeason, tagsFor, useMySeasons, useUser } from "@/lib/store";
 
 export default function UploadPage() {
   const router = useRouter();
-  const seasons = useSeasons() ?? [];
+  const user = useUser();
+  const seasons = useMySeasons() ?? [];
   const leagues = groupByLeague(seasons);
 
   const [data, setData] = useState<LeagueData | null>(null);
@@ -18,6 +19,7 @@ export default function UploadPage() {
   const [dragging, setDragging] = useState(false);
   const [leagueName, setLeagueName] = useState("");
   const [seasonName, setSeasonName] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
   const existingLeague = leagues.find(
     (l) => l.name.toLowerCase() === leagueName.trim().toLowerCase(),
@@ -40,19 +42,36 @@ export default function UploadPage() {
     }
   }
 
-  function save(e: React.FormEvent) {
+  async function save(e: React.FormEvent) {
     e.preventDefault();
-    if (!data || !leagueName.trim()) return;
+    if (!data || !leagueName.trim() || saving) return;
+    setSaving(true);
     try {
-      const season = saveSeason({
+      const season = await saveSeason({
         leagueName,
         seasonName: seasonName?.trim() || defaultSeasonName,
         data,
+        // Returning players keep the tags you gave them in earlier seasons.
+        tags: tagsFor(data, carriedTags(seasons)),
       });
       router.push(`/seasons/${season.id}/players`);
-    } catch {
-      setError("Couldn't save. Your browser's storage may be full; try deleting an old season.");
+    } catch (err) {
+      setError(`Couldn't save: ${err instanceof Error ? err.message : "please try again."}`);
+      setSaving(false);
     }
+  }
+
+  if (user === undefined) return null;
+  if (user === null) {
+    return (
+      <main>
+        <h1>Log in to add a season.</h1>
+        <p className="lede">Seasons belong to the account that uploads them. Anyone you share the link with can view without an account.</p>
+        <div className="empty">
+          <Link href="/login?next=/upload" className="button">Log in or sign up</Link>
+        </div>
+      </main>
+    );
   }
 
   if (data) {
@@ -104,7 +123,7 @@ export default function UploadPage() {
           {error && <p className="error">{error}</p>}
 
           <div className="actions">
-            <button className="button" type="submit">Save and tag players</button>
+            <button className="button" type="submit" disabled={saving}>{saving ? "Saving…" : "Save and tag players"}</button>
             <button className="button ghost" type="button" onClick={() => setData(null)}>
               Choose a different file
             </button>
@@ -149,7 +168,7 @@ export default function UploadPage() {
       </label>
 
       {error && <p className="error">{error}</p>}
-      <p className="privacy">Everything stays in your browser. Nothing is uploaded.</p>
+      <p className="privacy">Saved to your account. Anyone with a season&apos;s link can view it.</p>
     </main>
   );
 }

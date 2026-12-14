@@ -8,15 +8,17 @@ import {
   aliasesOf,
   applyMerges,
   genderOf,
-  mergePlayers,
-  unmergePlayer,
   partnerOf,
-  setGender,
-  setPartner,
-  exportSeason,
-  usePlayerTags,
-  useSeasons,
+  updateTags,
+  useCanEdit,
+  useSeason,
+  useUser,
+  withGender,
+  withMerge,
+  withoutMerge,
+  withPartner,
   type Gender,
+  type Season,
 } from "@/lib/store";
 
 const GENDERS: { value: Gender; label: string }[] = [
@@ -26,27 +28,26 @@ const GENDERS: { value: Gender; label: string }[] = [
 
 export default function PlayersPage() {
   const { id } = useParams<{ id: string }>();
-  const seasons = useSeasons();
-  const tags = usePlayerTags();
-  if (!seasons || !tags) return null;
-
-  const season = seasons.find((s) => s.id === id);
+  const season = useSeason(id);
+  const user = useUser();
+  const canEdit = useCanEdit(season);
+  if (season === undefined || user === undefined) return null;
   if (!season) return <SeasonNotFound />;
-  if (season.published) {
+  if (!canEdit) {
     return (
       <main>
         <SeasonHeader season={season} />
         <h1>Players</h1>
         <p className="lede">
-          This season is shared read-only, so its tags can&apos;t be changed here.{" "}
-          <Link href={`/seasons/${season.id}`}>Back to results</Link>
+          Only the person who uploaded this season can tag its players.{" "}
+          {user ? <Link href={`/seasons/${season.id}`}>Back to results</Link> : <Link href={`/login?next=/seasons/${season.id}/players`}>Log in</Link>}
         </p>
       </main>
     );
   }
+  const tags = season.tags;
 
-  // Names from every season, so a partner from another league still shows up.
-  const names = new Map(seasons.flatMap((s) => s.data.competitors.map((c) => [c.id, c.name])));
+  const names = new Map(season.data.competitors.map((c) => [c.id, c.name]));
   const players = [...applyMerges(season.data, tags).competitors].sort((a, b) =>
     a.name.localeCompare(b.name, undefined, { sensitivity: "base" }),
   );
@@ -58,8 +59,8 @@ export default function PlayersPage() {
       <SeasonHeader season={season} />
       <h1>Players</h1>
       <p className="lede">
-        {tagged} of {players.length} tagged · {couples} couple{couples === 1 ? "" : "s"}. Tags apply
-        to every season someone plays in.
+        {tagged} of {players.length} tagged · {couples} couple{couples === 1 ? "" : "s"}. Returning
+        players keep their tags in your next season.
       </p>
 
       <section className="card">
@@ -73,7 +74,7 @@ export default function PlayersPage() {
                 {aliasesOf(tags, p.id).map((a) => (
                   <p key={a} className="sub">
                     Also played as {names.get(a) ?? "another account"} ·{" "}
-                    <button type="button" className="inline-link" onClick={() => unmergePlayer(a)}>
+                    <button type="button" className="inline-link" onClick={() => updateTags(season, (t) => withoutMerge(t, a))}>
                       Undo
                     </button>
                   </p>
@@ -86,7 +87,7 @@ export default function PlayersPage() {
                     key={g.value}
                     type="button"
                     aria-pressed={gender === g.value}
-                    onClick={() => setGender(p.id, gender === g.value ? null : g.value)}
+                    onClick={() => updateTags(season, (t) => withGender(t, p.id, gender === g.value ? null : g.value))}
                   >
                     {g.label}
                   </button>
@@ -97,7 +98,7 @@ export default function PlayersPage() {
                 className="partner"
                 aria-label={`${p.name}'s partner`}
                 value={partner ?? ""}
-                onChange={(e) => setPartner(p.id, e.target.value || null)}
+                onChange={(e) => updateTags(season, (t) => withPartner(t, p.id, e.target.value || null))}
               >
                 <option value="">No partner</option>
                 {partner && !players.some((o) => o.id === partner) && (
@@ -121,23 +122,13 @@ export default function PlayersPage() {
         })}
       </section>
 
-      <MergeTool players={players} />
+      <MergeTool players={players} season={season} />
 
-      <section>
-        <h2>Make it public</h2>
-        <p className="sub wrap board-desc">
-          Download this season with its tags{season.popularity ? " and song popularity" : ""} as one file. Once
-          it&apos;s added to the site, anyone with the link can see it, read-only.
-        </p>
-        <button type="button" className="button ghost" onClick={() => downloadSeason(exportSeason(season, tags))}>
-          Download for sharing
-        </button>
-      </section>
     </main>
   );
 }
 
-function MergeTool({ players }: { players: { id: string; name: string }[] }) {
+function MergeTool({ players, season }: { players: { id: string; name: string }[]; season: Season }) {
   const [mergedId, setMergedId] = useState("");
   const [keptId, setKeptId] = useState("");
   const name = (id: string) => players.find((p) => p.id === id)?.name;
@@ -145,8 +136,8 @@ function MergeTool({ players }: { players: { id: string; name: string }[] }) {
   function merge(e: React.FormEvent) {
     e.preventDefault();
     if (!mergedId || !keptId || mergedId === keptId) return;
-    if (!confirm(`Count everything by ${name(mergedId)} as ${name(keptId)}'s, in every season?`)) return;
-    mergePlayers(mergedId, keptId);
+    if (!confirm(`Count everything by ${name(mergedId)} as ${name(keptId)}'s?`)) return;
+    updateTags(season, (t) => withMerge(t, mergedId, keptId));
     setMergedId("");
     setKeptId("");
   }
@@ -180,14 +171,4 @@ function MergeTool({ players }: { players: { id: string; name: string }[] }) {
       </p>
     </section>
   );
-}
-
-function downloadSeason(season: ReturnType<typeof exportSeason>) {
-  const blob = new Blob([JSON.stringify(season)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `${season.leagueName} - ${season.seasonName}.json`.replace(/[/\\:*?"<>|]/g, "");
-  a.click();
-  URL.revokeObjectURL(url);
 }

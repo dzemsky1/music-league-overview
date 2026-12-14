@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { Season } from "@/lib/store";
+import { useCanEdit, type Season } from "@/lib/store";
 
 export default function SeasonHeader({ season }: { season: Season }) {
   const pathname = usePathname();
+  const canEdit = useCanEdit(season);
   const base = `/seasons/${season.id}`;
   const tabs = [
     { href: base, label: "Results" },
@@ -13,8 +14,8 @@ export default function SeasonHeader({ season }: { season: Season }) {
     { href: `${base}/pairs`, label: "Voting pairs" },
     { href: `${base}/gender`, label: "Gender" },
     { href: `${base}/hipster`, label: "Hipster" },
-    // Tagging is admin work; published seasons are read-only.
-    ...(season.published ? [] : [{ href: `${base}/players`, label: "Players" }]),
+    // Tagging is the owner's job; everyone else sees the season read-only.
+    ...(canEdit ? [{ href: `${base}/players`, label: "Players" }] : []),
   ];
 
   return (

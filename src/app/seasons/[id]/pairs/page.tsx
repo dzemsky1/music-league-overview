@@ -9,7 +9,7 @@ import SeasonHeader, { SeasonNotFound } from "@/components/SeasonHeader";
 import type { Direction } from "@/lib/couples";
 import { computeCouples } from "@/lib/couples";
 import { computeVotingPairs } from "@/lib/pairs";
-import { applyMerges, EMPTY_TAGS, useTagsFor, useSeasons } from "@/lib/store";
+import { applyMerges, EMPTY_TAGS, useSeason } from "@/lib/store";
 
 const TOP = 10;
 
@@ -25,14 +25,13 @@ type Row = {
 
 export default function PairsPage() {
   const { id } = useParams<{ id: string }>();
-  const seasons = useSeasons();
-  const season = seasons?.find((s) => s.id === id);
-  const tags = useTagsFor(season) ?? EMPTY_TAGS;
+  const season = useSeason(id);
+  const tags = season?.tags ?? EMPTY_TAGS;
   const data = useMemo(() => (season ? applyMerges(season.data, tags) : null), [season, tags]);
   const pairs = useMemo(() => (data ? computeVotingPairs(data, tags) : null), [data, tags]);
   const couples = useMemo(() => (data ? computeCouples(data, tags) : []), [data, tags]);
 
-  if (!seasons) return null;
+  if (season === undefined) return null;
   if (!season || !pairs) return <SeasonNotFound />;
 
   const playerNames = new Map(pairs.oneWay.flatMap((d) => [[d.voterId, d.voterName], [d.partnerId, d.partnerName]] as const));

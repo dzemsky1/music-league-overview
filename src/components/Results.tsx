@@ -7,7 +7,7 @@ import { computeGender } from "@/lib/gender";
 import { compact, computeHipster } from "@/lib/hipster";
 import { computeOverview } from "@/lib/overview";
 import { computeVotingPairs } from "@/lib/pairs";
-import { applyMerges, EMPTY_TAGS, useTagsFor, type Season } from "@/lib/store";
+import { applyMerges, type Season } from "@/lib/store";
 import { fmt, signed } from "./DirectionDetail";
 import AwardIcon, { type AwardIconName } from "./AwardIcon";
 import RaceChart from "./RaceChart";
@@ -35,7 +35,7 @@ const BADGES: Record<string, AwardIconName> = {
 };
 
 export default function Results({ season, onDelete }: { season: Season; onDelete?: () => void }) {
-  const tags = useTagsFor(season) ?? EMPTY_TAGS;
+  const tags = season.tags;
   const data = useMemo(() => applyMerges(season.data, tags), [season.data, tags]);
   const overview = useMemo(() => computeOverview(data), [data]);
   const tiles = useMemo(() => awardTiles(season, data, tags, overview), [season, data, tags, overview]);
