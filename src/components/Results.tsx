@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { computeCouples } from "@/lib/couples";
 import { computeGender } from "@/lib/gender";
-import { compact, computeHipster } from "@/lib/hipster";
+import { computeSongs, genreName } from "@/lib/songs";
 import { computeOverview } from "@/lib/overview";
 import { computeVotingPairs, supportFor } from "@/lib/pairs";
 import { applyMerges, type Season } from "@/lib/store";
@@ -32,6 +32,8 @@ const BADGES: Record<string, AwardIconName> = {
   "Opposites attract": "opposites",
   "Biggest hipster": "hipster",
   "Most basic": "basic",
+  "Genre loyalist": "genre",
+  "Old soul": "vinyl",
 };
 
 export default function Results({ season, onDelete }: { season: Season; onDelete?: () => void }) {
@@ -209,12 +211,14 @@ function awardTiles(
     tiles.push({ label: "Gender awards", winner: "Locked", detail: "Tag genders to unlock.", locked: true });
   }
 
-  if (season.popularity) {
-    const h = computeHipster(data, season.popularity);
-    if (h.hipster) tiles.push({ label: "Biggest hipster", winner: h.hipster.name, detail: `Typical song: ${compact(h.hipster.typical)} listeners.` });
-    if (h.basic) tiles.push({ label: "Most basic", winner: h.basic.name, detail: `Typical song: ${compact(h.basic.typical)} listeners.` });
+  if (season.songInfo) {
+    const st = computeSongs(data, season.songInfo);
+    if (st.loyalist) tiles.push({ label: "Genre loyalist", winner: st.loyalist.name, detail: `${Math.round(st.loyalist.topShare * 100)}% of their songs were ${genreName(st.loyalist.topGenre)}.` });
+    if (st.oldSoul) tiles.push({ label: "Old soul", winner: st.oldSoul.name, detail: `Their typical song came out in ${st.oldSoul.era}.` });
+    if (st.hipster) tiles.push({ label: "Biggest hipster", winner: st.hipster.name, detail: `Lowest average song popularity: ${Math.round(st.hipster.popularity / 10000)} out of 100.` });
+    if (st.basic) tiles.push({ label: "Most basic", winner: st.basic.name, detail: `Highest average song popularity: ${Math.round(st.basic.popularity / 10000)} out of 100.` });
   } else {
-    tiles.push({ label: "Hipster awards", winner: "Locked", detail: "Look up song popularity to unlock.", locked: true });
+    tiles.push({ label: "Song awards", winner: "Locked", detail: "Look up songs on the Songs tab to unlock.", locked: true });
   }
 
   return tiles;

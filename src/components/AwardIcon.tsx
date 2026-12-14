@@ -14,6 +14,8 @@ export type AwardIconName =
   | "opposites"
   | "hipster"
   | "basic"
+  | "vinyl"
+  | "genre"
   | "locked"
   | "crown"
   | "trophy";
@@ -93,6 +95,22 @@ const PATHS: Record<AwardIconName, React.ReactNode> = {
     <>
       <path d="M5 9.5h11v5.5a4.5 4.5 0 0 1-4.5 4.5h-2A4.5 4.5 0 0 1 5 15V9.5zM16 11h1.3a2.5 2.5 0 0 1 0 5H16" />
       <path d="M8.5 3.5c-.9 1 .9 2 0 3.2M12.5 3.5c-.9 1 .9 2 0 3.2" />
+    </>
+  ),
+  // Vinyl record
+  vinyl: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="12" cy="12" r="2.5" />
+      <path d="M12 5.5a6.5 6.5 0 0 1 6.5 6.5" />
+    </>
+  ),
+  // Music note on a tag
+  genre: (
+    <>
+      <path d="M9 18V6.5l10-2V16" />
+      <circle cx="6.5" cy="18" r="2.5" />
+      <circle cx="16.5" cy="16" r="2.5" />
     </>
   ),
   // Padlock

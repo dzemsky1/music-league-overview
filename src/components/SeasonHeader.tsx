@@ -13,7 +13,7 @@ export default function SeasonHeader({ season }: { season: Season }) {
     { href: `${base}/profiles`, label: "Profiles" },
     { href: `${base}/pairs`, label: "Voting pairs" },
     { href: `${base}/gender`, label: "Gender" },
-    { href: `${base}/hipster`, label: "Hipster" },
+    { href: `${base}/songs`, label: "Songs" },
     // Tagging is the owner's job; everyone else sees the season read-only.
     ...(canEdit ? [{ href: `${base}/players`, label: "Players" }] : []),
   ];

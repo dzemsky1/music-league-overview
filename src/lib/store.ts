@@ -1,3 +1,4 @@
+import { validSongInfo, type SongInfoMap } from "./songs";
 import type { User } from "@supabase/supabase-js";
 import { useEffect, useSyncExternalStore } from "react";
 import type { LeagueData } from "./parse";
@@ -14,8 +15,8 @@ export type Season = {
   fingerprint: string;
   data: LeagueData;
   tags: PlayerTags;
-  /** Last.fm popularity by Spotify URI (null = not found), fetched once for the Hipster tab. */
-  popularity?: Record<string, { listeners: number; playcount: number; url: string } | null>;
+  /** Genre, release year and popularity by Spotify URI (null = not found), looked up once for the Songs tab. */
+  songInfo?: SongInfoMap;
 };
 
 export type League = { name: string; seasons: Season[] };
@@ -94,7 +95,8 @@ type Row = {
   fingerprint: string;
   data: LeagueData;
   tags: PlayerTags | null;
-  popularity: Season["popularity"] | null;
+  /** Holds song info (the column predates it). */
+  popularity: unknown;
   created_at: string;
 };
 
@@ -107,7 +109,7 @@ const fromRow = (r: Row): Season => ({
   fingerprint: r.fingerprint,
   data: r.data,
   tags: { ...EMPTY_TAGS, ...(r.tags ?? {}) },
-  popularity: r.popularity ?? undefined,
+  songInfo: validSongInfo(r.popularity),
 });
 
 /** id -> season (null = not found). */
@@ -187,7 +189,7 @@ export async function saveSeason(input: {
   seasonName: string;
   data: LeagueData;
   tags?: PlayerTags;
-  popularity?: Season["popularity"];
+  songInfo?: SongInfoMap;
 }): Promise<Season> {
   const { data, error } = await supabase()
     .from("seasons")
@@ -197,7 +199,7 @@ export async function saveSeason(input: {
       fingerprint: fingerprintOf(input.data),
       data: input.data,
       tags: input.tags ?? EMPTY_TAGS,
-      popularity: input.popularity ?? null,
+      popularity: input.songInfo ?? null,
     })
     .select("*")
     .single<Row>();
@@ -223,9 +225,9 @@ export function updateTags(season: Season, change: (tags: PlayerTags) => PlayerT
   return update(current, { tags }, { ...current, tags });
 }
 
-export function setSeasonPopularity(season: Season, popularity: NonNullable<Season["popularity"]>) {
+export function setSeasonSongInfo(season: Season, songInfo: SongInfoMap) {
   const current = seasons.get(season.id) ?? season;
-  return update(current, { popularity }, { ...current, popularity });
+  return update(current, { popularity: songInfo }, { ...current, songInfo });
 }
 
 export async function deleteSeason(season: Season) {
@@ -268,7 +270,7 @@ const LEGACY_SEASONS = "league-wrapped:seasons";
 const LEGACY_TAGS = "league-wrapped:players";
 const LEGACY_DONE = "league-wrapped:imported";
 
-type LegacySeason = { leagueName: string; seasonName: string; data: LeagueData; popularity?: Season["popularity"] };
+type LegacySeason = { leagueName: string; seasonName: string; data: LeagueData };
 
 /** Seasons from the old browser-only version that haven't been imported yet. */
 export function legacySeasons(): LegacySeason[] {
@@ -291,7 +293,6 @@ export async function importLegacy() {
       leagueName: s.leagueName,
       seasonName: s.seasonName,
       data: s.data,
-      popularity: s.popularity,
       tags: tagsFor(s.data, tags),
     });
   }

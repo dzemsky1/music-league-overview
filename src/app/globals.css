@@ -692,3 +692,13 @@ main.narrow { max-width: 480px; }
 @keyframes w-draw { to { stroke-dashoffset: 0; } }
 @keyframes w-race-pop { from { opacity: 0; scale: 0.2; } to { opacity: 1; scale: 1; } }
 @media (prefers-reduced-motion: reduce) { .w-race-line path { stroke-dashoffset: 0; } .w-race-end { opacity: 1; } }
+
+/* Songs tab */
+.genre-chart .hrow { grid-template-columns: 140px 1fr 50px 64px; }
+.genre-chart .hrow.head .hval { font-size: 12px; font-weight: 600; color: var(--muted); }
+.genre-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+.genre-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.genre-legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.mix { position: absolute; left: 0; right: 0; top: 50%; height: 12px; transform: translateY(-50%); display: flex; gap: 2px; }
+.mix span { height: 100%; min-width: 4px; }
+.mix span:last-child { border-radius: 0 4px 4px 0; }
