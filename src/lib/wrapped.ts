@@ -40,6 +40,10 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
   const data = applyMerges(season.data, tags);
   const o = computeOverview(data);
   const slides: Slide[] = [];
+  // Parts are numbered in the order they appear, so a skipped section leaves no gap.
+  const PARTS = ["one", "two", "three", "four", "five", "six", "seven", "eight"];
+  let part = 0;
+  const nextPart = () => `Part ${PARTS[part++] ?? part}`;
 
   /* ---- Intro ---- */
   slides.push({ kind: "cover", theme: "grape", eyebrow: `${season.leagueName} · ${season.seasonName}`, title: "Your season, wrapped." });
@@ -47,7 +51,7 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
   /* ---- The race ---- */
   const [champ, second] = o.race;
   if (champ) {
-    slides.push({ kind: "section", theme: "sunset", icon: "trophy", eyebrow: "Part one", title: "The race", line: "Somebody had to win." });
+    slides.push({ kind: "section", theme: "sunset", icon: "trophy", eyebrow: nextPart(), title: "The race", line: "Somebody had to win." });
     const margin = second ? champ.final - second.final : 0;
     slides.push({
       kind: "reveal",
@@ -104,6 +108,50 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
     }
   }
 
+  /* ---- Voting pairs ---- */
+  const pairs = computeVotingPairs(data, tags);
+  const fan = [...pairs.oneWay].sort((a, b) => b.given - a.given || b.excess - a.excess)[0];
+  if (fan) {
+    slides.push({
+      kind: "section",
+      theme: "lemon",
+      icon: "fan",
+      eyebrow: nextPart(),
+      title: "Who's got a crush?",
+      line: "Every ballot leaves a trail. Here's where the points really went.",
+    });
+    slides.push({
+      kind: "reveal",
+      theme: "lemon",
+      icon: "fan",
+      eyebrow: "Biggest fan",
+      headline: `${fan.voterName} → ${fan.partnerName}`,
+      detail: `${plural(fan.given, "point")} over the season. Somebody's a fan.`,
+    });
+    const mutual = [...pairs.mutual].sort((a, b) => b.given - a.given || b.excess - a.excess)[0];
+    if (mutual) {
+      slides.push({
+        kind: "reveal",
+        theme: "lemon",
+        icon: "couple",
+        eyebrow: "Mutual admiration society",
+        headline: mutual.names.join(" & "),
+        detail: `${plural(mutual.given, "point")} back and forth.`,
+      });
+    }
+    const cold = [...pairs.oneWay].sort((a, b) => a.given - b.given || a.excess - b.excess)[0];
+    if (cold && cold !== fan) {
+      slides.push({
+        kind: "reveal",
+        theme: "lagoon",
+        icon: "cold",
+        eyebrow: "Coldest shoulder",
+        headline: `${cold.voterName} → ${cold.partnerName}`,
+        detail: `${plural(cold.given, "point")} in ${plural(cold.rounds, "round")}. Everyone else gave them ${one(cold.expected)} a round.`,
+      });
+    }
+  }
+
   /* ---- Couples cheating ---- */
   const couples = computeCouples(data, tags);
   if (couples.length) {
@@ -112,7 +160,7 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
       theme: "candy",
       icon: "couple",
       art: "sweet",
-      eyebrow: "Part two",
+      eyebrow: nextPart(),
       title: "Let's talk about the couples",
       line: "Did anyone vote for their partner a little too much? We checked every ballot.",
     });
@@ -163,7 +211,7 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
       kind: "section",
       theme: "night",
       icon: "conforming",
-      eyebrow: "Part three",
+      eyebrow: nextPart(),
       title: "Battle of the sexes",
       line: "Men vs. women. Who scored more, and who stuck with their own?",
     });
@@ -217,50 +265,6 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
         eyebrow: "Opposites attract",
         headline: opp.name,
         detail: `${pct(1 - opp.sameShare)} of their points went to ${songs(opp.gender === "m" ? "f" : "m")} songs.`,
-      });
-    }
-  }
-
-  /* ---- Voting pairs ---- */
-  const pairs = computeVotingPairs(data, tags);
-  const fan = [...pairs.oneWay].sort((a, b) => b.given - a.given || b.excess - a.excess)[0];
-  if (fan) {
-    slides.push({
-      kind: "section",
-      theme: "lemon",
-      icon: "fan",
-      eyebrow: "Part four",
-      title: "Who's got a crush?",
-      line: "Every ballot leaves a trail. Here's where the points really went.",
-    });
-    slides.push({
-      kind: "reveal",
-      theme: "lemon",
-      icon: "fan",
-      eyebrow: "Biggest fan",
-      headline: `${fan.voterName} → ${fan.partnerName}`,
-      detail: `${plural(fan.given, "point")} over the season. Somebody's a fan.`,
-    });
-    const mutual = [...pairs.mutual].sort((a, b) => b.given - a.given || b.excess - a.excess)[0];
-    if (mutual) {
-      slides.push({
-        kind: "reveal",
-        theme: "lemon",
-        icon: "couple",
-        eyebrow: "Mutual admiration society",
-        headline: mutual.names.join(" & "),
-        detail: `${plural(mutual.given, "point")} back and forth.`,
-      });
-    }
-    const cold = [...pairs.oneWay].sort((a, b) => a.given - b.given || a.excess - b.excess)[0];
-    if (cold && cold !== fan) {
-      slides.push({
-        kind: "reveal",
-        theme: "lagoon",
-        icon: "cold",
-        eyebrow: "Coldest shoulder",
-        headline: `${cold.voterName} → ${cold.partnerName}`,
-        detail: `${plural(cold.given, "point")} in ${plural(cold.rounds, "round")}. Everyone else gave them ${one(cold.expected)} a round.`,
       });
     }
   }
@@ -345,7 +349,7 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
       kind: "section",
       theme: "grape",
       icon: "trophy",
-      eyebrow: "Part five",
+      eyebrow: nextPart(),
       title: "Superlatives",
       line: "A few more honors. Some of them are compliments.",
     });
@@ -360,7 +364,7 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
         kind: "section",
         theme: "lagoon",
         icon: "hipster",
-        eyebrow: "Part six",
+        eyebrow: nextPart(),
         title: "Hipster or basic?",
         line: "We looked up how many people actually listen to your songs.",
       });
