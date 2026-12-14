@@ -64,17 +64,8 @@ export default function PairsPage() {
       <SeasonHeader season={season} />
       <h1>Voting</h1>
 
-      <PairBoard
-        title="Biggest fans"
-        rows={oneWay}
-        metric="points"
-      />
-      <PairBoard
-        title="Mutual admiration"
-        valueLabel="Combined"
-        rows={mutual}
-        metric="points"
-      />
+      <PairBoard title="Biggest fans" rows={oneWay} />
+      <PairBoard title="Mutual admiration" rows={mutual} combined />
       <CouplesCheating couples={couples} seasonId={season.id} canEdit={canEdit} />
 
       <section>
@@ -87,18 +78,18 @@ export default function PairsPage() {
 
 function PairBoard({
   title,
-  valueLabel,
   rows,
-  metric,
+  combined,
 }: {
   title: string;
-  /** Header for the number column. Defaults to Points or Extra. */
-  valueLabel?: string;
   rows: Row[];
-  /** points: total points given. extra: points above expected. */
-  metric: "points" | "extra";
+  /** Both ways added together. */
+  combined?: boolean;
 }) {
   const [showAll, setShowAll] = useState(false);
+  /** points: total points given. extra: points above what everyone else gave the same songs. */
+  const [metric, setMetric] = useState<"points" | "extra">("points");
+  const valueLabel = metric === "points" ? (combined ? "Combined" : "Points") : "Vs expected";
   const value = (r: Row) => (metric === "points" ? r.given : r.excess);
   const sorted = [...rows].sort((a, b) => value(b) - value(a) || b.excess - a.excess);
   const visible = showAll ? sorted : sorted.slice(0, TOP);
@@ -106,12 +97,22 @@ function PairBoard({
 
   return (
     <section>
-      <h2>{title}</h2>
+      <div className="section-head board-title">
+        <h2>{title}</h2>
+        <div className="pill-toggle" role="group" aria-label={`${title}: what to rank by`}>
+          <button type="button" aria-pressed={metric === "points"} onClick={() => setMetric("points")}>
+            Total
+          </button>
+          <button type="button" aria-pressed={metric === "extra"} onClick={() => setMetric("extra")}>
+            Vs expected
+          </button>
+        </div>
+      </div>
       <div className="card board compact">
         <div className="board-head">
           <span>Pair</span>
           <span className="col-bar" />
-          <span className="col-num">{valueLabel ?? (metric === "points" ? "Points" : "Extra")}</span>
+          <span className="col-num">{valueLabel}</span>
         </div>
         {visible.map((r, i) => {
           const v = value(r);
