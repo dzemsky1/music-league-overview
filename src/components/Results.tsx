@@ -31,7 +31,7 @@ export default function Results({ season, onDelete }: { season: Season; onDelete
       {champ && story(overview) && <p className="lede">{story(overview)}</p>}
 
       <section>
-        <h2>The race</h2>
+        <p className="takeaway first">The race</p>
         <div className="chart-card">
           <div className="chart-head">
             <div>
@@ -43,7 +43,7 @@ export default function Results({ season, onDelete }: { season: Season; onDelete
       </section>
 
       <section>
-        <h2>Awards</h2>
+        <p className="takeaway first">Awards</p>
         <div className="award-grid">
           {tiles.map((t) => (
             <div key={t.label} className={`award-tile${t.locked ? " locked" : ""}`}>
