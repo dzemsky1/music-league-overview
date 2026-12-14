@@ -2,7 +2,7 @@
 
 import { useParams } from "next/navigation";
 import { useMemo, useState } from "react";
-import DirectionDetail, { fmt, signed } from "@/components/DirectionDetail";
+import { fmt, signed } from "@/components/DirectionDetail";
 import CouplesCheating from "@/components/CouplesCheating";
 import Heatmap from "@/components/Heatmap";
 import SeasonHeader, { SeasonNotFound } from "@/components/SeasonHeader";
@@ -118,8 +118,8 @@ function PairBoard({
           const v = value(r);
           const width = `${(Math.abs(v) / max) * (metric === "points" ? 100 : 50)}%`;
           return (
-            <details key={r.key} className="board-row">
-              <summary>
+            <div key={r.key} className="board-row">
+              <div className="board-line">
                 <span className="rank">{i + 1}</span>
                 <span className="couple-cell">
                   <span className="name">
@@ -136,13 +136,8 @@ function PairBoard({
                   </span>
                 </span>
                 <span className="col-num score">{metric === "points" ? fmt(v) : signed(v)}</span>
-              </summary>
-              <div className="breakdown">
-                {r.directions.map((d) => (
-                  <DirectionDetail key={d.voterId} d={d} />
-                ))}
               </div>
-            </details>
+            </div>
           );
         })}
       </div>
