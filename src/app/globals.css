@@ -49,7 +49,7 @@ h2 { font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: 
   padding: 56px 24px;
   background: var(--card);
   border: 2px dashed #d9c2e3;
-  border-radius: 20px;
+  border-radius: 12px;
   text-align: center;
   cursor: pointer;
   transition: border-color 0.15s, background 0.15s;
@@ -73,7 +73,7 @@ h2 { font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: 
 
 section { margin-top: 40px; }
 
-.card { background: var(--card); border-radius: 20px; padding: 8px 20px; }
+.card { background: var(--card); border-radius: 12px; padding: 8px 20px; }
 .row { display: flex; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
 .row:last-child { border-bottom: 0; }
 .rank { width: 24px; font-weight: 700; color: var(--muted); text-align: right; }
@@ -120,7 +120,7 @@ a { color: var(--purple); }
 }
 .field input:focus { outline: 2px solid var(--purple); border-color: transparent; }
 .actions { display: flex; align-items: center; gap: 20px; }
-.notice { margin-top: 24px; padding: 14px 16px; background: #fcf7fe; border-radius: 12px; font-size: 14px; }
+.notice { margin-top: 24px; padding: 14px 16px; background: #fcf7fe; border-radius: 8px; font-size: 14px; }
 
 /* Players */
 .row.player { flex-wrap: wrap; gap: 12px; }
@@ -206,7 +206,7 @@ a { color: var(--purple); }
 .direction { display: flex; flex-direction: column; gap: 12px; }
 .direction-label { font-size: 13px; font-weight: 600; color: var(--muted); }
 .mini-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.mini-stats div { background: var(--card); border-radius: 12px; padding: 10px 12px; }
+.mini-stats div { background: var(--card); border-radius: 8px; padding: 10px 12px; }
 .mini-stats strong { display: block; font-size: 18px; font-weight: 700; }
 .mini-stats span { font-size: 12px; color: var(--muted); }
 .up { color: var(--purple); }
@@ -220,7 +220,7 @@ td small { font-weight: 400; color: var(--muted); }
 
 
 .empty-card {
-  background: var(--card); border-radius: 20px; padding: 40px 32px;
+  background: var(--card); border-radius: 12px; padding: 40px 32px;
   display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;
 }
 .empty-card .button { margin-top: 10px; }
@@ -234,7 +234,7 @@ td small { font-weight: 400; color: var(--muted); }
 
 /* Horizontal bar charts */
 .tiles.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.tile { background: var(--card); border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 6px; }
+.tile { background: var(--card); border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 6px; }
 .tile-label { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--muted); }
 .tile-value { font-size: 44px; font-weight: 800; line-height: 1.1; }
 .tile .sub strong { color: var(--text); }
@@ -244,7 +244,7 @@ td small { font-weight: 400; color: var(--muted); }
 .dot.f { background: var(--women); }
 .dot.m { background: var(--men); }
 
-.chart-card { background: var(--card); border-radius: 20px; padding: 24px; }
+.chart-card { background: var(--card); border-radius: 12px; padding: 24px; }
 .chart-card + .chart-card { margin-top: 12px; }
 .chart-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 20px; }
 .chart-title { font-weight: 600; }
@@ -295,7 +295,7 @@ td small { font-weight: 400; color: var(--muted); }
 .board.compact .score { font-size: 18px; }
 
 /* Heatmap */
-.heatmap-card { background: var(--card); border-radius: 20px; padding: 24px; }
+.heatmap-card { background: var(--card); border-radius: 12px; padding: 24px; }
 .heatmap-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; min-height: 24px; }
 .heatmap-readout { font-size: 14px; }
 .hm-legend { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); white-space: nowrap; }
@@ -338,7 +338,7 @@ td small { font-weight: 400; color: var(--muted); }
 .end-label { font-size: 12px; font-weight: 600; fill: var(--text); font-family: inherit; }
 .award-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
 .award-tile {
-  background: var(--card); border-radius: 16px; padding: 18px;
+  background: var(--card); border-radius: 12px; padding: 18px;
   display: flex; flex-direction: column; gap: 4px;
   color: inherit; text-decoration: none; min-width: 0;
 }
@@ -359,7 +359,7 @@ td small { font-weight: 400; color: var(--muted); }
 .award-tile .tile-label, .award-tile .award-winner { margin-right: 64px; }
 .award-badge {
   position: absolute; top: 20px; right: 20px;
-  display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px;
+  display: grid; place-items: center; width: 52px; height: 52px; border-radius: 10px;
   background: linear-gradient(145deg, #faf3fd, #efdff6);
   box-shadow: inset 0 0 0 1px rgba(158, 0, 196, 0.08);
   color: var(--purple);
@@ -723,8 +723,8 @@ main.narrow { max-width: 480px; }
 
 /* Player stats: at a glance */
 .glance { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 28px; }
-.glance-card { position: relative; border-radius: 20px; padding: 20px 22px; display: flex; flex-direction: column; gap: 2px; background: var(--tint); }
-.glance-icon { position: absolute; top: 18px; right: 18px; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: #fff; color: var(--tone); }
+.glance-card { position: relative; border-radius: 12px; padding: 20px 22px; display: flex; flex-direction: column; gap: 2px; background: var(--tint); }
+.glance-icon { position: absolute; top: 18px; right: 18px; width: 40px; height: 40px; border-radius: 8px; display: grid; place-items: center; background: #fff; color: var(--tone); }
 .glance-label { font-size: 13px; font-weight: 700; color: var(--tone); margin-right: 52px; }
 .glance-name {
   align-self: flex-start; margin-right: 52px; margin-top: 2px; padding: 0; border: 0; background: none; cursor: pointer;
@@ -741,7 +741,7 @@ main.narrow { max-width: 480px; }
 @media (max-width: 640px) { .glance { grid-template-columns: 1fr; } }
 
 /* Player stats: the three numbers as one strip */
-.profile-stats.strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; background: var(--card); border-radius: 20px; }
+.profile-stats.strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; background: var(--card); border-radius: 12px; }
 .profile-stats.strip .tile { background: none; border-radius: 0; }
 .profile-stats.strip .tile + .tile { border-left: 1px solid var(--line); }
 @media (max-width: 640px) {
