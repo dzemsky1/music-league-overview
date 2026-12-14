@@ -66,7 +66,6 @@ function SongsReport({ stats, season, canEdit }: { stats: SongStats; season: Sea
   return (
     <>
       <section>
-        <h2>Hipster or basic?</h2>
         <p className="takeaway first">{verdict(stats.popularityPays)}</p>
         <div className="chart-card">
           <div className="chart-head">
@@ -92,7 +91,6 @@ function SongsReport({ stats, season, canEdit }: { stats: SongStats; season: Sea
       </section>
 
       <section>
-        <h2>Genres</h2>
         {stats.bestGenre && (
           <p className="takeaway first">
             {genreName(stats.bestGenre.genre)} scored best at {one(stats.bestGenre.avgPoints)} points per song
@@ -111,7 +109,7 @@ function SongsReport({ stats, season, canEdit }: { stats: SongStats; season: Sea
       </section>
 
       <section>
-        <h2>Who plays what</h2>
+        <p className="takeaway first">Who plays what</p>
         <div className="chart-card">
           <div className="chart-head">
             <div>
@@ -141,7 +139,6 @@ function SongsReport({ stats, season, canEdit }: { stats: SongStats; season: Sea
 
       {stats.decades.length > 0 && (
         <section>
-          <h2>Eras</h2>
           {stats.oldest && stats.newest && (
             <p className="takeaway first">
               The oldest pick was {stats.oldest.title} by {stats.oldest.artists} ({stats.oldest.year}, from {stats.oldest.submitter}).
