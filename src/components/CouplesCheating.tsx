@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { CoupleScore } from "@/lib/couples";
-import DirectionDetail, { signed } from "./DirectionDetail";
+import { signed } from "./DirectionDetail";
 
 /** Couples ranked by how many extra points they gave each other, above what their songs earned. */
 export default function CouplesCheating({
@@ -60,8 +60,8 @@ function CoupleRow({ couple: c, rank, scale }: { couple: CoupleScore; rank: numb
   const positive = c.totalExcess > 0;
 
   return (
-    <details className="board-row">
-      <summary>
+    <div className="board-row">
+      <div className="board-line">
         <span className="rank">{rank}</span>
         <span className="couple-cell">
           <span className="name">{c.names.join(" & ")}</span>
@@ -75,13 +75,7 @@ function CoupleRow({ couple: c, rank, scale }: { couple: CoupleScore; rank: numb
           </span>
         </span>
         <span className="col-num score">{signed(c.totalExcess)}</span>
-      </summary>
-
-      <div className="breakdown">
-        {c.directions.map((d) => (
-          <DirectionDetail key={d.voterId} d={d} />
-        ))}
       </div>
-    </details>
+    </div>
   );
 }
