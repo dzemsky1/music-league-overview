@@ -13,7 +13,7 @@ export default function CouplesCheating({ couples, seasonId }: { couples: Couple
     <section id="couples">
       <h2>Cheating Couples Index</h2>
       <p className="sub wrap board-desc">
-        Both ways combined: <strong>extra</strong> points couples gave each other. Extra is points given minus the{" "}
+        <strong>Extra</strong> points couples gave each other. Extra is points given minus the{" "}
         <strong>expected</strong> score, what everyone else gave the same songs. So loving a song the whole league
         loved doesn&apos;t count, only favoritism does.
       </p>
