@@ -100,6 +100,8 @@ export default function WrappedStory({
 }
 
 /** Staggered entrance: each piece animates in after the one before. */
+const plural = (n: number, word: string) =>
+  `${n} ${n === 1 ? word : `${word}s`}`;
 const at = (i: number) => ({ "--i": i }) as React.CSSProperties;
 
 function SlideView({
@@ -338,38 +340,66 @@ function SlideView({
       );
     case "outro":
       return (
-        <div className="w-center">
-          <p className="w-eyebrow w-in" style={at(0)}>
-            That&apos;s a wrap
-          </p>
-          <h1 className="w-title w-in" style={at(1)}>
-            See you next season.
-          </h1>
-          <div className="w-podium">
-            {[1, 0, 2].map((place) =>
-              slide.podium[place] ? (
-                <div
-                  key={place}
-                  className={`w-step p${place + 1} w-rise`}
-                  style={at(2 + place)}
-                >
-                  <span className="w-step-name">
-                    {slide.podium[place].name}
-                  </span>
-                  <span className="w-step-block">{place + 1}</span>
-                </div>
-              ) : null,
-            )}
+        <>
+          <Particles fx="confetti" />
+          <div className="w-spotlights" aria-hidden>
+            <span />
+            <span />
           </div>
-          <div className="w-actions w-in" style={at(6)}>
-            <button type="button" className="w-button" onClick={onReplay}>
-              Watch again
-            </button>
-            <Link href={exitHref} className="w-button ghost">
-              See all the stats
-            </Link>
+          <div className="w-center outro">
+            <p className="w-eyebrow w-in" style={at(0)}>
+              That&apos;s a wrap on {slide.season}
+            </p>
+            <h1 className="w-title w-in" style={at(1)}>
+              See you next season.
+            </h1>
+            <p className="w-stats w-in" style={at(2)}>
+              {slide.stats.join(" · ")}
+            </p>
+            <div className="w-podium">
+              {[1, 0, 2].map((place) =>
+                slide.podium[place] ? (
+                  <div
+                    key={place}
+                    className={`w-step p${place + 1} w-rise`}
+                    style={at(3 + place)}
+                  >
+                    {place === 0 && (
+                      <svg
+                        className="w-step-crown"
+                        viewBox="0 0 24 24"
+                        aria-hidden
+                      >
+                        <path
+                          d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"
+                          fill="#ffd84d"
+                          stroke="#b8860b"
+                          strokeWidth="1.2"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    )}
+                    <span className="w-step-name">
+                      {slide.podium[place].name}
+                    </span>
+                    <span className="w-step-points">
+                      {plural(slide.podium[place].points, "pt")}
+                    </span>
+                    <span className="w-step-block">{place + 1}</span>
+                  </div>
+                ) : null,
+              )}
+            </div>
+            <div className="w-actions w-in" style={at(7)}>
+              <button type="button" className="w-button" onClick={onReplay}>
+                Watch again
+              </button>
+              <Link href={exitHref} className="w-button ghost">
+                See all the stats
+              </Link>
+            </div>
           </div>
-        </div>
+        </>
       );
   }
 }

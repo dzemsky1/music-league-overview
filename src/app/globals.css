@@ -821,3 +821,25 @@ main.narrow { max-width: 480px; }
 .fx-shuffle .fx-text { font-size: calc(16px * var(--s)); font-weight: 700; opacity: 0.6; }
 .fx-shuffle .fx-p.drift.rev { animation-name: fx-drift-rev-text; }
 @keyframes fx-drift-rev-text { 0% { opacity: 0; transform: translateX(600px); } 10%, 90% { opacity: 0.7; } 100% { opacity: 0; transform: translateX(0); } }
+
+/* Outro: spotlights, confetti, a medal podium */
+.w-center.outro { position: relative; z-index: 1; }
+.w-stats { font-size: 15px; font-weight: 600; opacity: 0.85; letter-spacing: 0.02em; }
+.w-spotlights { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.w-spotlights span {
+  position: absolute; top: -20%; width: 46%; height: 140%; transform-origin: 50% 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 75%);
+  clip-path: polygon(45% 0, 55% 0, 100% 100%, 0 100%); filter: blur(6px);
+  animation: w-sweep 5s ease-in-out infinite alternate;
+}
+.w-spotlights span:first-child { left: 2%; --from: -22deg; --to: 14deg; }
+.w-spotlights span:last-child { right: 2%; --from: 22deg; --to: -14deg; animation-delay: -2.5s; }
+@keyframes w-sweep { from { transform: rotate(var(--from)); } to { transform: rotate(var(--to)); } }
+.w-step { position: relative; }
+.w-step-points { font-size: 12px; font-weight: 600; opacity: 0.8; margin-top: -6px; }
+.w-step-crown { width: 34px; height: 34px; margin-bottom: -4px; animation: m-bounce-crown 1.6s ease-in-out 1.2s infinite; filter: drop-shadow(0 4px 10px rgba(255, 216, 77, 0.6)); }
+@keyframes m-bounce-crown { 0%, 100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-6px) rotate(6deg); } }
+.w-step.p1 .w-step-block { background: linear-gradient(180deg, #ffe680, #e0a800); color: #4a3300; box-shadow: 0 0 40px rgba(255, 216, 77, 0.45); }
+.w-step.p2 .w-step-block { background: linear-gradient(180deg, #f2f2f7, #a9a9bd); color: #33334a; }
+.w-step.p3 .w-step-block { background: linear-gradient(180deg, #f2b48a, #b86a34); color: #3d1d06; }
+@media (prefers-reduced-motion: reduce) { .w-spotlights span, .w-step-crown { animation: none; } }

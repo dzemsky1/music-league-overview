@@ -61,7 +61,14 @@ export type Slide = (
     }
   | { kind: "list"; theme: Theme; eyebrow: string; title: string; rows: ListRow[]; fx?: Fx }
   | { kind: "pairs"; theme: Theme; eyebrow: string; title: string; top: ListRow[]; bottom: ListRow[] }
-  | { kind: "outro"; theme: Theme; podium: { name: string; points: number }[] }
+  | {
+      kind: "outro";
+      theme: Theme;
+      season: string;
+      /** The season in numbers, e.g. "12 rounds", "120 songs". */
+      stats: string[];
+      podium: { name: string; points: number }[];
+    }
 ) & {
   /** A bouncing equalizer along the bottom. Slides in a row that share it keep it playing between them. */
   eq?: boolean;
@@ -448,7 +455,18 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
   }
 
   /* ---- Outro ---- */
-  slides.push({ kind: "outro", theme: "grape", podium: o.race.slice(0, 3).map((r) => ({ name: r.name, points: r.final })) });
+  const pointsGiven = data.votes.reduce((n, v) => n + Math.max(0, v.points), 0);
+  slides.push({
+    kind: "outro",
+    theme: "grape",
+    season: season.seasonName,
+    stats: [
+      plural(data.rounds.length, "round"),
+      plural(data.submissions.length, "song"),
+      `${pointsGiven.toLocaleString()} points`,
+    ],
+    podium: o.race.slice(0, 3).map((r) => ({ name: r.name, points: r.final })),
+  });
   return slides;
 }
 
