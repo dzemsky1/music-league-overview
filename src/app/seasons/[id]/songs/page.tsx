@@ -66,56 +66,28 @@ function SongsReport({ stats, season, canEdit }: { stats: SongStats; season: Sea
   return (
     <>
       <section>
-        <h2>Awards</h2>
-        <div className="tiles two">
-          {top && (
-            <Tile
-              label="Top genre"
-              winner={genreName(top.genre)}
-              detail={`${top.songs} of ${stats.songs.length} songs (${Math.round(top.share * 100)}%).`}
-            />
-          )}
-          {stats.bestGenre && (
-            <Tile
-              label="Highest-scoring genre"
-              winner={genreName(stats.bestGenre.genre)}
-              detail={`${one(stats.bestGenre.avgPoints)} points per song. The average song got ${one(stats.avgPoints)}.`}
-            />
-          )}
-          {stats.loyalist && (
-            <Tile
-              label="Genre loyalist"
-              winner={stats.loyalist.name}
-              detail={`${Math.round(stats.loyalist.topShare * 100)}% of their songs were ${genreName(stats.loyalist.topGenre)}.`}
-            />
-          )}
-          {stats.hopper && (
-            <Tile
-              label="Genre hopper"
-              winner={stats.hopper.name}
-              detail={`${stats.hopper.genres.size} genres in ${stats.hopper.songs.length} songs.`}
-            />
-          )}
-          {stats.oldSoul && (
-            <Tile label="Old soul" winner={stats.oldSoul.name} detail={`Their typical song came out in ${stats.oldSoul.era}.`} />
-          )}
-          {stats.freshest && (
-            <Tile label="Fresh ears" winner={stats.freshest.name} detail={`Their typical song came out in ${stats.freshest.era}.`} />
-          )}
-          {stats.hipster && (
-            <Tile
-              label="Biggest hipster"
-              winner={stats.hipster.name}
-              detail={`Lowest average popularity: ${score(stats.hipster.popularity)} out of 100.`}
-            />
-          )}
-          {stats.basic && (
-            <Tile
-              label="Most basic"
-              winner={stats.basic.name}
-              detail={`Highest average popularity: ${score(stats.basic.popularity)} out of 100.`}
-            />
-          )}
+        <h2>Hipster or basic?</h2>
+        <p className="takeaway first">{verdict(stats.popularityPays)}</p>
+        <div className="chart-card">
+          <div className="chart-head">
+            <div>
+              <p className="chart-title">Average song popularity, per player</p>
+              <p className="sub">Deezer&apos;s popularity score, 0 to 100. Lower means deeper cuts.</p>
+            </div>
+          </div>
+          <div className="hchart">
+            {[...stats.players]
+              .sort((a, b) => a.popularity - b.popularity)
+              .map((p) => (
+                <div key={p.id} className="hrow" title={p.songs.map((s) => `${s.title} (${score(s.rank)})`).join("\n")}>
+                  <span className="hname">{p.name}</span>
+                  <span className="htrack">
+                    <span className="hbar" style={{ width: `${score(p.popularity)}%`, background: "#9e00c4" }} />
+                  </span>
+                  <span className="hval">{score(p.popularity)}</span>
+                </div>
+              ))}
+          </div>
         </div>
       </section>
 
@@ -216,28 +188,56 @@ function SongsReport({ stats, season, canEdit }: { stats: SongStats; season: Sea
       )}
 
       <section>
-        <h2>Hipster or basic?</h2>
-        <p className="takeaway first">{verdict(stats.popularityPays)}</p>
-        <div className="chart-card">
-          <div className="chart-head">
-            <div>
-              <p className="chart-title">Average song popularity, per player</p>
-              <p className="sub">Deezer&apos;s popularity score, 0 to 100. Lower means deeper cuts.</p>
-            </div>
-          </div>
-          <div className="hchart">
-            {[...stats.players]
-              .sort((a, b) => a.popularity - b.popularity)
-              .map((p) => (
-                <div key={p.id} className="hrow" title={p.songs.map((s) => `${s.title} (${score(s.rank)})`).join("\n")}>
-                  <span className="hname">{p.name}</span>
-                  <span className="htrack">
-                    <span className="hbar" style={{ width: `${score(p.popularity)}%`, background: "#9e00c4" }} />
-                  </span>
-                  <span className="hval">{score(p.popularity)}</span>
-                </div>
-              ))}
-          </div>
+        <h2>Awards</h2>
+        <div className="tiles two">
+          {top && (
+            <Tile
+              label="Top genre"
+              winner={genreName(top.genre)}
+              detail={`${top.songs} of ${stats.songs.length} songs (${Math.round(top.share * 100)}%).`}
+            />
+          )}
+          {stats.bestGenre && (
+            <Tile
+              label="Highest-scoring genre"
+              winner={genreName(stats.bestGenre.genre)}
+              detail={`${one(stats.bestGenre.avgPoints)} points per song. The average song got ${one(stats.avgPoints)}.`}
+            />
+          )}
+          {stats.loyalist && (
+            <Tile
+              label="Genre loyalist"
+              winner={stats.loyalist.name}
+              detail={`${Math.round(stats.loyalist.topShare * 100)}% of their songs were ${genreName(stats.loyalist.topGenre)}.`}
+            />
+          )}
+          {stats.hopper && (
+            <Tile
+              label="Genre hopper"
+              winner={stats.hopper.name}
+              detail={`${stats.hopper.genres.size} genres in ${stats.hopper.songs.length} songs.`}
+            />
+          )}
+          {stats.oldSoul && (
+            <Tile label="Old soul" winner={stats.oldSoul.name} detail={`Their typical song came out in ${stats.oldSoul.era}.`} />
+          )}
+          {stats.freshest && (
+            <Tile label="Fresh ears" winner={stats.freshest.name} detail={`Their typical song came out in ${stats.freshest.era}.`} />
+          )}
+          {stats.hipster && (
+            <Tile
+              label="Biggest hipster"
+              winner={stats.hipster.name}
+              detail={`Lowest average popularity: ${score(stats.hipster.popularity)} out of 100.`}
+            />
+          )}
+          {stats.basic && (
+            <Tile
+              label="Most basic"
+              winner={stats.basic.name}
+              detail={`Highest average popularity: ${score(stats.basic.popularity)} out of 100.`}
+            />
+          )}
         </div>
       </section>
 
