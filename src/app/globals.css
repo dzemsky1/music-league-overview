@@ -548,3 +548,12 @@ main.narrow { max-width: 480px; }
 .import-offer { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .import-offer .actions { gap: 16px; }
 
+
+/* Editable player names */
+.name-input {
+  font: inherit; font-weight: 600; color: inherit; width: 100%; max-width: 280px;
+  background: transparent; border: 1.5px solid transparent; border-radius: 8px;
+  padding: 4px 8px; margin-left: -9.5px;
+}
+.name-input:hover { border-color: var(--line, #e5e5ea); }
+.name-input:focus { outline: none; border-color: var(--purple); background: #fff; }

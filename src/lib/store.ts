@@ -30,6 +30,8 @@ export type PlayerTags = {
   couples: [string, string][];
   /** Extra accounts folded into another: merged account ID -> kept account ID. */
   merges?: Record<string, string>;
+  /** Display names chosen by the season's owner: account ID -> name. */
+  names?: Record<string, string>;
 };
 
 export const EMPTY_TAGS: PlayerTags = { genders: {}, couples: [], merges: {} };
@@ -241,6 +243,7 @@ export function carriedTags(list: Season[]): PlayerTags {
       genders: { ...s.tags.genders, ...acc.genders },
       couples: [...acc.couples, ...s.tags.couples.filter((c) => !acc.couples.some((a) => a.some((x) => c.includes(x))))],
       merges: { ...(s.tags.merges ?? {}), ...(acc.merges ?? {}) },
+      names: { ...(s.tags.names ?? {}), ...(acc.names ?? {}) },
     }),
     EMPTY_TAGS,
   );
@@ -255,6 +258,7 @@ export function tagsFor(data: LeagueData, tags: PlayerTags): PlayerTags {
     genders: Object.fromEntries(Object.entries(tags.genders).filter(([id]) => inSeason(id))),
     couples: tags.couples.filter((c) => c.some(inSeason)),
     merges,
+    names: Object.fromEntries(Object.entries(tags.names ?? {}).filter(([id]) => inSeason(id))),
   };
 }
 
@@ -354,7 +358,7 @@ export function withMerge(tags: PlayerTags, mergedId: string, keptId: string): P
     .map((c) => (keptCoupled ? c : (c.map((x) => (x === mergedId ? keptId : x)) as [string, string])))
     .filter((c) => !c.includes(mergedId) && c[0] !== c[1]);
 
-  return { genders, couples, merges };
+  return { ...tags, genders, couples, merges };
 }
 
 export function withoutMerge(tags: PlayerTags, mergedId: string): PlayerTags {
@@ -363,9 +367,18 @@ export function withoutMerge(tags: PlayerTags, mergedId: string): PlayerTags {
   return { ...tags, merges };
 }
 
-/** The season's data with merged accounts folded into the account they were merged into. */
+/** Sets a player's display name; an empty name goes back to their Music League name. */
+export function withName(tags: PlayerTags, id: string, name: string): PlayerTags {
+  const names = { ...(tags.names ?? {}) };
+  if (name.trim()) names[id] = name.trim();
+  else delete names[id];
+  return { ...tags, names };
+}
+
+/** The season's data with merged accounts folded into the account they were merged into, and players renamed. */
 export function applyMerges(data: LeagueData, tags: PlayerTags): LeagueData {
-  if (!Object.keys(tags.merges ?? {}).length) return data;
+  const renames = tags.names ?? {};
+  if (!Object.keys(tags.merges ?? {}).length && !Object.keys(renames).length) return data;
   const r = (id: string) => resolveId(tags, id);
 
   const competitors = new Map<string, { id: string; name: string }>();
@@ -377,7 +390,7 @@ export function applyMerges(data: LeagueData, tags: PlayerTags): LeagueData {
 
   return {
     ...data,
-    competitors: [...competitors.values()],
+    competitors: [...competitors.values()].map((c) => (renames[c.id] ? { ...c, name: renames[c.id] } : c)),
     submissions: data.submissions.map((s) => ({ ...s, submitterId: r(s.submitterId) })),
     votes: data.votes.map((v) => ({ ...v, voterId: r(v.voterId) })),
   };

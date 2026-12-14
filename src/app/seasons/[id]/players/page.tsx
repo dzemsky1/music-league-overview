@@ -15,6 +15,7 @@ import {
   useUser,
   withGender,
   withMerge,
+  withName,
   withoutMerge,
   withPartner,
   type Gender,
@@ -59,8 +60,8 @@ export default function PlayersPage() {
       <SeasonHeader season={season} />
       <h1>Players</h1>
       <p className="lede">
-        {tagged} of {players.length} tagged · {couples} couple{couples === 1 ? "" : "s"}. Returning
-        players keep their tags in your next season.
+        {tagged} of {players.length} tagged · {couples} couple{couples === 1 ? "" : "s"}. Click a name to
+        change it. Returning players keep their names and tags in your next season.
       </p>
 
       <section className="card">
@@ -70,7 +71,31 @@ export default function PlayersPage() {
           return (
             <div key={p.id} className="row player">
               <div className="grow">
-                <p className="name">{p.name}</p>
+                <input
+                  key={p.name}
+                  className="name name-input"
+                  defaultValue={p.name}
+                  aria-label={`Rename ${p.name}`}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") e.currentTarget.blur();
+                    if (e.key === "Escape") {
+                      e.currentTarget.value = p.name;
+                      e.currentTarget.blur();
+                    }
+                  }}
+                  onBlur={(e) => {
+                    const next = e.currentTarget.value.trim();
+                    if (next !== p.name) updateTags(season, (t) => withName(t, p.id, next === names.get(p.id) ? "" : next));
+                  }}
+                />
+                {tags.names?.[p.id] && (
+                  <p className="sub">
+                    Music League name: {names.get(p.id)} ·{" "}
+                    <button type="button" className="inline-link" onClick={() => updateTags(season, (t) => withName(t, p.id, ""))}>
+                      Reset
+                    </button>
+                  </p>
+                )}
                 {aliasesOf(tags, p.id).map((a) => (
                   <p key={a} className="sub">
                     Also played as {names.get(a) ?? "another account"} ·{" "}
