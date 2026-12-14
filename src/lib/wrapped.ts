@@ -344,30 +344,6 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
           rows: byPopularity.map((p) => ({ name: p.name, value: String(Math.round(p.popularity / 10000)) })),
         });
       }
-      if (st.loyalist) {
-        slides.push({
-          eq: true,
-          kind: "reveal",
-          theme: "grape",
-          icon: "genre",
-          fx: "rings",
-          eyebrow: "Genre loyalist",
-          headline: st.loyalist.name,
-          detail: `${Math.round(st.loyalist.topShare * 100)}% of their songs were ${genreName(st.loyalist.topGenre)}. They know what they like.`,
-        });
-      }
-      if (st.hopper) {
-        slides.push({
-          kind: "reveal",
-          eq: true,
-          theme: "sunset",
-          icon: "shuffle",
-          fx: "shuffle",
-          eyebrow: "Genre hopper",
-          headline: st.hopper.name,
-          detail: `${plural(st.hopper.genres.size, "genre")} in ${plural(st.hopper.songs.length, "song")}. Never the same thing twice.`,
-        });
-      }
     }
   }
 
