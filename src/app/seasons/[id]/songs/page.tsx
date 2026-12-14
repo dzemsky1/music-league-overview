@@ -213,7 +213,7 @@ function SongsReport({ stats, season, canEdit }: { stats: SongStats; season: Sea
           )}
           {stats.basic && (
             <Tile
-              label="Most basic"
+              label="Basic Bitch"
               winner={stats.basic.name}
               detail={`Highest average popularity: ${score(stats.basic.popularity)} out of 100.`}
             />

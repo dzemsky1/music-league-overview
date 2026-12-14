@@ -202,5 +202,5 @@ export const AWARDS: Record<string, { icon: AwardIconName; tone: AwardTone }> = 
   "Old soul": { icon: "vinyl", tone: "orange" },
   "Fresh ears": { icon: "sparkles", tone: "green" },
   "Biggest hipster": { icon: "hipster", tone: "teal" },
-  "Most basic": { icon: "basic", tone: "gold" },
+  "Basic Bitch": { icon: "basic", tone: "gold" },
 };

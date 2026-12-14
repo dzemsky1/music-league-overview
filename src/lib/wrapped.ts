@@ -329,7 +329,7 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
           theme: "lemon",
           icon: "basic",
           fx: "radio",
-          eyebrow: "Most basic",
+          eyebrow: "Basic Bitch",
           headline: st.basic.name,
           detail: "The biggest hits in the league. Pumpkin spice energy.",
         });
