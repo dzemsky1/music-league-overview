@@ -332,7 +332,7 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
         fx: "embers",
         eyebrow: "The cheating couples index",
         title: "Every couple, ranked",
-        rows: couples.map((c) => ({ name: c.names.join(" & "), value: signed(c.totalExcess), note: c.verdict })),
+        rows: couples.map((c) => ({ name: c.names.join(" & "), value: signed(c.totalExcess) })),
       });
     }
   }
