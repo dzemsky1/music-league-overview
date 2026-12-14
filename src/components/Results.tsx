@@ -7,7 +7,7 @@ import { computeOverview } from "@/lib/overview";
 import { computeVotingPairs, supportFor } from "@/lib/pairs";
 import { applyMerges, type Season } from "@/lib/store";
 import { fmt, signed } from "./DirectionDetail";
-import AwardIcon, { type AwardIconName } from "./AwardIcon";
+import AwardIcon, { AWARDS } from "./AwardIcon";
 import RaceChart from "./RaceChart";
 import SeasonHeader from "./SeasonHeader";
 
@@ -15,22 +15,6 @@ export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" :
 
 type Tile = { label: string; winner: string; detail: string; locked?: boolean };
 
-const BADGES: Record<string, AwardIconName> = {
-  "Most controversial song": "controversial",
-  Crickets: "crickets",
-  Lukewarm: "lukewarm",
-  "Downvote magnet": "downvote",
-  "Early bird": "early",
-  Procrastinator: "late",
-  "Biggest cheaters": "couple",
-  Kingmaker: "crown",
-  "Biggest fan": "fan",
-  "Coldest shoulder": "cold",
-  "Biggest hipster": "hipster",
-  "Most basic": "basic",
-  "Genre loyalist": "genre",
-  "Old soul": "vinyl",
-};
 
 export default function Results({ season, onDelete }: { season: Season; onDelete?: () => void }) {
   const tags = season.tags;
@@ -63,8 +47,8 @@ export default function Results({ season, onDelete }: { season: Season; onDelete
         <div className="award-grid">
           {tiles.map((t) => (
             <div key={t.label} className={`award-tile${t.locked ? " locked" : ""}`}>
-              <span className="award-badge" aria-hidden>
-                <AwardIcon name={t.locked ? "locked" : (BADGES[t.label] ?? "trophy")} />
+              <span className={`award-badge tone-${AWARDS[t.label]?.tone ?? "grape"}`} aria-hidden>
+                <AwardIcon name={t.locked ? "locked" : (AWARDS[t.label]?.icon ?? "trophy")} />
               </span>
               <span className="tile-label">{t.label}</span>
               <span className="award-winner">{t.winner}</span>

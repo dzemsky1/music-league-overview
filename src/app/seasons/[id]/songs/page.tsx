@@ -2,6 +2,7 @@
 
 import { useParams } from "next/navigation";
 import { useMemo, useState } from "react";
+import AwardIcon, { AWARDS } from "@/components/AwardIcon";
 import SeasonHeader, { SeasonNotFound } from "@/components/SeasonHeader";
 import { computeSongs, genreName, UNKNOWN_GENRE, type PlayerSongs, type SongStats } from "@/lib/songs";
 import { applyMerges, EMPTY_TAGS, setSeasonSongInfo, useCanEdit, useSeason, type Season } from "@/lib/store";
@@ -172,7 +173,7 @@ function SongsReport({ stats, season, canEdit }: { stats: SongStats; season: Sea
 
       <section>
         <h2>Awards</h2>
-        <div className="tiles two">
+        <div className="award-grid">
           {top && (
             <Tile
               label="Top genre"
@@ -305,11 +306,15 @@ function PlayerMix({ player, colorOf, order }: { player: PlayerSongs; colorOf: (
 }
 
 function Tile({ label, winner, detail }: { label: string; winner: string; detail: string }) {
+  const award = AWARDS[label];
   return (
-    <div className="tile award">
-      <p className="tile-label">{label}</p>
-      <p className="award-name">{winner}</p>
-      <p className="sub wrap">{detail}</p>
+    <div className="award-tile">
+      <span className={`award-badge tone-${award?.tone ?? "grape"}`} aria-hidden>
+        <AwardIcon name={award?.icon ?? "trophy"} />
+      </span>
+      <span className="tile-label">{label}</span>
+      <span className="award-winner">{winner}</span>
+      <span className="sub wrap">{detail}</span>
     </div>
   );
 }

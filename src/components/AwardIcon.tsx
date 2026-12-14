@@ -16,6 +16,10 @@ export type AwardIconName =
   | "basic"
   | "vinyl"
   | "genre"
+  | "medal"
+  | "target"
+  | "shuffle"
+  | "sparkles"
   | "locked"
   | "crown"
   | "trophy";
@@ -113,6 +117,32 @@ const PATHS: Record<AwardIconName, React.ReactNode> = {
       <circle cx="16.5" cy="16" r="2.5" />
     </>
   ),
+  // Medal with a 1
+  medal: (
+    <>
+      <circle cx="12" cy="15" r="5.5" />
+      <path d="M8.6 10.6L6 3h4l2 5M15.4 10.6L18 3h-4l-2 5M11 13.8l1.3-.9v4.6" />
+    </>
+  ),
+  // Bullseye
+  target: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <circle cx="12" cy="12" r="4.8" />
+      <circle cx="12" cy="12" r="1.2" />
+    </>
+  ),
+  // Crossing arrows
+  shuffle: (
+    <path d="M3 7h3.5c2 0 3.2 1 4.2 2.6l2.6 4.8c1 1.6 2.2 2.6 4.2 2.6H21M3 17h3.5c1.6 0 2.7-.6 3.6-1.7M13.9 8.7c.9-1.1 2-1.7 3.6-1.7H21M18.5 4.5L21 7l-2.5 2.5M18.5 14.5L21 17l-2.5 2.5" />
+  ),
+  // Two sparkles
+  sparkles: (
+    <>
+      <path d="M10.5 3.5l1.7 4.8 4.8 1.7-4.8 1.7-1.7 4.8-1.7-4.8L4 10l4.8-1.7z" />
+      <path d="M18 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" />
+    </>
+  ),
   // Padlock
   locked: (
     <>
@@ -150,3 +180,27 @@ export default function AwardIcon({ name, size = 26 }: { name: AwardIconName; si
     </svg>
   );
 }
+
+export type AwardTone = "grape" | "pink" | "red" | "orange" | "gold" | "green" | "teal" | "blue";
+
+/** Every award's icon and color, so an award looks the same wherever it appears. */
+export const AWARDS: Record<string, { icon: AwardIconName; tone: AwardTone }> = {
+  "Most controversial song": { icon: "controversial", tone: "gold" },
+  Crickets: { icon: "crickets", tone: "green" },
+  Lukewarm: { icon: "lukewarm", tone: "orange" },
+  "Downvote magnet": { icon: "downvote", tone: "red" },
+  "Early bird": { icon: "early", tone: "pink" },
+  Procrastinator: { icon: "late", tone: "blue" },
+  Kingmaker: { icon: "crown", tone: "gold" },
+  "Biggest cheaters": { icon: "couple", tone: "red" },
+  "Biggest fan": { icon: "fan", tone: "pink" },
+  "Coldest shoulder": { icon: "cold", tone: "blue" },
+  "Top genre": { icon: "genre", tone: "grape" },
+  "Highest-scoring genre": { icon: "medal", tone: "gold" },
+  "Genre loyalist": { icon: "target", tone: "grape" },
+  "Genre hopper": { icon: "shuffle", tone: "teal" },
+  "Old soul": { icon: "vinyl", tone: "orange" },
+  "Fresh ears": { icon: "sparkles", tone: "green" },
+  "Biggest hipster": { icon: "hipster", tone: "teal" },
+  "Most basic": { icon: "basic", tone: "gold" },
+};

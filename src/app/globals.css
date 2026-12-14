@@ -758,3 +758,10 @@ main.narrow { max-width: 480px; }
 .people-bars .hrow { grid-template-columns: 150px 1fr 56px; }
 .people-bars .hname { color: var(--text); font-weight: 500; }
 .people-bars .hbar { background: var(--purple); }
+
+/* Award colors: each award has its own tint (badge background) and tone (icon) */
+.tone-pink { --tint: #fdebf3; --tone: #c2185b; }
+.tone-red { --tint: #fdeaea; --tone: #c62828; }
+.tone-gold { --tint: #fff5d9; --tone: #a86b00; }
+.tone-green { --tint: #e6f5e8; --tone: #1e7d32; }
+.award-badge[class*="tone-"] { background: var(--tint); box-shadow: none; color: var(--tone); }
