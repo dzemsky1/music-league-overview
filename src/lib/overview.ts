@@ -18,7 +18,6 @@ export type Overview = {
   controversial: { title: string; artists: string; submitter: string; up: number; down: number } | null;
   earlyBird: Timing | null;
   procrastinator: Timing | null;
-  contrarian: { name: string; theirPicks: number; typical: number } | null;
   /** Player whose songs were most often given 0 points by a voter. */
   crickets: { name: string; zeros: number; chances: number } | null;
   downvoteMagnet: { name: string; points: number } | null;
@@ -109,7 +108,7 @@ export function computeOverview(data: LeagueData): Overview {
     .map(([id, t]) => ({ name: names.get(id) ?? "Unknown", position: t.sum / t.rounds, firsts: t.firsts, lasts: t.lasts, rounds: t.rounds }))
     .sort((a, b) => a.position - b.position || b.firsts - a.firsts);
 
-  // --- Contrarian: their favorite songs, as rated by everyone else ---
+  // Points each voter gave each song, and who voted in each round.
   const given = new Map<string, Map<string, number>>(); // song -> voter -> points
   const votersInRound = new Map<string, Set<string>>();
   for (const v of data.votes) {
@@ -119,31 +118,6 @@ export function computeOverview(data: LeagueData): Overview {
     given.set(k, m);
     votersInRound.set(v.roundId, (votersInRound.get(v.roundId) ?? new Set()).add(v.voterId));
   }
-  /** Average points a song got from voters other than `voterId` (and its submitter). */
-  const othersAverage = (k: string, voterId: string) => {
-    const song = owner.get(k)!;
-    const voters = [...(votersInRound.get(song.roundId) ?? [])].filter((id) => id !== voterId && id !== song.submitterId);
-    if (!voters.length) return 0;
-    const m = given.get(k);
-    return voters.reduce((sum, id) => sum + (m?.get(id) ?? 0), 0) / voters.length;
-  };
-  const picks = new Map<string, { weighted: number; points: number }>();
-  for (const [k, m] of given) {
-    if (!owner.has(k)) continue;
-    for (const [voterId, pts] of m) {
-      if (pts <= 0) continue;
-      const t = picks.get(voterId) ?? { weighted: 0, points: 0 };
-      t.weighted += pts * othersAverage(k, voterId);
-      t.points += pts;
-      picks.set(voterId, t);
-    }
-  }
-  const allSongs = [...owner.keys()];
-  const typicalSong = allSongs.reduce((sum, k) => sum + othersAverage(k, ""), 0) / Math.max(1, allSongs.length);
-  const [contrarianId, contrarianPick] = [...picks.entries()]
-    .filter(([, t]) => t.points > 0)
-    .map(([id, t]) => [id, t.weighted / t.points] as const)
-    .sort((a, b) => a[1] - b[1])[0] ?? [];
 
   // --- Crickets: most times a voter gave their song nothing at all ---
   const zeros = new Map<string, { zeros: number; chances: number }>();
@@ -196,7 +170,6 @@ export function computeOverview(data: LeagueData): Overview {
         : null,
     earlyBird: timings[0] ?? null,
     procrastinator: timings.length > 1 ? timings[timings.length - 1] : null,
-    contrarian: contrarianId ? { name: names.get(contrarianId) ?? "Unknown", theirPicks: contrarianPick!, typical: typicalSong } : null,
     crickets,
     lukewarm: lukewarmId ? { name: names.get(lukewarmId) ?? "Unknown", ones: lukewarmOnes! } : null,
     downvoteMagnet: magnetId ? { name: names.get(magnetId) ?? "Unknown", points: magnetPts! } : null,

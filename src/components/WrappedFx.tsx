@@ -18,7 +18,6 @@ export type Fx =
   | "downpour" // downvote magnet
   | "chirp" // crickets
   | "plusone" // lukewarm
-  | "flip" // contrarian
   | "sunrise" // early bird
   | "zzz" // procrastinator
   | "vinyl" // hipster
@@ -78,11 +77,6 @@ export const FX: Record<Fx, Spec> = {
   downpour: { layout: "low", hero: "m-sink", particles: { motion: "fall", count: 24, seconds: 1.6, content: () => svg(ARROW_DOWN) } },
   chirp: { layout: "center", hero: "m-hop", particles: { motion: "flash", count: 7, seconds: 3.6, content: () => text("chirp") } },
   plusone: { layout: "left", hero: "m-wobble", particles: { motion: "rise", count: 14, seconds: 5.5, content: () => text("+1") } },
-  flip: {
-    layout: "center",
-    hero: "m-flip",
-    particles: { motion: "drift", count: 14, seconds: 4, content: (i) => text(i % 2 ? "→" : "←") },
-  },
   sunrise: { layout: "low", hero: "m-sunrise", rays: true },
   zzz: { layout: "left", hero: "m-swing", particles: { motion: "rise", count: 10, seconds: 4.5, content: (i) => text(i % 3 ? "z" : "Z") } },
   vinyl: { layout: "center", hero: "m-spin", particles: { motion: "rise", count: 12, seconds: 5, content: (i) => text(i % 2 ? "♪" : "♫") } },

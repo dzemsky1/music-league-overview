@@ -24,7 +24,6 @@ const BADGES: Record<string, AwardIconName> = {
   "Downvote magnet": "downvote",
   "Early bird": "early",
   Procrastinator: "late",
-  Contrarian: "contrarian",
   "Biggest cheaters": "couple",
   Kingmaker: "crown",
   "Biggest fan": "fan",
@@ -160,14 +159,6 @@ function awardTiles(
       label: "Procrastinator",
       winner: t.name,
       detail: t.lasts ? `Last to submit in ${t.lasts} of ${plural(t.rounds, "round")}.` : "Usually one of the last to submit.",
-    });
-  }
-  if (o.contrarian) {
-    const c = o.contrarian;
-    tiles.push({
-      label: "Contrarian",
-      winner: c.name,
-      detail: `The songs they loved got ${fmt(c.theirPicks)} points each from everyone else. A typical song got ${fmt(c.typical)}.`,
     });
   }
   // One headline from each tab.

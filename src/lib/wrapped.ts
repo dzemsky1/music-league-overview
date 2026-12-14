@@ -356,17 +356,6 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
       detail: `Got a single point ${plural(o.lukewarm.ones, "time")}. Liked, never loved.`,
     });
   }
-  if (o.contrarian) {
-    superlatives.push({
-      kind: "reveal",
-      theme: "candy",
-      icon: "contrarian",
-      fx: "flip",
-      eyebrow: "Contrarian",
-      headline: o.contrarian.name,
-      detail: `The songs they loved got ${one(o.contrarian.theirPicks)} points each from everyone else. A typical song got ${one(o.contrarian.typical)}.`,
-    });
-  }
   if (o.earlyBird) {
     superlatives.push({
       kind: "reveal",

@@ -7,7 +7,6 @@ export type AwardIconName =
   | "downvote"
   | "early"
   | "late"
-  | "contrarian"
   | "couple"
   | "fan"
   | "cold"
@@ -51,10 +50,6 @@ const PATHS: Record<AwardIconName, React.ReactNode> = {
   // Hourglass
   late: (
     <path d="M6.5 3h11M6.5 21h11M7.5 3v2.5a4.5 4.5 0 0 0 2 3.7L12 11l2.5-1.8a4.5 4.5 0 0 0 2-3.7V3M7.5 21v-2.5a4.5 4.5 0 0 1 2-3.7L12 13l2.5 1.8a4.5 4.5 0 0 1 2 3.7V21M10 18.5h4" />
-  ),
-  // Arrows going opposite ways
-  contrarian: (
-    <path d="M7 20V5M3.5 8.5L7 5l3.5 3.5M17 4v15M13.5 15.5L17 19l3.5-3.5" />
   ),
   // Heart struck by an arrow
   couple: (
