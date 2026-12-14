@@ -417,17 +417,6 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
       detail: `Took ${plural(o.downvoteMagnet.points, "downvote point")}. Haters gonna hate.`,
     });
   }
-  if (o.crickets) {
-    superlatives.push({
-      kind: "reveal",
-      theme: "meadow",
-      icon: "crickets",
-      fx: "chirp",
-      eyebrow: "Crickets",
-      headline: o.crickets.name,
-      detail: `Got zero points from a voter ${plural(o.crickets.zeros, "time")}. *chirp chirp*`,
-    });
-  }
   if (o.lukewarm) {
     superlatives.push({
       kind: "reveal",
@@ -551,7 +540,7 @@ function addSoundtrack(
     const name = slide.headline.split(/ → | & /)[0];
     const mine = byPlayer(name);
     if (!mine.length) continue;
-    if (slide.eyebrow === "Downvote magnet" || slide.eyebrow === "Crickets") slide.song = take(mine[mine.length - 1]);
+    if (slide.eyebrow === "Downvote magnet") slide.song = take(mine[mine.length - 1]);
     else slide.song = take(mine[0]);
   }
   // Second pass: one song per part ("Part one", "Part two"…, plus the outro), so the music changes
