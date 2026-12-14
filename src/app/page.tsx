@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import Landing from "@/components/Landing";
 import { plural } from "@/components/Results";
 import { computeStats } from "@/lib/stats";
 import {
@@ -24,20 +25,7 @@ export default function Home() {
   const seasons = useMySeasons();
   if (user === undefined) return null;
 
-  if (!user) {
-    return (
-      <main>
-        <h1>How did your league really go?</h1>
-        <p className="lede">
-          Drop in your Music League export and get the highlights: who won, who cheated, who&apos;s basic.
-        </p>
-        <div className="empty">
-          <Link href="/login?next=/upload" className="button">Get started</Link>
-          <p className="privacy">You need an account to add a league. Anyone you share it with can view it without one.</p>
-        </div>
-      </main>
-    );
-  }
+  if (!user) return <Landing />;
 
   if (!seasons) return null;
   const leagues = groupByLeague(seasons);

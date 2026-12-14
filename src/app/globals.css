@@ -946,3 +946,38 @@ main.narrow { max-width: 480px; }
 }
 .pill-toggle button { white-space: nowrap; }
 .board-title h2 { min-width: 0; }
+
+/* ---------- Landing page ---------- */
+main.landing { max-width: 1040px; }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 56px; align-items: center; padding: 24px 0 40px; }
+.hero h1 { font-size: 56px; letter-spacing: -0.02em; }
+.hero .lede { font-size: 18px; max-width: 520px; }
+.hero-actions { display: flex; align-items: center; gap: 24px; margin-top: 32px; flex-wrap: wrap; }
+.hero-actions .wrapped-cta { padding: 12px 20px; font-size: 16px; }
+.hero-phone { display: block; border-radius: 28px; text-decoration: none; transition: transform 0.2s; }
+.hero-phone:hover { transform: translateY(-3px); }
+.wrapped.preview { height: 560px; width: auto; aspect-ratio: 9 / 16; max-width: none; border-radius: 28px; pointer-events: none; }
+.wrapped.preview .wrapped-progress { right: 14px; }
+.features { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
+.feature { background: var(--card); border-radius: 12px; padding: 22px; display: flex; flex-direction: column; gap: 6px; }
+.feature .award-badge { position: static; margin-bottom: 10px; }
+.feature .sub { line-height: 1.5; }
+.steps { margin-top: 72px; }
+.steps ol { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; counter-reset: step; }
+.steps li { display: flex; flex-direction: column; gap: 6px; counter-increment: step; }
+.steps li::before {
+  content: counter(step); display: grid; place-items: center; width: 32px; height: 32px; margin-bottom: 8px;
+  border-radius: 50%; background: #f5eafb; color: var(--purple); font-weight: 700; font-size: 14px;
+}
+.closer { margin-top: 72px; padding: 48px 24px; background: var(--card); border-radius: 12px; text-align: center; }
+.closer-title { font-size: 28px; font-weight: 800; letter-spacing: -0.01em; text-transform: none; color: var(--text); margin-bottom: 20px; }
+@media (max-width: 860px) {
+  .hero { grid-template-columns: 1fr; gap: 40px; }
+  .hero-phone { justify-self: center; }
+  .features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .hero h1 { font-size: 40px; }
+  .wrapped.preview { height: 520px; width: auto; aspect-ratio: 9 / 16; border-radius: 24px; }
+  .features, .steps ol { grid-template-columns: 1fr; }
+}

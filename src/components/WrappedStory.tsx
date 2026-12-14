@@ -15,9 +15,15 @@ import { Equalizer, MixBar, WrappedRecord } from "./WrappedSound";
 export default function WrappedStory({
   slides,
   exitHref,
+  exitLabel = "See all the stats",
+  closeHref,
 }: {
   slides: Slide[];
+  /** Where the last slide's second button goes. */
   exitHref: string;
+  exitLabel?: string;
+  /** Where the close button goes; defaults to exitHref. */
+  closeHref?: string;
 }) {
   const [index, setIndex] = useState(0);
   const slide = slides[index];
@@ -59,7 +65,7 @@ export default function WrappedStory({
         {music.hasMusic && <MuteButton muted={music.muted} onToggle={music.toggleMute} />}
         {music.nowPlaying && !music.muted && <NowPlaying song={music.nowPlaying} />}
         <Link
-          href={exitHref}
+          href={closeHref ?? exitHref}
           className="wrapped-close"
           aria-label="Close Wrapped"
         >
@@ -100,6 +106,7 @@ export default function WrappedStory({
           <SlideView
             slide={slide}
             exitHref={exitHref}
+            exitLabel={exitLabel}
             onReplay={() => goTo(0)}
           />
         </div>
@@ -118,10 +125,12 @@ const at = (i: number) => ({ "--i": i }) as React.CSSProperties;
 function SlideView({
   slide,
   exitHref,
+  exitLabel = "See all the stats",
   onReplay,
 }: {
   slide: Slide;
   exitHref: string;
+  exitLabel?: string;
   onReplay: () => void;
 }) {
   switch (slide.kind) {
@@ -410,11 +419,36 @@ function SlideView({
                 Watch again
               </button>
               <Link href={exitHref} className="w-button ghost">
-                See all the stats
+                {exitLabel}
               </Link>
             </div>
           </div>
         </>
       );
   }
+}
+
+/** A few slides playing on their own in a small frame, for the landing page. Silent, no controls. */
+export function WrappedPreview({ slides, seconds = 4 }: { slides: Slide[]; seconds?: number }) {
+  const [index, setIndex] = useState(0);
+  useEffect(() => {
+    if (slides.length < 2) return;
+    const t = setInterval(() => setIndex((i) => (i + 1) % slides.length), seconds * 1000);
+    return () => clearInterval(t);
+  }, [slides.length, seconds]);
+  const slide = slides[index];
+  if (!slide) return null;
+  return (
+    <div className={`wrapped preview theme-${slide.theme}`} aria-hidden>
+      <div className="wrapped-progress">
+        {slides.map((_, i) => (
+          <span key={i} className={i < index ? "done" : i === index ? "now" : ""} />
+        ))}
+      </div>
+      {slide.eq && <Equalizer />}
+      <div className="wrapped-body" key={index}>
+        <SlideView slide={slide} exitHref="/demo" onReplay={() => setIndex(0)} />
+      </div>
+    </div>
+  );
 }
