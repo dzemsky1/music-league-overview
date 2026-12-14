@@ -551,9 +551,15 @@ main.narrow { max-width: 480px; }
 
 /* Editable player names */
 .name-input {
-  font: inherit; font-weight: 600; color: inherit; width: 100%; max-width: 280px;
+  font: inherit; font-weight: 600; color: inherit; min-width: 0; max-width: 240px; field-sizing: content;
   background: transparent; border: 1.5px solid transparent; border-radius: 8px;
   padding: 4px 8px; margin-left: -9.5px;
 }
 .name-input:hover { border-color: var(--line, #e5e5ea); }
 .name-input:focus { outline: none; border-color: var(--purple); background: #fff; }
+.name-edit { display: inline-flex; align-items: center; gap: 2px; max-width: 100%; }
+.name-pencil {
+  display: grid; place-items: center; width: 30px; height: 30px; flex: none;
+  border: 0; border-radius: 8px; background: transparent; color: #8a8a8e; cursor: pointer;
+}
+.name-pencil:hover { color: var(--purple); background: #f6ecfa; }
