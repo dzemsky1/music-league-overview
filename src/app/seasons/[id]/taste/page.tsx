@@ -20,11 +20,13 @@ export default function TastePage() {
   return (
     <main>
       <SeasonHeader season={season} />
-      <h1>Taste</h1>
       {pairs.length < 2 ? (
-        <section className="empty-card">
-          <p className="name">Not enough votes yet to compare tastes</p>
-        </section>
+        <>
+          <h1>Taste</h1>
+          <section className="empty-card">
+            <p className="name">Not enough votes yet to compare tastes</p>
+          </section>
+        </>
       ) : (
         <TasteViews pairs={pairs} />
       )}
@@ -63,16 +65,22 @@ function TasteViews({ pairs }: { pairs: TastePair[] }) {
 
   return (
     <>
-      <nav className="player-pills taste-pills" aria-label="Show taste for">
-        <button type="button" className="pill" aria-pressed={!me} onClick={() => setPicked(null)}>
-          Everyone
-        </button>
-        {players.map((p) => (
-          <button key={p.id} type="button" className="pill" aria-pressed={p.id === me?.id} onClick={() => setPicked(p.id)}>
-            {p.name}
-          </button>
-        ))}
-      </nav>
+      <div className="page-head">
+        <h1>Taste</h1>
+        <select
+          className="select"
+          aria-label="Show taste for"
+          value={me?.id ?? ""}
+          onChange={(e) => setPicked(e.target.value || null)}
+        >
+          <option value="">Everyone</option>
+          {players.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.name}
+            </option>
+          ))}
+        </select>
+      </div>
       {me ? (
         <PlayerTaste me={me} pairs={pairs} />
       ) : (
