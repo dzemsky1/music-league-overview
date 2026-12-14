@@ -752,3 +752,9 @@ main.narrow { max-width: 480px; }
 /* Season header: league name with the Wrapped button beside it */
 .season-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .season-top .eyebrow { margin: 0; }
+
+/* Player stats: everyone in one chart */
+.people-bars { margin-top: 14px; }
+.people-bars .hrow { grid-template-columns: 150px 1fr 56px; }
+.people-bars .hname { color: var(--text); font-weight: 500; }
+.people-bars .hbar { background: var(--purple); }

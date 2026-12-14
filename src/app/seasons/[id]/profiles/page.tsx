@@ -7,8 +7,6 @@ import SeasonHeader, { SeasonNotFound } from "@/components/SeasonHeader";
 import { computeProfiles, type PersonPoints, type ProfileSong, type TasteMatch } from "@/lib/profile";
 import { applyMerges, EMPTY_TAGS, partnerOf, useSeason } from "@/lib/store";
 
-const LIST = 3;
-
 export default function ProfilesPage() {
   // The selected player lives in the URL (?p=), which needs a Suspense boundary.
   return (
@@ -97,10 +95,11 @@ function Profiles() {
 
       <section>
         <h2>Who they voted for</h2>
-        <div className="tiles two">
-          <PeopleCard label="Gave the most to" people={p.gaveTo.slice(0, LIST)} partner={partner} />
-          <PeopleCard label="Gave the least to" people={p.gaveTo.slice(-LIST).reverse()} partner={partner} />
-        </div>
+        <PeopleBars
+          rows={p.gaveTo.map((x) => ({ id: x.id, name: x.name, value: x.points, label: plural(x.points, "pt") }))}
+          partner={partner}
+          title="Points they gave each player this season"
+        />
       </section>
 
       {p.taste.length > 1 && (
@@ -109,19 +108,22 @@ function Profiles() {
           <p className="sub wrap board-desc">
             How alike their ballots were: the points each gave the same songs, in rounds they both voted.
           </p>
-          <div className="tiles two">
-            <MatchCard label="Most similar taste" people={p.taste.slice(0, LIST)} partner={partner} />
-            <MatchCard label="Least similar taste" people={p.taste.slice(-LIST).reverse()} partner={partner} />
-          </div>
+          <PeopleBars
+            rows={p.taste.map((x) => ({ id: x.id, name: x.name, value: x.match, label: `${x.match}%`, hint: `Compared over ${x.songs} songs` }))}
+            partner={partner}
+            title="Taste match with each player"
+            max={100}
+          />
         </section>
       )}
 
       <section>
         <h2>Who voted for them</h2>
-        <div className="tiles two">
-          <PeopleCard label="Biggest fans" people={p.gotFrom.slice(0, LIST)} partner={partner} />
-          <PeopleCard label="Toughest critics" people={p.gotFrom.slice(-LIST).reverse()} partner={partner} />
-        </div>
+        <PeopleBars
+          rows={p.gotFrom.map((x) => ({ id: x.id, name: x.name, value: x.points, label: plural(x.points, "pt") }))}
+          partner={partner}
+          title="Points each player gave them this season"
+        />
       </section>
 
       <section>
@@ -215,43 +217,40 @@ function SongTile({ label, song }: { label: string; song: ProfileSong }) {
   );
 }
 
-function MatchCard({ label, people, partner }: { label: string; people: TasteMatch[]; partner: string | null }) {
+/** Everyone in one chart: a bar per player, partner marked with a heart. */
+function PeopleBars({
+  rows,
+  partner,
+  title,
+  max,
+}: {
+  rows: { id: string; name: string; value: number; label: string; hint?: string }[];
+  partner: string | null;
+  title: string;
+  max?: number;
+}) {
+  const top = max ?? Math.max(1, ...rows.map((r) => r.value));
   return (
-    <div className="tile">
-      <p className="tile-label">{label}</p>
-      <ol className="people-list">
-        {people.map((x) => (
-          <li key={x.id} title={`Compared over ${x.songs} songs`}>
-            <span className="name">
-              {x.name}
-              {x.id === partner && <span className="heart" title="Their partner"> ♥</span>}
+    <div className="chart-card">
+      <p className="chart-title">{title}</p>
+      <div className="hchart people-bars">
+        {rows.map((r) => (
+          <div key={r.id} className="hrow" title={r.hint}>
+            <span className="hname">
+              {r.name}
+              {r.id === partner && <span className="heart" title="Their partner"> ♥</span>}
             </span>
-            <span className="score">{x.match}% match</span>
-          </li>
+            <span className="htrack">
+              <span className="hbar" style={{ width: `${(Math.max(0, r.value) / top) * 100}%` }} />
+            </span>
+            <span className="hval">{r.label}</span>
+          </div>
         ))}
-      </ol>
+      </div>
     </div>
   );
 }
 
-function PeopleCard({ label, people, partner }: { label: string; people: PersonPoints[]; partner: string | null }) {
-  return (
-    <div className="tile">
-      <p className="tile-label">{label}</p>
-      <ol className="people-list">
-        {people.map((x) => (
-          <li key={x.id}>
-            <span className="name">
-              {x.name}
-              {x.id === partner && <span className="heart" title="Their partner"> ♥</span>}
-            </span>
-            <span className="score">{plural(x.points, "pt")}</span>
-          </li>
-        ))}
-      </ol>
-    </div>
-  );
-}
 
 function ordinal(n: number) {
   const s = ["th", "st", "nd", "rd"];
