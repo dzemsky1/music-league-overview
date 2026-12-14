@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import AwardIcon, { AWARDS } from "@/components/AwardIcon";
 import SeasonHeader, { SeasonNotFound } from "@/components/SeasonHeader";
 import { computeSongs, genreName, UNKNOWN_GENRE, type PlayerSongs, type SongStats } from "@/lib/songs";
+import { computeStats } from "@/lib/stats";
 import { applyMerges, EMPTY_TAGS, setSeasonSongInfo, useCanEdit, useSeason, type Season } from "@/lib/store";
 
 /** Categorical slots 1–6 of the validated palette, in fixed order; everything else is "Other". */
@@ -32,6 +33,7 @@ export default function SongsPage() {
     <main>
       <SeasonHeader season={season} />
       <h1>Songs</h1>
+      <TopSongs season={season} />
 
       {!stats ? (
         canEdit ? (
@@ -357,5 +359,46 @@ function RefreshButton({ season }: { season: Season }) {
       </button>
       {error && <span className="error"> {error}</span>}
     </>
+  );
+}
+
+const TOP_N = 10;
+
+function TopSongs({ season }: { season: Season }) {
+  const top = useMemo(() => {
+    const data = applyMerges(season.data, season.tags ?? EMPTY_TAGS);
+    const rounds = new Map(data.rounds.map((r) => [r.id, r.name]));
+    return computeStats(data)
+      .ranked.slice(0, TOP_N)
+      .map((s) => ({ ...s, round: rounds.get(s.roundId) ?? "" }));
+  }, [season]);
+  const max = Math.max(1, ...top.map((s) => s.points));
+  if (!top.length) return null;
+
+  return (
+    <section>
+      <h2>Top songs</h2>
+      <div className="chart-card">
+        <div className="chart-head">
+          <div>
+            <p className="chart-title">Highest-scoring songs of the season</p>
+          </div>
+        </div>
+        <div className="hchart top-songs">
+          {top.map((s) => (
+            <div key={`${s.roundId}|${s.uri}`} className="hrow" title={`${s.title} by ${s.artists}\nSubmitted by ${s.submitter} in ${s.round}`}>
+              <span className="hname">
+                <span className="song-title">{s.title}</span>
+                <span className="song-by">{s.submitter}</span>
+              </span>
+              <span className="htrack">
+                <span className="hbar" style={{ width: `${(Math.max(0, s.points) / max) * 100}%`, background: "#9e00c4" }} />
+              </span>
+              <span className="hval">{s.points}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }

@@ -10,6 +10,8 @@ export type LeagueStats = {
   counts: { rounds: number; players: number; songs: number; points: number };
   leaderboard: PlayerTotal[];
   topSongs: ScoredSong[];
+  /** Every song, highest points first. */
+  ranked: ScoredSong[];
   roundResults: RoundResult[];
   topArtist: { name: string; count: number } | null;
 };
@@ -73,6 +75,7 @@ export function computeStats(data: LeagueData): LeagueStats {
     },
     leaderboard,
     topSongs,
+    ranked: [...songs].sort((a, b) => b.points - a.points || a.title.localeCompare(b.title)),
     roundResults,
     topArtist: artistName ? { name: artistName, count: artistCount! } : null,
   };
