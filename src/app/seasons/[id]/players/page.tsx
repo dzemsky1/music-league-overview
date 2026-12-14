@@ -30,7 +30,7 @@ export default function PlayersPage() {
     return (
       <main>
         <SeasonHeader season={season} />
-        <h1>Players</h1>
+        <h1>Configure players</h1>
         <p className="lede">
           Only the person who uploaded this season can tag its players.{" "}
           {user ? (
@@ -57,7 +57,7 @@ export default function PlayersPage() {
   return (
     <main>
       <SeasonHeader season={season} />
-      <h1>Players</h1>
+      <h1>Configure players</h1>
       <p className="lede">
         {couples} couple
         {couples === 1 ? "" : "s"}. Use the pencil to rename someone. Returning
