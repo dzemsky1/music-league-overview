@@ -32,7 +32,6 @@ export default function SongsPage() {
     <main>
       <SeasonHeader season={season} />
       <h1>Songs</h1>
-      <p className="lede">What this league actually listens to: genres, eras, deep cuts and hits.</p>
 
       {!stats ? (
         canEdit ? (

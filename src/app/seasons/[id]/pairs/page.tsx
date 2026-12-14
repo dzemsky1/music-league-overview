@@ -50,7 +50,7 @@ export default function PairsPage() {
   }));
   const mutual: Row[] = pairs.mutual.map((m) => ({
     key: m.key,
-    label: m.names.join(" & "),
+    label: m.names.join(" ↔ "),
     couple: m.couple,
     given: m.given,
     expected: m.expected,
@@ -62,17 +62,15 @@ export default function PairsPage() {
     <main>
       <SeasonHeader season={season} />
       <h1>Voting pairs</h1>
-      <p className="lede">Who votes for whom, and who gives more than the songs earned.</p>
 
       <PairBoard
         title="Biggest fans"
-        description="One way: total points one player gave another."
         rows={oneWay}
         metric="points"
       />
       <PairBoard
         title="Mutual admiration"
-        description="Both ways combined: total points two players gave each other."
+        valueLabel="Combined"
         rows={mutual}
         metric="points"
       />
@@ -89,12 +87,13 @@ export default function PairsPage() {
 
 function PairBoard({
   title,
-  description,
+  valueLabel,
   rows,
   metric,
 }: {
   title: string;
-  description: string;
+  /** Header for the number column. Defaults to Points or Extra. */
+  valueLabel?: string;
   rows: Row[];
   /** points: total points given. extra: points above expected. */
   metric: "points" | "extra";
@@ -108,12 +107,11 @@ function PairBoard({
   return (
     <section>
       <h2>{title}</h2>
-      <p className="sub wrap board-desc">{description}</p>
       <div className="card board compact">
         <div className="board-head">
           <span>Pair</span>
           <span className="col-bar" />
-          <span className="col-num">{metric === "points" ? "Points" : "Extra"}</span>
+          <span className="col-num">{valueLabel ?? (metric === "points" ? "Points" : "Extra")}</span>
         </div>
         {visible.map((r, i) => {
           const v = value(r);
