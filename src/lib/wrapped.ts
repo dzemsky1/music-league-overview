@@ -179,9 +179,9 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
     if (cold && cold !== fan) {
       slides.push({
         kind: "reveal",
-        theme: "lagoon",
+        theme: "frost",
         icon: "cold",
-        fx: "wind",
+        fx: "frost",
         eyebrow: "Coldest shoulder",
         headline: `${cold.voterName} → ${cold.partnerName}`,
         detail: `${plural(cold.given, "point")} in ${plural(cold.rounds, "round")}. Everyone else gave them ${one(cold.expected)} a round.`,
