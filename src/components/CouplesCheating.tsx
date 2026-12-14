@@ -51,7 +51,6 @@ function CoupleRow({ couple: c, rank, scale }: { couple: CoupleScore; rank: numb
         <span className="rank">{rank}</span>
         <span className="couple-cell">
           <span className="name">{c.names.join(" & ")}</span>
-          <span className={`chip${c.index >= 0.15 ? " hot" : ""}`}>{c.verdict}</span>
         </span>
         <span className="col-bar">
           <span className="bar" aria-hidden>
