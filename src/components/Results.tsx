@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo } from "react";
 import { computeCouples } from "@/lib/couples";
 import { computeSongs, genreName } from "@/lib/songs";
@@ -39,27 +38,13 @@ export default function Results({ season, onDelete }: { season: Season; onDelete
   const overview = useMemo(() => computeOverview(data), [data]);
   const tiles = useMemo(() => awardTiles(season, data, tags, overview), [season, data, tags, overview]);
 
-  const [champ, runnerUp] = overview.race;
+  const champ = overview.race[0];
 
   return (
     <main>
       <SeasonHeader season={season} />
-      <div className="results-head">
-        <h1>{champ ? `${champ.name} took the crown.` : "Your league, wrapped."}</h1>
-        <Link href={`/seasons/${season.id}/wrapped`} className="wrapped-cta">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden>
-            <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" />
-          </svg>
-          View Wrapped
-        </Link>
-      </div>
-      {champ && (
-        <p className="lede">
-          {plural(champ.final, "point")}
-          {runnerUp && champ.final > runnerUp.final && `, ${plural(champ.final - runnerUp.final, "point")} ahead of ${runnerUp.name}`}
-          {runnerUp && champ.final === runnerUp.final && `, tied with ${runnerUp.name}`}. {story(overview)}
-        </p>
-      )}
+      <h1>{champ ? `${champ.name} took the crown.` : "Your league, wrapped."}</h1>
+      {champ && story(overview) && <p className="lede">{story(overview)}</p>}
 
       <section>
         <h2>The race</h2>

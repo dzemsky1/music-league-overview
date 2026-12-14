@@ -153,7 +153,7 @@ a { color: var(--purple); }
 
 
 /* Season tabs */
-.eyebrow + .tabs { margin-top: 12px; }
+.eyebrow + .tabs, .season-top + .tabs { margin-top: 12px; }
 .tabs { display: flex; gap: 4px; margin-bottom: 36px; border-bottom: 1px solid #e6e6e6; }
 .tabs a {
   padding: 10px 14px; margin-bottom: -1px;
@@ -483,15 +483,13 @@ td small { font-weight: 400; color: var(--muted); }
 }
 
 /* View Wrapped button on the results page */
-.results-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
 .wrapped-cta {
-  flex-shrink: 0; margin-top: 8px; display: inline-flex; align-items: center; gap: 8px;
+  flex-shrink: 0; display: inline-flex; align-items: center; gap: 8px;
   font-size: 15px; font-weight: 700; color: #fff; text-decoration: none; padding: 11px 18px; border-radius: 999px;
   background: linear-gradient(120deg, #7a00a3, #ff4fd8); box-shadow: 0 6px 18px rgba(158, 0, 196, 0.28);
   transition: transform 0.15s, box-shadow 0.15s;
 }
 .wrapped-cta:hover { transform: translateY(-1px); box-shadow: 0 8px 22px rgba(158, 0, 196, 0.36); }
-@media (max-width: 640px) { .results-head { flex-direction: column; gap: 12px; } }
 
 /* Couple-in-bed illustration (Wrapped couples intro) */
 .w-art { width: 100%; max-width: 320px; margin: 4px auto; }
@@ -750,3 +748,7 @@ main.narrow { max-width: 480px; }
   .profile-stats.strip { grid-template-columns: 1fr; }
   .profile-stats.strip .tile + .tile { border-left: 0; border-top: 1px solid var(--line); }
 }
+
+/* Season header: league name with the Wrapped button beside it */
+.season-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.season-top .eyebrow { margin: 0; }

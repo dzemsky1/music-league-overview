@@ -19,9 +19,17 @@ export default function SeasonHeader({ season }: { season: Season }) {
 
   return (
     <>
-      <p className="eyebrow">
-        {season.leagueName} · {season.seasonName}
-      </p>
+      <div className="season-top">
+        <p className="eyebrow">
+          {season.leagueName} · {season.seasonName}
+        </p>
+        <Link href={`/seasons/${season.id}/wrapped`} className="wrapped-cta">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden>
+            <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" />
+          </svg>
+          View Wrapped
+        </Link>
+      </div>
       <nav className="tabs" aria-label="Season sections">
         {tabs.map((t) => (
           <Link key={t.href} href={t.href} aria-current={pathname === t.href ? "page" : undefined}>
