@@ -529,7 +529,18 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
     ],
     podium: o.race.slice(0, 3).map((r) => ({ name: r.name, points: r.final })),
   });
-  if (season.songInfo) addSoundtrack(slides, computeSongs(data, season.songInfo).songs, season.songInfo, o.controversial);
+  if (season.songInfo) {
+    // Only songs that finished in their round's top 4 (ties share a place) make the soundtrack.
+    const results = computeStats(data).ranked;
+    const good = new Set(
+      results
+        .filter((s) => results.filter((t) => t.roundId === s.roundId && t.points > s.points).length < 4)
+        .map((s) => s.uri),
+    );
+    const songs = computeSongs(data, season.songInfo).songs;
+    const picks = songs.filter((s) => good.has(s.uri));
+    addSoundtrack(slides, picks.length ? picks : songs, season.songInfo, o.controversial);
+  }
   return slides;
 }
 
