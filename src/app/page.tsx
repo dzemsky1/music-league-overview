@@ -45,11 +45,7 @@ export default function Home() {
   return (
     <main>
       <h1>Your leagues</h1>
-      <p className="lede">
-        {seasons.length
-          ? `${plural(leagues.length, "league")} · ${plural(seasons.length, "season")}`
-          : "Add a Music League export to get started."}
-      </p>
+      {!seasons.length && <p className="lede">Add a Music League export to get started.</p>}
 
       <ImportOffer />
 
