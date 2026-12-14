@@ -102,13 +102,6 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
         rows: support.map((d) => ({ name: d.voterName, value: plural(d.given, "pt") })),
       });
     }
-    slides.push({
-      kind: "list",
-      theme: "sunset",
-      eyebrow: "Final standings",
-      title: "How it shook out",
-      rows: o.race.slice(0, 10).map((r) => ({ name: `${r.place}. ${r.name}`, value: plural(r.final, "pt") })),
-    });
   }
 
   /* ---- Couples cheating ---- */
