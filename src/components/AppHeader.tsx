@@ -26,9 +26,9 @@ export default function AppHeader() {
         <nav className="app-nav" aria-label="Main">
           {user && (
             <>
-              <Link href="/" className="nav-link" aria-current={pathname === "/" ? "page" : undefined}>
-                Your leagues
-              </Link>
+              {pathname !== "/upload" && (
+                <Link href="/upload" className="button small">Add season</Link>
+              )}
               <button
                 type="button"
                 className="nav-link as-button"
@@ -40,9 +40,6 @@ export default function AppHeader() {
               >
                 Log out
               </button>
-              {pathname !== "/upload" && (
-                <Link href="/upload" className="button small">Add season</Link>
-              )}
             </>
           )}
           {user === null && pathname !== "/login" && (
