@@ -10,7 +10,7 @@ export default function SeasonHeader({ season }: { season: Season }) {
   const base = `/seasons/${season.id}`;
   const tabs = [
     { href: base, label: "Overview" },
-    { href: `${base}/pairs`, label: "Voting pairs" },
+    { href: `${base}/pairs`, label: "Voting" },
     { href: `${base}/taste`, label: "Taste" },
     { href: `${base}/songs`, label: "Songs" },
     { href: `${base}/profiles`, label: "Player stats" },

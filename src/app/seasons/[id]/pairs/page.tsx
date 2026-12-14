@@ -61,7 +61,7 @@ export default function PairsPage() {
   return (
     <main>
       <SeasonHeader season={season} />
-      <h1>Voting pairs</h1>
+      <h1>Voting</h1>
 
       <PairBoard
         title="Biggest fans"
