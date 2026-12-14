@@ -706,3 +706,11 @@ main.narrow { max-width: 480px; }
 /* Wrapped cover: music notes floating up */
 .w-center.cover { position: relative; z-index: 1; }
 .fx-notes .fx-text { font-size: calc(34px * var(--s)); font-weight: 400; opacity: 0.6; }
+
+/* Long Wrapped lists */
+.w-list.dense li { padding: 7px 0; }
+.w-list.dense .w-list-name, .w-list.dense .w-list-value { font-size: 15px; }
+.w-list.dense .w-list-name small { font-size: 12px; margin-top: 0; }
+.w-list.two-col { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; column-gap: 20px; }
+.w-list.two-col li { padding: 7px 0; gap: 8px; }
+.w-list.two-col .w-list-name, .w-list.two-col .w-list-value { font-size: 14px; }
