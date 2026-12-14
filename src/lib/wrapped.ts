@@ -5,6 +5,7 @@ import { computeCouples } from "./couples";
 import { computeSongs, genreName, UNKNOWN_GENRE, type Song, type SongInfoMap } from "./songs";
 import { computeOverview, timingLine } from "./overview";
 import { computeVotingPairs, supportFor } from "./pairs";
+import { computeStats } from "./stats";
 import { applyMerges, type PlayerTags, type Season } from "./store";
 
 /** Background palette for a slide. Each section gets its own. */
@@ -285,22 +286,48 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
     }
   }
 
-  /* ---- Your sound: genres, eras, hipsters ---- */
-  if (season.songInfo) {
-    const st = computeSongs(data, season.songInfo);
-    const top = st.genres.find((g) => g.genre !== UNKNOWN_GENRE);
-    if (top) {
-      const named = st.genres.filter((g) => g.genre !== UNKNOWN_GENRE);
+  /* ---- Your sound: the best songs, then genres and hipsters ---- */
+  const ranked = [...computeStats(data).ranked].sort((a, b) => b.points - a.points || b.voters - a.voters);
+  const st = season.songInfo ? computeSongs(data, season.songInfo) : null;
+  const named = st ? st.genres.filter((g) => g.genre !== UNKNOWN_GENRE) : [];
+  const top = named[0];
+  if (ranked.length && (ranked[0].points > 0 || top)) {
+    slides.push({
+      kind: "section",
+      theme: "studio",
+      eq: true,
+      icon: "genre",
+      record: named.length ? named.slice(0, 6).map((g) => genreName(g.genre)) : undefined,
+      eyebrow: nextPart(),
+      title: "Your sound",
+      line: "Enough about the votes. Let's talk about the music.",
+    });
+  }
+  if (ranked.length && ranked[0].points > 0) {
+    const best = ranked[0];
+    const tied = ranked.filter((s) => s.points === best.points).length - 1;
+    slides.push({
+      kind: "reveal",
+      theme: "gold",
+      eq: true,
+      icon: "trophy",
+      fx: "sparkle",
+      eyebrow: "Song of the season",
+      headline: short(best.title),
+      detail: `${best.artists}. ${best.submitter}'s pick scored ${plural(best.points, "point")}${tied ? `, tied for the most of any song` : ", the most of any song"}.`,
+    });
+    if (ranked.length > 3) {
       slides.push({
-        kind: "section",
+        kind: "list",
         theme: "studio",
         eq: true,
-        icon: "genre",
-        record: named.slice(0, 6).map((g) => genreName(g.genre)),
-        eyebrow: nextPart(),
-        title: "Your sound",
-        line: "Enough about the votes. Let's talk about the music.",
+        eyebrow: "The season's best",
+        title: "Top songs",
+        rows: ranked.slice(0, 7).map((s) => ({ name: short(s.title), note: s.submitter, value: plural(s.points, "pt") })),
       });
+    }
+  }
+  if (st && top) {
       const rest = named.slice(4).reduce((n, g) => n + g.share, 0) + (st.genres.find((g) => g.genre === UNKNOWN_GENRE)?.share ?? 0);
       slides.push({
         kind: "number",
@@ -348,7 +375,6 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
           rows: byPopularity.map((p) => ({ name: p.name, value: String(Math.round(p.popularity / 10000)) })),
         });
       }
-    }
   }
 
   /* ---- Superlatives ---- */
@@ -488,6 +514,10 @@ function addSoundtrack(
   // First pass: slides about a particular player or song.
   for (const slide of slides) {
     if (slide.kind !== "reveal") continue;
+    if (slide.eyebrow === "Song of the season") {
+      slide.song = take(fresh().find((s) => short(s.title) === slide.headline));
+      continue;
+    }
     if (slide.eyebrow === "Most controversial song" && controversial) {
       slide.song = take(fresh().find((s) => short(s.title) === short(controversial.title) && s.submitter === controversial.submitter));
       continue;
