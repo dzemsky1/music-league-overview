@@ -462,12 +462,11 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
 }
 
 /**
- * Gives Wrapped a soundtrack from the league's own songs, changing every few slides. A run with a
- * slide about a player plays one of their picks (the hipster's deepest cut, the downvote magnet's
- * worst flop, everyone else's best); other runs play the season's top songs. No song repeats
+ * Gives Wrapped a soundtrack from the league's own songs: one per part. A part plays one of the
+ * picks of the first player it's about (the champion's best, the hipster's deepest cut, the
+ * downvote magnet's worst flop); otherwise one of the season's top songs. No song repeats
  * while there are unused ones left.
  */
-const SLIDES_PER_SONG = 3;
 function addSoundtrack(
   slides: Slide[],
   songs: Song[],
@@ -501,18 +500,24 @@ function addSoundtrack(
     else if (slide.eyebrow === "Downvote magnet" || slide.eyebrow === "Crickets") slide.song = take(mine[mine.length - 1]);
     else slide.song = take(mine[0]);
   }
-  // Second pass: one song per run of SLIDES_PER_SONG slides, so the music isn't constantly switching.
-  // Each run plays the first fitting pick inside it, or else the best song left.
-  // The cover is silent: browsers only allow sound after the first tap, which moves past it.
-  const rest = slides.filter((s) => s.kind !== "cover");
-  for (let i = 0; i < rest.length; i += SLIDES_PER_SONG) {
-    const run = rest.slice(i, i + SLIDES_PER_SONG);
-    let song = run.find((s) => s.song)?.song;
+  // Second pass: one song per part ("Part one", "Part two"…, plus the outro), so the music changes
+  // with the story rather than with every tap. Each part plays the first fitting pick inside it,
+  // or else the best song left. The cover is silent: browsers only allow sound after the first
+  // tap, which moves past it.
+  const parts: Slide[][] = [];
+  for (const slide of slides) {
+    if (slide.kind === "cover") continue;
+    const starts = (slide.kind === "section" && slide.eyebrow.startsWith("Part ")) || slide.kind === "outro";
+    if (starts || !parts.length) parts.push([]);
+    parts[parts.length - 1].push(slide);
+  }
+  for (const part of parts) {
+    let song = part.find((s) => s.song)?.song;
     if (!song) {
       if (!fresh().length) used.clear();
       song = take(fresh()[0]);
     }
-    for (const s of run) s.song = song;
+    for (const s of part) s.song = song;
   }
 }
 
