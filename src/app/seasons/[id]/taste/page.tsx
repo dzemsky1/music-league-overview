@@ -26,15 +26,7 @@ export default function TastePage() {
           <p className="name">Not enough votes yet to compare tastes</p>
         </section>
       ) : (
-        <>
-          <ByPlayer pairs={pairs} />
-          <PairChart title="Most alike" pairs={pairs.slice(0, TOP)} />
-          <PairChart title="Least alike" pairs={[...pairs].reverse().slice(0, TOP)} />
-          <section>
-            <h2>Everyone vs everyone</h2>
-            <TasteGrid pairs={pairs} />
-          </section>
-        </>
+        <TasteViews pairs={pairs} />
       )}
     </main>
   );
@@ -61,13 +53,43 @@ function PairChart({ title, pairs }: { title: string; pairs: TastePair[] }) {
   );
 }
 
-/** Pick anyone to see how alike they are with everyone else. */
-function ByPlayer({ pairs }: { pairs: TastePair[] }) {
+/** Everyone at once by default; pick a player to see how alike they are with everyone else. */
+function TasteViews({ pairs }: { pairs: TastePair[] }) {
   const players = [...new Map(pairs.flatMap((p) => p.ids.map((id, i) => [id, p.names[i]] as const)))]
     .map(([id, name]) => ({ id, name }))
     .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
   const [picked, setPicked] = useState<string | null>(null);
-  const me = players.find((p) => p.id === picked) ?? players[0];
+  const me = players.find((p) => p.id === picked);
+
+  return (
+    <>
+      <nav className="player-pills taste-pills" aria-label="Show taste for">
+        <button type="button" className="pill" aria-pressed={!me} onClick={() => setPicked(null)}>
+          Everyone
+        </button>
+        {players.map((p) => (
+          <button key={p.id} type="button" className="pill" aria-pressed={p.id === me?.id} onClick={() => setPicked(p.id)}>
+            {p.name}
+          </button>
+        ))}
+      </nav>
+      {me ? (
+        <PlayerTaste me={me} pairs={pairs} />
+      ) : (
+        <>
+          <PairChart title="Most alike" pairs={pairs.slice(0, TOP)} />
+          <PairChart title="Least alike" pairs={[...pairs].reverse().slice(0, TOP)} />
+          <section>
+            <h2>Everyone vs everyone</h2>
+            <TasteGrid pairs={pairs} />
+          </section>
+        </>
+      )}
+    </>
+  );
+}
+
+function PlayerTaste({ me, pairs }: { me: { id: string; name: string }; pairs: TastePair[] }) {
   const rows = pairs
     .filter((p) => p.ids.includes(me.id))
     .map((p) => {
@@ -77,20 +99,8 @@ function ByPlayer({ pairs }: { pairs: TastePair[] }) {
 
   return (
     <section>
-      <h2>By player</h2>
-      <nav className="player-pills taste-pills" aria-label="Players">
-        {players.map((p) => (
-          <button key={p.id} type="button" className="pill" aria-pressed={p.id === me.id} onClick={() => setPicked(p.id)}>
-            {p.name}
-          </button>
-        ))}
-      </nav>
+      <h2>{me.name}&apos;s taste match</h2>
       <div className="chart-card">
-        <div className="chart-head">
-          <div>
-            <p className="chart-title">How alike {me.name} is with everyone</p>
-          </div>
-        </div>
         <div className="hchart taste-pairs">
           {rows.map((r) => (
             <div key={r.id} className="hrow" title={`Compared over ${r.songs} songs`}>
