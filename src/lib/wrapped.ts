@@ -90,7 +90,7 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
         icon: "cold",
         eyebrow: `But not everyone was so fond of ${champ.name}…`,
         headline: critic.voterName,
-        detail: `Gave them just ${plural(critic.given, "point")} all season.`,
+        detail: critic.given > 0 ? `Gave them just ${plural(critic.given, "point")} all season.` : "Didn't give them a single point all season.",
       });
     }
     if (support.length > 1) {
