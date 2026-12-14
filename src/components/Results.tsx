@@ -168,6 +168,7 @@ function awardTiles(
   if (season.songInfo) {
     const st = computeSongs(data, season.songInfo);
     if (st.loyalist) tiles.push({ label: "Genre loyalist", winner: st.loyalist.name, detail: `${Math.round(st.loyalist.topShare * 100)}% of their songs were ${genreName(st.loyalist.topGenre)}.` });
+    if (st.hopper) tiles.push({ label: "Genre hopper", winner: st.hopper.name, detail: `${st.hopper.genres.size} genres in ${st.hopper.songs.length} songs.` });
     if (st.oldSoul) tiles.push({ label: "Old soul", winner: st.oldSoul.name, detail: `Their typical song came out in ${st.oldSoul.era}.` });
     if (st.hipster) tiles.push({ label: "Biggest hipster", winner: st.hipster.name, detail: `Lowest average song popularity: ${Math.round(st.hipster.popularity / 10000)} out of 100.` });
     if (st.basic) tiles.push({ label: "Basic Bitch", winner: st.basic.name, detail: `Highest average song popularity: ${Math.round(st.basic.popularity / 10000)} out of 100.` });

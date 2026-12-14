@@ -24,6 +24,7 @@ export type Fx =
   | "vinyl" // old soul
   | "deepcuts" // hipster
   | "hits" // basic
+  | "shuffle" // genre hopper
   | "radio" // basic
   | "notes"; // cover
 
@@ -129,6 +130,16 @@ export const FX: Record<Fx, Spec> = {
     layout: "left",
     hero: "m-beat",
     particles: { motion: "rise", count: 14, seconds: 5, content: (i) => text(["#1", "TOP 40", "♪", "ON REPEAT", "#1", "♫", "HIT"][i % 7]) },
+  },
+  shuffle: {
+    layout: "left",
+    hero: "m-wobble",
+    particles: {
+      motion: "drift",
+      count: 12,
+      seconds: 7,
+      content: (i) => text(["rock", "jazz", "pop", "folk", "house", "soul", "punk", "disco", "funk", "country", "metal", "indie"][i % 12]),
+    },
   },
   radio: { layout: "left", hero: "m-pulse", particles: { motion: "rise", count: 12, seconds: 5, content: (i) => text(i % 2 ? "♪" : "♫") } },
 };
