@@ -407,7 +407,7 @@ td small { font-weight: 400; color: var(--muted); }
 .theme-night { background: linear-gradient(160deg, #07071f 0%, #2a1466 55%, #6a2bd9 100%); --shape: rgba(160, 120, 255, 0.22); }
 .theme-lemon { background: linear-gradient(160deg, #d4ff3f 0%, #fff35c 55%, #ffc93c 100%); --ink: #1c1a00; --shape: rgba(255, 255, 255, 0.4); }
 
-.wrapped-progress { position: absolute; top: 14px; left: 14px; right: 56px; display: flex; gap: 4px; z-index: 3; }
+.wrapped-progress { position: absolute; top: 14px; left: 14px; right: 96px; display: flex; gap: 4px; z-index: 3; }
 .wrapped-progress span { flex: 1; height: 3px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 25%, transparent); overflow: hidden; position: relative; }
 .wrapped-progress span.done { background: var(--ink); }
 .wrapped-progress span.now::after { content: ""; position: absolute; inset: 0; background: var(--ink); transform-origin: left; animation: w-fill 0.6s ease-out both; }
@@ -843,3 +843,17 @@ main.narrow { max-width: 480px; }
 .w-step.p2 .w-step-block { background: linear-gradient(180deg, #f2f2f7, #a9a9bd); color: #33334a; }
 .w-step.p3 .w-step-block { background: linear-gradient(180deg, #f2b48a, #b86a34); color: #3d1d06; }
 @media (prefers-reduced-motion: reduce) { .w-spotlights span, .w-step-crown { animation: none; } }
+
+/* Wrapped soundtrack: mute button and a small now-playing tag */
+.wrapped-mute { position: absolute; top: 4px; right: 50px; z-index: 3; color: var(--ink); padding: 8px; display: grid; background: none; border: 0; cursor: pointer; }
+.wrapped-now {
+  position: absolute; top: 34px; left: 14px; right: 14px; z-index: 3; pointer-events: none;
+  display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink); opacity: 0.85;
+  animation: w-in 0.5s ease both;
+}
+.wrapped-now-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wrapped-now-from { opacity: 0.7; }
+.wrapped-now-bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 11px; flex-shrink: 0; }
+.wrapped-now-bars span { width: 3px; height: 100%; background: currentColor; border-radius: 1px; transform-origin: bottom; animation: w-eq 0.8s ease-in-out infinite alternate; }
+.wrapped-now-bars span:nth-child(2) { animation-delay: -0.3s; }
+.wrapped-now-bars span:nth-child(3) { animation-delay: -0.6s; }

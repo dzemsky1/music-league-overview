@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { computeCouples } from "@/lib/couples";
 import { computeSongs, genreName } from "@/lib/songs";
-import { computeOverview } from "@/lib/overview";
+import { computeOverview, timingLine } from "@/lib/overview";
 import { computeVotingPairs, supportFor } from "@/lib/pairs";
 import { applyMerges, type Season } from "@/lib/store";
 import { fmt, signed } from "./DirectionDetail";
@@ -117,7 +117,7 @@ function awardTiles(
     tiles.push({
       label: "Early bird",
       winner: t.name,
-      detail: t.firsts ? `First to submit in ${t.firsts} of ${plural(t.rounds, "round")}.` : "Usually one of the first to submit.",
+      detail: timingLine(t, "first"),
     });
   }
   if (o.procrastinator) {
@@ -125,7 +125,7 @@ function awardTiles(
     tiles.push({
       label: "Procrastinator",
       winner: t.name,
-      detail: t.lasts ? `Last to submit in ${t.lasts} of ${plural(t.rounds, "round")}.` : "Usually one of the last to submit.",
+      detail: timingLine(t, "last"),
     });
   }
   // One headline from each tab.

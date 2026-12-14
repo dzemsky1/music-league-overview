@@ -7,6 +7,7 @@ import AwardIcon from "./AwardIcon";
 import CoupleInBed from "./CoupleInBed";
 import { FX, Particles } from "./WrappedFx";
 import WrappedRace from "./WrappedRace";
+import { MuteButton, NowPlaying, useWrappedMusic } from "./WrappedMusic";
 import { Equalizer, MixBar, WrappedRecord } from "./WrappedSound";
 
 /** A full-screen, click-through story: tap the right side (or →) for next, the left side (or ←) for back. */
@@ -19,11 +20,18 @@ export default function WrappedStory({
 }) {
   const [index, setIndex] = useState(0);
   const slide = slides[index];
-  const go = useCallback(
-    (step: number) =>
-      setIndex((i) => Math.min(slides.length - 1, Math.max(0, i + step))),
-    [slides.length],
+  const music = useWrappedMusic(slides);
+  const { playFor } = music;
+  // Music starts inside the tap itself: browsers only allow sound that a tap kicks off.
+  const goTo = useCallback(
+    (i: number) => {
+      const next = Math.min(slides.length - 1, Math.max(0, i));
+      setIndex(next);
+      playFor(next);
+    },
+    [slides.length, playFor],
   );
+  const go = useCallback((step: number) => goTo(index + step), [goTo, index]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -47,6 +55,8 @@ export default function WrappedStory({
             />
           ))}
         </div>
+        {music.hasMusic && <MuteButton muted={music.muted} onToggle={music.toggleMute} />}
+        {music.nowPlaying && !music.muted && <NowPlaying song={music.nowPlaying} />}
         <Link
           href={exitHref}
           className="wrapped-close"
@@ -89,7 +99,7 @@ export default function WrappedStory({
           <SlideView
             slide={slide}
             exitHref={exitHref}
-            onReplay={() => setIndex(0)}
+            onReplay={() => goTo(0)}
           />
         </div>
 

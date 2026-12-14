@@ -26,7 +26,16 @@ export type Overview = {
 };
 
 /** Where someone tends to submit in each round: 0 = first, 1 = last. */
-export type Timing = { name: string; position: number; firsts: number; lasts: number; rounds: number };
+export type Timing = {
+  name: string;
+  position: number;
+  /** Their typical spot in the submission order (1 = first), and how many usually submitted. */
+  place: number;
+  field: number;
+  firsts: number;
+  lasts: number;
+  rounds: number;
+};
 
 /** Data should already have merges applied. */
 export function computeOverview(data: LeagueData): Overview {
@@ -88,15 +97,17 @@ export function computeOverview(data: LeagueData): Overview {
   const controversialSong = controversialKey ? owner.get(controversialKey) : undefined;
 
   // --- Submission timing ---
-  const timing = new Map<string, { sum: number; firsts: number; lasts: number; rounds: number }>();
+  const timing = new Map<string, { sum: number; places: number; fields: number; firsts: number; lasts: number; rounds: number }>();
   for (const r of rounds) {
     const subs = data.submissions
       .filter((s) => s.roundId === r.id)
       .sort((a, b) => a.created.localeCompare(b.created));
     if (subs.length < 2) continue;
     subs.forEach((s, i) => {
-      const t = timing.get(s.submitterId) ?? { sum: 0, firsts: 0, lasts: 0, rounds: 0 };
+      const t = timing.get(s.submitterId) ?? { sum: 0, places: 0, fields: 0, firsts: 0, lasts: 0, rounds: 0 };
       t.sum += i / (subs.length - 1);
+      t.places += i + 1;
+      t.fields += subs.length;
       t.rounds += 1;
       if (i === 0) t.firsts += 1;
       if (i === subs.length - 1) t.lasts += 1;
@@ -105,7 +116,15 @@ export function computeOverview(data: LeagueData): Overview {
   }
   const timings: Timing[] = [...timing.entries()]
     .filter(([, t]) => t.rounds >= Math.min(2, rounds.length))
-    .map(([id, t]) => ({ name: names.get(id) ?? "Unknown", position: t.sum / t.rounds, firsts: t.firsts, lasts: t.lasts, rounds: t.rounds }))
+    .map(([id, t]) => ({
+      name: names.get(id) ?? "Unknown",
+      position: t.sum / t.rounds,
+      place: Math.max(1, Math.round(t.places / t.rounds)),
+      field: Math.round(t.fields / t.rounds),
+      firsts: t.firsts,
+      lasts: t.lasts,
+      rounds: t.rounds,
+    }))
     .sort((a, b) => a.position - b.position || b.firsts - a.firsts);
 
   // Points each voter gave each song, and who voted in each round.
@@ -174,4 +193,13 @@ export function computeOverview(data: LeagueData): Overview {
     lukewarm: lukewarmId ? { name: names.get(lukewarmId) ?? "Unknown", ones: lukewarmOnes! } : null,
     downvoteMagnet: magnetId ? { name: names.get(magnetId) ?? "Unknown", points: magnetPts! } : null,
   };
+}
+
+const ordinal = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
+
+/** "Usually 2nd of 10 to submit. First in 1 of 12 rounds." */
+export function timingLine(t: Timing, end: "first" | "last") {
+  const count = end === "first" ? t.firsts : t.lasts;
+  const rounds = `${t.rounds} round${t.rounds === 1 ? "" : "s"}`;
+  return `Usually ${ordinal(t.place)} of ${t.field} to submit.${count ? ` ${end === "first" ? "First" : "Last"} in ${count} of ${rounds}.` : ""}`;
 }

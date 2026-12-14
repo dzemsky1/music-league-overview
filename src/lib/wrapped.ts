@@ -2,8 +2,8 @@ import type { AwardIconName } from "@/components/AwardIcon";
 import type { CoupleMood } from "@/components/CoupleInBed";
 import type { Fx, Layout } from "@/components/WrappedFx";
 import { computeCouples } from "./couples";
-import { computeSongs, genreName, UNKNOWN_GENRE } from "./songs";
-import { computeOverview } from "./overview";
+import { computeSongs, genreName, UNKNOWN_GENRE, type Song, type SongInfoMap } from "./songs";
+import { computeOverview, timingLine } from "./overview";
 import { computeVotingPairs, supportFor } from "./pairs";
 import { applyMerges, type PlayerTags, type Season } from "./store";
 
@@ -72,7 +72,11 @@ export type Slide = (
 ) & {
   /** A bouncing equalizer along the bottom. Slides in a row that share it keep it playing between them. */
   eq?: boolean;
+  /** The league song that plays under this slide. */
+  song?: SlideSong;
 };
+
+export type SlideSong = { deezerId: string; title: string; artists: string; submitter: string };
 
 const plural = (n: number, word: string) => `${n} ${Math.abs(n) === 1 ? word : `${word}s`}`;
 const signed = (n: number) => `${n >= 0 ? "+" : "−"}${Math.abs(Math.round(n * 10) / 10)}`;
@@ -402,7 +406,7 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
       fx: "sunrise",
       eyebrow: "Early bird",
       headline: o.earlyBird.name,
-      detail: o.earlyBird.firsts ? `First to submit in ${o.earlyBird.firsts} of ${plural(o.earlyBird.rounds, "round")}.` : "Always one of the first in.",
+      detail: timingLine(o.earlyBird, "first"),
     });
   }
   if (o.procrastinator) {
@@ -413,9 +417,7 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
       fx: "zzz",
       eyebrow: "Procrastinator",
       headline: o.procrastinator.name,
-      detail: o.procrastinator.lasts
-        ? `Last to submit in ${o.procrastinator.lasts} of ${plural(o.procrastinator.rounds, "round")}. Deadlines are a suggestion.`
-        : "Always cutting it close.",
+      detail: `${timingLine(o.procrastinator, "last")} Deadlines are a suggestion.`,
     });
   }
   const loyalist = season.songInfo ? computeSongs(data, season.songInfo).loyalist : null;
@@ -455,6 +457,54 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
     ],
     podium: o.race.slice(0, 3).map((r) => ({ name: r.name, points: r.final })),
   });
+  if (season.songInfo) addSoundtrack(slides, computeSongs(data, season.songInfo).songs, season.songInfo, o.controversial);
   return slides;
+}
+
+/**
+ * Gives every slide its own song from the league. Slides about a player play one of their picks
+ * (the hipster's deepest cut, the downvote magnet's worst flop, everyone else's best); the rest
+ * play the season's top songs. No song plays twice while there are unused ones left.
+ */
+function addSoundtrack(
+  slides: Slide[],
+  songs: Song[],
+  info: SongInfoMap,
+  controversial: { title: string; submitter: string } | null,
+) {
+  const idOf = (uri: string) => info[uri]?.link.match(/track\/(\d+)/)?.[1];
+  const playable = songs.filter((s) => idOf(s.uri)).sort((a, b) => b.points - a.points);
+  if (!playable.length) return;
+  const used = new Set<string>();
+  const take = (s: Song | undefined): SlideSong | undefined => {
+    if (!s) return undefined;
+    used.add(s.uri);
+    return { deezerId: idOf(s.uri)!, title: short(s.title), artists: s.artists, submitter: s.submitter };
+  };
+  const fresh = () => playable.filter((s) => !used.has(s.uri));
+  const byPlayer = (name: string) => fresh().filter((s) => s.submitter === name);
+
+  // First pass: slides about a particular player or song.
+  for (const slide of slides) {
+    if (slide.kind !== "reveal") continue;
+    if (slide.eyebrow === "Most controversial song" && controversial) {
+      slide.song = take(fresh().find((s) => short(s.title) === short(controversial.title) && s.submitter === controversial.submitter));
+      continue;
+    }
+    const name = slide.headline.split(/ → | & /)[0];
+    const mine = byPlayer(name);
+    if (!mine.length) continue;
+    if (slide.eyebrow === "Biggest hipster") slide.song = take([...mine].sort((a, b) => a.rank - b.rank)[0]);
+    else if (slide.eyebrow === "Basic Bitch") slide.song = take([...mine].sort((a, b) => b.rank - a.rank)[0]);
+    else if (slide.eyebrow === "Downvote magnet" || slide.eyebrow === "Crickets") slide.song = take(mine[mine.length - 1]);
+    else slide.song = take(mine[0]);
+  }
+  // Second pass: everything else gets the best songs left, wrapping around if the league runs out.
+  // The cover is silent: browsers only allow sound after the first tap, which moves past it.
+  for (const slide of slides) {
+    if (slide.song || slide.kind === "cover") continue;
+    if (!fresh().length) used.clear();
+    slide.song = take(fresh()[0]);
+  }
 }
 
