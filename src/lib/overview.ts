@@ -195,11 +195,10 @@ export function computeOverview(data: LeagueData): Overview {
   };
 }
 
-const ordinal = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
 
-/** "Usually 2nd of 10 to submit. First in 1 of 12 rounds." */
+/** "Quickest to submit, on average. First in 1 of 12 rounds." */
 export function timingLine(t: Timing, end: "first" | "last") {
   const count = end === "first" ? t.firsts : t.lasts;
   const rounds = `${t.rounds} round${t.rounds === 1 ? "" : "s"}`;
-  return `Usually ${ordinal(t.place)} of ${t.field} to submit.${count ? ` ${end === "first" ? "First" : "Last"} in ${count} of ${rounds}.` : ""}`;
+  return `${end === "first" ? "Quickest" : "Slowest"} to submit, on average.${count ? ` ${end === "first" ? "First" : "Last"} in ${count} of ${rounds}.` : ""}`;
 }
