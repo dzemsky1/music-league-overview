@@ -27,6 +27,7 @@ export default function TastePage() {
         </section>
       ) : (
         <>
+          <ByPlayer pairs={pairs} />
           <PairChart title="Most alike" pairs={pairs.slice(0, TOP)} />
           <PairChart title="Least alike" pairs={[...pairs].reverse().slice(0, TOP)} />
           <section>
@@ -52,6 +53,52 @@ function PairChart({ title, pairs }: { title: string; pairs: TastePair[] }) {
                 <span className="hbar" style={{ width: `${p.match}%`, background: "#9e00c4" }} />
               </span>
               <span className="hval">{p.match}%</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Pick anyone to see how alike they are with everyone else. */
+function ByPlayer({ pairs }: { pairs: TastePair[] }) {
+  const players = [...new Map(pairs.flatMap((p) => p.ids.map((id, i) => [id, p.names[i]] as const)))]
+    .map(([id, name]) => ({ id, name }))
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
+  const [picked, setPicked] = useState<string | null>(null);
+  const me = players.find((p) => p.id === picked) ?? players[0];
+  const rows = pairs
+    .filter((p) => p.ids.includes(me.id))
+    .map((p) => {
+      const other = p.ids[0] === me.id ? 1 : 0;
+      return { id: p.ids[other], name: p.names[other], match: p.match, songs: p.songs };
+    });
+
+  return (
+    <section>
+      <h2>By player</h2>
+      <nav className="player-pills taste-pills" aria-label="Players">
+        {players.map((p) => (
+          <button key={p.id} type="button" className="pill" aria-pressed={p.id === me.id} onClick={() => setPicked(p.id)}>
+            {p.name}
+          </button>
+        ))}
+      </nav>
+      <div className="chart-card">
+        <div className="chart-head">
+          <div>
+            <p className="chart-title">How alike {me.name} is with everyone</p>
+          </div>
+        </div>
+        <div className="hchart taste-pairs">
+          {rows.map((r) => (
+            <div key={r.id} className="hrow" title={`Compared over ${r.songs} songs`}>
+              <span className="hname">{r.name}</span>
+              <span className="htrack">
+                <span className="hbar" style={{ width: `${r.match}%`, background: "#9e00c4" }} />
+              </span>
+              <span className="hval">{r.match}%</span>
             </div>
           ))}
         </div>
