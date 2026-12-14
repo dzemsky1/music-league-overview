@@ -337,7 +337,7 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
     }
   }
 
-  /* ---- Your sound: the best songs, then genres and hipsters ---- */
+  /* ---- Your sound: the best songs, then genres ---- */
   const ranked = [...computeStats(data).ranked].sort((a, b) => b.points - a.points || b.voters - a.voters);
   const st = season.songInfo ? computeSongs(data, season.songInfo) : null;
   const named = st ? st.genres.filter((g) => g.genre !== UNKNOWN_GENRE) : [];
@@ -390,42 +390,6 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
         detail: "",
         mix: [...named.slice(0, 4).map((g) => ({ label: genreName(g.genre), share: g.share })), ...(rest > 0 ? [{ label: "Everything else", share: rest }] : [])],
       });
-      if (st.hipster) {
-        slides.push({
-          eq: true,
-          kind: "reveal",
-          theme: "night",
-          icon: "hipster",
-          fx: "deepcuts",
-          eyebrow: "Biggest hipster",
-          headline: st.hipster.name,
-          detail: "The deepest cuts in the league. You probably haven't heard of them.",
-        });
-      }
-      if (st.basic) {
-        slides.push({
-          eq: true,
-          kind: "reveal",
-          theme: "lemon",
-          icon: "basic",
-          fx: "hits",
-          eyebrow: "Basic Bitch",
-          headline: st.basic.name,
-          detail: "The biggest hits in the league. Pumpkin spice energy.",
-        });
-      }
-      // Everyone, deepest cuts first.
-      const byPopularity = [...st.players].filter((p) => p.songs.length).sort((a, b) => a.popularity - b.popularity);
-      if (byPopularity.length > 2) {
-        slides.push({
-          eq: true,
-          kind: "list",
-          theme: "studio",
-          eyebrow: "Average song popularity, out of 100",
-          title: "From hipster to basic",
-          rows: byPopularity.map((p) => ({ name: p.name, value: String(Math.round(p.popularity / 10000)) })),
-        });
-      }
   }
 
   /* ---- Superlatives ---- */
@@ -551,7 +515,7 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
 
 /**
  * Gives Wrapped a soundtrack from the league's own songs: one per part. A part plays one of the
- * picks of the first player it's about (the champion's best, the hipster's deepest cut, the
+ * picks of the first player it's about (the champion's best, the
  * downvote magnet's worst flop); otherwise one of the season's top songs. No song repeats
  * while there are unused ones left.
  */
@@ -587,9 +551,7 @@ function addSoundtrack(
     const name = slide.headline.split(/ → | & /)[0];
     const mine = byPlayer(name);
     if (!mine.length) continue;
-    if (slide.eyebrow === "Biggest hipster") slide.song = take([...mine].sort((a, b) => a.rank - b.rank)[0]);
-    else if (slide.eyebrow === "Basic Bitch") slide.song = take([...mine].sort((a, b) => b.rank - a.rank)[0]);
-    else if (slide.eyebrow === "Downvote magnet" || slide.eyebrow === "Crickets") slide.song = take(mine[mine.length - 1]);
+    if (slide.eyebrow === "Downvote magnet" || slide.eyebrow === "Crickets") slide.song = take(mine[mine.length - 1]);
     else slide.song = take(mine[0]);
   }
   // Second pass: one song per part ("Part one", "Part two"…, plus the outro), so the music changes
