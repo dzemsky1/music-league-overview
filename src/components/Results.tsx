@@ -6,7 +6,7 @@ import { computeCouples } from "@/lib/couples";
 import { computeGender } from "@/lib/gender";
 import { compact, computeHipster } from "@/lib/hipster";
 import { computeOverview } from "@/lib/overview";
-import { computeVotingPairs } from "@/lib/pairs";
+import { computeVotingPairs, supportFor } from "@/lib/pairs";
 import { applyMerges, type Season } from "@/lib/store";
 import { fmt, signed } from "./DirectionDetail";
 import AwardIcon, { type AwardIconName } from "./AwardIcon";
@@ -26,6 +26,7 @@ const BADGES: Record<string, AwardIconName> = {
   Procrastinator: "late",
   Contrarian: "contrarian",
   "Biggest cheaters": "couple",
+  Kingmaker: "crown",
   "Biggest fan": "fan",
   "Coldest shoulder": "cold",
   "Most gender conforming": "conforming",
@@ -177,7 +178,17 @@ function awardTiles(
       : { label: "Biggest cheaters", winner: "Locked", detail: "Tag couples to unlock.", locked: true },
   );
 
-  const oneWay = computeVotingPairs(data, tags).oneWay;
+  const pairs = computeVotingPairs(data, tags);
+  const oneWay = pairs.oneWay;
+  const champ = o.race[0];
+  const kingmaker = champ ? supportFor(pairs, champ.id)[0] : undefined;
+  if (champ && kingmaker && kingmaker.given > 0) {
+    tiles.push({
+      label: "Kingmaker",
+      winner: kingmaker.voterName,
+      detail: `Gave ${champ.name} ${plural(kingmaker.given, "point")}, more than anyone else did.`,
+    });
+  }
   const fan = [...oneWay].sort((a, b) => b.given - a.given || b.excess - a.excess)[0];
   if (fan) {
     tiles.push({

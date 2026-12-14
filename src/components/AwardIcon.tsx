@@ -16,6 +16,7 @@ export type AwardIconName =
   | "hipster"
   | "basic"
   | "locked"
+  | "crown"
   | "trophy";
 
 const PATHS: Record<AwardIconName, React.ReactNode> = {
@@ -104,6 +105,13 @@ const PATHS: Record<AwardIconName, React.ReactNode> = {
     <>
       <rect x="5" y="10.5" width="14" height="9.5" rx="2" />
       <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
+    </>
+  ),
+  // Crown
+  crown: (
+    <>
+      <path d="M4 8l4 4 4-7 4 7 4-4-1.5 10h-13z" />
+      <path d="M5.5 21h13" />
     </>
   ),
   // Trophy

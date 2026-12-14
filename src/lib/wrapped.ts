@@ -4,7 +4,7 @@ import { computeCouples } from "./couples";
 import { computeGender } from "./gender";
 import { compact, computeHipster } from "./hipster";
 import { computeOverview } from "./overview";
-import { computeVotingPairs } from "./pairs";
+import { computeVotingPairs, supportFor } from "./pairs";
 import { applyMerges, type PlayerTags, type Season } from "./store";
 
 /** Background palette for a slide. Each section gets its own. */
@@ -43,15 +43,6 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
 
   /* ---- Intro ---- */
   slides.push({ kind: "cover", theme: "grape", eyebrow: `${season.leagueName} · ${season.seasonName}`, title: "Your season, wrapped." });
-  const handedOut = data.votes.reduce((sum, v) => sum + Math.max(0, v.points), 0);
-  slides.push({
-    kind: "number",
-    theme: "grape",
-    eyebrow: `${plural(o.rounds.length, "round")}. ${plural(data.submissions.length, "song")}.`,
-    value: handedOut.toLocaleString(),
-    unit: "points handed out",
-    detail: "Some of them, fairly.",
-  });
 
   /* ---- The race ---- */
   const [champ, second] = o.race;
@@ -68,6 +59,49 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
         second ? (margin > 0 ? `, ${plural(margin, "point")} ahead of ${second.name}.` : `, tied with ${second.name}.`) : "."
       } ${o.wireToWire ? "Led from start to finish." : o.leadChanges ? `The lead changed hands ${plural(o.leadChanges, "time")}.` : ""}`.trim(),
     });
+    // How the champion got there: who carried them, who didn't, and every vote.
+    const support = supportFor(computeVotingPairs(data, tags), champ.id);
+    const kingmaker = support[0];
+    const critic = support.length > 1 ? support[support.length - 1] : undefined;
+    if (kingmaker) {
+      slides.push({
+        kind: "section",
+        theme: "lemon",
+        icon: "crown",
+        eyebrow: "Every champion has a backer",
+        title: `How did ${champ.name} get here?`,
+        line: "Let's follow the points.",
+      });
+      slides.push({
+        kind: "reveal",
+        theme: "lemon",
+        icon: "crown",
+        eyebrow: "Their number one supporter. The kingmaker:",
+        headline: kingmaker.voterName,
+        detail: `Gave ${champ.name} ${plural(kingmaker.given, "point")} this season. ${
+          kingmaker.given > 0 ? `That's ${pct(kingmaker.given / Math.max(1, champ.final))} of their total.` : ""
+        }`.trim(),
+      });
+    }
+    if (critic && critic.given < (kingmaker?.given ?? 0)) {
+      slides.push({
+        kind: "reveal",
+        theme: "lagoon",
+        icon: "cold",
+        eyebrow: `But not everyone was so fond of ${champ.name}…`,
+        headline: critic.voterName,
+        detail: `Gave them just ${plural(critic.given, "point")} all season.`,
+      });
+    }
+    if (support.length > 1) {
+      slides.push({
+        kind: "list",
+        theme: "sunset",
+        eyebrow: `Every vote for ${champ.name}`,
+        title: "Where the points came from",
+        rows: support.map((d) => ({ name: d.voterName, value: plural(d.given, "pt") })),
+      });
+    }
     slides.push({
       kind: "list",
       theme: "sunset",

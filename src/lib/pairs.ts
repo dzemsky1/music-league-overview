@@ -53,3 +53,13 @@ export function computeVotingPairs(data: LeagueData, tags: PlayerTags): VotingPa
 
   return { oneWay, mutual };
 }
+
+/**
+ * Everyone's points to one player (usually the champion), most first.
+ * The first entry is the kingmaker; ties go to whoever gave more than the songs earned.
+ */
+export function supportFor(pairs: VotingPairs, playerId: string) {
+  return pairs.oneWay
+    .filter((d) => d.partnerId === playerId)
+    .sort((a, b) => b.given - a.given || b.excess - a.excess);
+}
