@@ -215,8 +215,37 @@ function awardTiles(
     tiles.push({ label: "Song awards", winner: "Locked", detail: "Look up songs on the Songs tab to unlock.", locked: true });
   }
 
-  return tiles;
+  return tiles.sort((a, b) => rank(a.label) - rank(b.label));
 }
+
+/**
+ * Awards grouped so related ones sit side by side, most interesting groups first:
+ * headliners, couples, who loves whom, taste, how songs landed, the music itself, then timing.
+ */
+const ORDER = [
+  "Song of the season",
+  "Kingmaker",
+  "Biggest cheaters",
+  "Most honest couple",
+  "Biggest fan",
+  "Mutual admiration society",
+  "Coldest shoulder",
+  "Taste twins",
+  "Polar opposites",
+  "Most controversial song",
+  "Downvote magnet",
+  "Lukewarm",
+  "Crickets",
+  "Biggest hipster",
+  "Basic Bitch",
+  "Genre loyalist",
+  "Genre hopper",
+  "Old soul",
+  "Song awards",
+  "Early bird",
+  "Procrastinator",
+];
+const rank = (label: string) => (ORDER.indexOf(label) + 1 || ORDER.length + 1);
 
 /** Drops " - From ...", " - Remastered" and similar suffixes so titles fit on a card. */
 function shortTitle(title: string) {
