@@ -77,7 +77,7 @@ export default function PairsPage() {
       <CouplesCheating couples={couples} seasonId={season.id} />
 
       <section>
-        <p className="takeaway first">Who favors whom</p>
+        <h2>Who favors whom</h2>
         <Heatmap players={players} directions={pairs.oneWay} />
       </section>
     </main>
@@ -105,7 +105,7 @@ function PairBoard({
 
   return (
     <section>
-      <p className="takeaway first">{title}</p>
+      <h2>{title}</h2>
       <div className="card board compact">
         <div className="board-head">
           <span>Pair</span>

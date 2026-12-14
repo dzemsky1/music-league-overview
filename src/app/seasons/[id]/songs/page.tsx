@@ -66,6 +66,7 @@ function SongsReport({ stats, season, canEdit }: { stats: SongStats; season: Sea
   return (
     <>
       <section>
+        <h2>Hipster or basic?</h2>
         <div className="chart-card">
           <div className="chart-head">
             <div>
@@ -90,6 +91,7 @@ function SongsReport({ stats, season, canEdit }: { stats: SongStats; season: Sea
       </section>
 
       <section>
+        <h2>Genres</h2>
         <div className="chart-card">
           <div className="chart-head">
             <div>
@@ -102,6 +104,7 @@ function SongsReport({ stats, season, canEdit }: { stats: SongStats; season: Sea
       </section>
 
       <section>
+        <h2>Who plays what</h2>
         <div className="chart-card">
           <div className="chart-head">
             <div>
@@ -131,6 +134,7 @@ function SongsReport({ stats, season, canEdit }: { stats: SongStats; season: Sea
 
       {stats.decades.length > 0 && (
         <section>
+          <h2>Eras</h2>
           <div className="chart-card">
             <div className="chart-head">
               <div>
