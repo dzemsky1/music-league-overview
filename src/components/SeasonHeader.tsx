@@ -9,7 +9,7 @@ export default function SeasonHeader({ season }: { season: Season }) {
   const canEdit = useCanEdit(season);
   const base = `/seasons/${season.id}`;
   const tabs = [
-    { href: base, label: "Results" },
+    { href: base, label: "Overview" },
     { href: `${base}/pairs`, label: "Voting pairs" },
     { href: `${base}/songs`, label: "Songs" },
     { href: `${base}/profiles`, label: "Player stats" },

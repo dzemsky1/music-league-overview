@@ -34,7 +34,7 @@ export default function PlayersPage() {
         <p className="lede">
           Only the person who uploaded this season can tag its players.{" "}
           {user ? (
-            <Link href={`/seasons/${season.id}`}>Back to results</Link>
+            <Link href={`/seasons/${season.id}`}>Back to overview</Link>
           ) : (
             <Link href={`/login?next=/seasons/${season.id}/players`}>
               Log in
