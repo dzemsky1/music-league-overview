@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { SHARE_ICON, useShare, type ShareData } from "@/lib/share";
 import type { Slide } from "@/lib/wrapped";
 import AwardIcon from "./AwardIcon";
 import CoupleInBed from "./CoupleInBed";
@@ -17,6 +18,7 @@ export default function WrappedStory({
   exitHref,
   exitLabel = "See all the stats",
   closeHref,
+  share,
 }: {
   slides: Slide[];
   /** Where the last slide's second button goes. */
@@ -24,6 +26,8 @@ export default function WrappedStory({
   exitLabel?: string;
   /** Where the close button goes; defaults to exitHref. */
   closeHref?: string;
+  /** What the last slide's Share button sends; the link is this page. */
+  share?: Omit<ShareData, "url">;
 }) {
   const [index, setIndex] = useState(0);
   const slide = slides[index];
@@ -108,6 +112,7 @@ export default function WrappedStory({
             exitHref={exitHref}
             exitLabel={exitLabel}
             onReplay={() => goTo(0)}
+            share={share}
           />
         </div>
 
@@ -140,11 +145,13 @@ function SlideView({
   exitHref,
   exitLabel = "See all the stats",
   onReplay,
+  share,
 }: {
   slide: Slide;
   exitHref: string;
   exitLabel?: string;
   onReplay: () => void;
+  share?: Omit<ShareData, "url">;
 }) {
   switch (slide.kind) {
     case "cover":
@@ -428,7 +435,8 @@ function SlideView({
               )}
             </div>
             <div className="w-actions w-in" style={at(7)}>
-              <button type="button" className="w-button" onClick={onReplay}>
+              {share && <ShareButton data={share} />}
+              <button type="button" className={share ? "w-button ghost" : "w-button"} onClick={onReplay}>
                 Watch again
               </button>
               <Link href={exitHref} className="w-button ghost">
@@ -439,6 +447,16 @@ function SlideView({
         </>
       );
   }
+}
+
+function ShareButton({ data }: { data: Omit<ShareData, "url"> }) {
+  const { share, label } = useShare();
+  return (
+    <button type="button" className="w-button with-icon" onClick={() => share({ ...data, url: window.location.href })}>
+      {SHARE_ICON}
+      <span aria-live="polite">{label}</span>
+    </button>
+  );
 }
 
 /** A few slides playing on their own in a small frame, for the landing page. Silent, no controls. */

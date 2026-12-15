@@ -1174,3 +1174,14 @@ h1, .l-title { letter-spacing: -0.03em; }
 @keyframes w-next-nudge { 0%, 70%, 100% { transform: none; } 80% { transform: translateX(4px); } 90% { transform: none; } }
 .wrapped.preview .wrapped-next { display: none; }
 @media (prefers-reduced-motion: reduce) { .wrapped-next { animation: w-next-in 0.01s linear var(--wait, 2.2s) forwards; } }
+
+/* Share */
+.season-actions { display: flex; align-items: center; gap: 8px; }
+.share-button {
+  display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 999px; cursor: pointer;
+  font: inherit; font-size: 15px; font-weight: 600; color: var(--text); background: var(--card); border: 1px solid var(--border);
+  transition: border-color 0.15s;
+}
+.share-button:hover { border-color: #c9a2dc; }
+.share-button svg { color: var(--purple); }
+.w-button.with-icon { display: inline-flex; align-items: center; gap: 8px; }

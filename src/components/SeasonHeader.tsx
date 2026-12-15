@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { SHARE_ICON, useShare } from "@/lib/share";
 import { useCanEdit, type Season } from "@/lib/store";
 
 export default function SeasonHeader({ season }: { season: Season }) {
   const pathname = usePathname();
   const canEdit = useCanEdit(season);
+  const { share, label } = useShare();
   const base = `/seasons/${season.id}`;
   const tabs = [
     { href: base, label: "Overview" },
@@ -25,12 +27,28 @@ export default function SeasonHeader({ season }: { season: Season }) {
         <p className="eyebrow">
           {season.leagueName} · {season.seasonName}
         </p>
-        <Link href={`/seasons/${season.id}/wrapped`} className="wrapped-cta">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden>
-            <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" />
-          </svg>
-          View Wrapped
-        </Link>
+        <div className="season-actions">
+          <button
+            type="button"
+            className="share-button"
+            onClick={() =>
+              share({
+                title: `${season.leagueName} · ${season.seasonName}`,
+                text: `See how ${season.leagueName}'s ${season.seasonName} went.`,
+                url: window.location.href,
+              })
+            }
+          >
+            {SHARE_ICON}
+            <span aria-live="polite">{label}</span>
+          </button>
+          <Link href={`/seasons/${season.id}/wrapped`} className="wrapped-cta">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden>
+              <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" />
+            </svg>
+            View Wrapped
+          </Link>
+        </div>
       </div>
       <ScrollTabs tabs={tabs} pathname={pathname} />
     </>

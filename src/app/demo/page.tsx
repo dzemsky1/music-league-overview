@@ -7,5 +7,13 @@ import { buildWrapped } from "@/lib/wrapped";
 
 export default function DemoPage() {
   const slides = useMemo(() => buildWrapped(DEMO_SEASON, DEMO_SEASON.tags), []);
-  return <WrappedStory slides={slides} exitHref="/upload" exitLabel="Make one for your league" closeHref="/" />;
+  return (
+    <WrappedStory
+      slides={slides}
+      exitHref="/upload"
+      exitLabel="Make one for your league"
+      closeHref="/"
+      share={{ title: "Music League Analytics", text: "A Wrapped for your Music League season. Here's a demo." }}
+    />
+  );
 }

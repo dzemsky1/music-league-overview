@@ -15,5 +15,14 @@ export default function WrappedPage() {
 
   if (season === undefined) return null;
   if (!season) return <SeasonNotFound />;
-  return <WrappedStory slides={slides} exitHref={`/seasons/${season.id}`} />;
+  return (
+    <WrappedStory
+      slides={slides}
+      exitHref={`/seasons/${season.id}`}
+      share={{
+        title: `${season.leagueName} · ${season.seasonName} Wrapped`,
+        text: `Watch ${season.leagueName}'s ${season.seasonName}, wrapped.`,
+      }}
+    />
+  );
 }
