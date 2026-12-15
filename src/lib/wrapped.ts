@@ -5,7 +5,7 @@ import type { Fx, Layout } from "@/components/WrappedFx";
 import { computeCouples } from "./couples";
 import { computeSongs, genreName, UNKNOWN_GENRE, type Song, type SongInfoMap } from "./songs";
 import { computeOverview, timingLine } from "./overview";
-import { computeVotingPairs, supportFor } from "./pairs";
+import { computeVotingPairs, supportFor, type VotingPairs } from "./pairs";
 import { computeTastePairs } from "./profile";
 import { computeStats } from "./stats";
 import { applyMerges, type PlayerTags, type Season } from "./store";
@@ -31,6 +31,8 @@ export type Slide = (
       race?: { totals: number[]; place: number }[];
       /** A spinning record with these genres popping out around it. */
       record?: string[];
+      /** Everyone in a ring with the votes between them; the biggest crushes drawn bold. */
+      crush?: { names: string[]; edges: { from: number; to: number; weight: number; top: boolean }[] };
     }
   | {
       kind: "reveal";
@@ -184,6 +186,7 @@ export function buildWrapped(season: Season, tags: PlayerTags): Slide[] {
       eyebrow: nextPart(),
       title: "Who's got a crush?",
       line: "Every ballot leaves a trail. Here's where the points really went.",
+      crush: crushWeb(pairs.oneWay),
     });
     slides.push({
       kind: "reveal",
@@ -553,3 +556,18 @@ function addSoundtrack(
   }
 }
 
+/** The section art for part two: everyone's votes for each other, with the three biggest crushes picked out. */
+function crushWeb(oneWay: VotingPairs["oneWay"]) {
+  const ids = [...new Set(oneWay.flatMap((d) => [d.voterId, d.partnerId]))];
+  const names = ids.map((id) => {
+    const d = oneWay.find((x) => x.voterId === id) ?? oneWay.find((x) => x.partnerId === id);
+    return (d?.voterId === id ? d.voterName : d?.partnerName) ?? "";
+  });
+  const at = new Map(ids.map((id, i) => [id, i]));
+  const given = oneWay.filter((d) => d.given > 0).sort((a, b) => b.given - a.given);
+  const top = new Set(given.slice(0, 3));
+  return {
+    names,
+    edges: given.map((d) => ({ from: at.get(d.voterId)!, to: at.get(d.partnerId)!, weight: d.given, top: top.has(d) })),
+  };
+}

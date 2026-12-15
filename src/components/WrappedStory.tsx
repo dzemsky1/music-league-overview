@@ -8,6 +8,7 @@ import AwardIcon from "./AwardIcon";
 import CoupleInBed from "./CoupleInBed";
 import TasteDuo from "./TasteDuo";
 import { FX, Particles } from "./WrappedFx";
+import WrappedCrush from "./WrappedCrush";
 import WrappedRace from "./WrappedRace";
 import { MuteButton, NowPlaying, useWrappedMusic } from "./WrappedMusic";
 import { Equalizer, MixBar, WrappedRecord } from "./WrappedSound";
@@ -187,6 +188,10 @@ function SlideView({
             </div>
           ) : slide.record ? (
             <WrappedRecord genres={slide.record} />
+          ) : slide.crush ? (
+            <div className="w-crush-wrap w-in" style={at(1)}>
+              <WrappedCrush names={slide.crush.names} edges={slide.crush.edges} />
+            </div>
           ) : slide.art ? (
             <div className="w-art w-pop" style={at(1)}>
               <CoupleInBed mood={slide.art} />

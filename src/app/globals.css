@@ -680,6 +680,35 @@ main.narrow { max-width: 480px; }
 .fx-downpour .fx-p-inner, .fx-frost .fx-p-inner { animation: none; }
 
 /* Wrapped: the race, drawn in */
+/* Part two art: everyone's votes as threads in a ring, the biggest crushes bold with hearts running along them */
+.w-crush-wrap { width: 100%; max-width: 340px; margin: 0 auto 4px; }
+.w-crush { display: block; width: 100%; height: auto; overflow: visible; }
+.w-crush-thread { fill: none; stroke: var(--ink); stroke-width: 1.2; stroke-linecap: round; visibility: hidden; animation: w-crush-show 0.4s ease-out forwards; }
+.w-crush-top path {
+  fill: none; stroke: #e0245e; stroke-linecap: round;
+  stroke-dasharray: 1; stroke-dashoffset: 1; animation: w-draw 0.9s cubic-bezier(0.45, 0, 0.25, 1) forwards;
+}
+.w-crush-head { fill: #e0245e; }
+.w-crush-heart {
+  font-size: 14px; fill: #e0245e; offset-rotate: 0deg; opacity: 0;
+  animation: w-crush-travel 2.2s ease-in-out infinite;
+}
+.w-crush-node circle { fill: var(--ink); }
+.w-crush-node circle.hot { fill: #e0245e; stroke: var(--ink); stroke-width: 2; }
+.w-crush-node { opacity: 0; transform-box: fill-box; transform-origin: center; animation: w-race-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+.w-crush-name { font-size: 12px; font-weight: 700; fill: var(--ink); }
+@keyframes w-crush-show { from { visibility: visible; opacity: 0; } to { visibility: visible; } }
+@keyframes w-crush-travel {
+  0% { offset-distance: 0%; opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { offset-distance: 100%; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .w-crush-thread, .w-crush-node { animation: none; visibility: visible; opacity: 1; }
+  .w-crush-top path { animation: none; stroke-dashoffset: 0; }
+  .w-crush-heart { display: none; }
+}
 .w-race-wrap { width: 100%; max-width: 340px; margin: 4px auto 6px; }
 .w-race { display: block; width: 100%; height: auto; overflow: visible; }
 .w-race-base { stroke: color-mix(in srgb, var(--ink) 25%, transparent); stroke-width: 1; stroke-dasharray: 2 4; }
