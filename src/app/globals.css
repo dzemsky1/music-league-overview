@@ -1157,3 +1157,4 @@ h1, .l-title { letter-spacing: -0.03em; }
 .profile-stats.strip .tile { border: 0; }
 .profile-stats.strip .tile + .tile { border-left: 1px solid var(--border); }
 @media (max-width: 640px) { .profile-stats.strip .tile + .tile { border-left: 0; border-top: 1px solid var(--border); } }
+.forgot-link { align-self: flex-start; font-size: 13px; text-decoration: none; margin-top: 2px; }
