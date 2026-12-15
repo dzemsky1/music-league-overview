@@ -20,7 +20,14 @@ import { WrappedPreview } from "./WrappedStory";
 
 /** Demo slides that loop in the hero: the juiciest reveals. */
 const TEASERS = ["Your champion", "The biggest cheaters", "Taste twins", "Song of the season", "Coldest shoulder"];
-const SHOWN_AWARDS = ["Kingmaker", "Coldest shoulder", "Most controversial song", "Downvote magnet", "Early bird", "Procrastinator"];
+const SHOWN_AWARDS = [
+  "Kingmaker",
+  "Coldest shoulder",
+  "Most controversial song",
+  "Downvote magnet",
+  "Early bird",
+  "Procrastinator",
+];
 const TABS = ["Overview", "Songs", "Voting", "Taste", "Player stats"];
 const PARTS: { theme: string; title: string }[] = [
   { theme: "sunset", title: "The race" },
@@ -52,7 +59,9 @@ function useDemo() {
     const data = applyMerges(season.data, tags);
     const overview = computeOverview(data);
     const slides = buildWrapped(season, tags);
-    const teasers = TEASERS.map((e) => slides.find((s) => "eyebrow" in s && s.eyebrow === e)).filter((s) => s !== undefined);
+    const teasers = TEASERS.map((e) => slides.find((s) => "eyebrow" in s && s.eyebrow === e)).filter(
+      (s) => s !== undefined,
+    );
     const songs = computeStats(data).ranked.slice(0, 5);
     const couples = computeCouples(data, tags);
     const fans = [...computeVotingPairs(data, tags).oneWay].sort((a, b) => b.given - a.given).slice(0, 8);
@@ -78,20 +87,25 @@ export default function Landing() {
   return (
     <main className="landing">
       <section className="l-hero">
-        <p className="l-pill">For Music League players</p>
-        <h1>Your league has secrets.</h1>
-        <p className="lede">
-          Drop in your Music League export and find out who really won, who votes for their partner, and who shares your
-          taste. Then watch the whole season as a Wrapped.
-        </p>
-        <ExportDrop light />
-        <div className="l-actions">
-          <span className="l-or">Just curious?</span>
-          <Link href="/demo" className="l-secondary">
-            {PLAY}
-            Watch the demo Wrapped
-          </Link>
+        <div className="l-hero-copy">
+          <p className="l-pill">For Music League players</p>
+          <h1>Your league has secrets.</h1>
+          <p className="lede">
+            Drop in your Music League export and find out who really won, who votes for their partner, and who shares
+            your taste. Then watch the whole season as a Wrapped.
+          </p>
+          <ExportDrop light />
+          <div className="l-actions">
+            <span className="l-or">Just curious?</span>
+            <Link href="/demo" className="l-secondary">
+              {PLAY}
+              Watch the demo Wrapped
+            </Link>
+          </div>
         </div>
+        <Link href="/demo" className="hero-phone" aria-label="Watch the demo Wrapped">
+          <WrappedPreview slides={d.teasers} />
+        </Link>
       </section>
 
       <section className="l-stage l-bleed" aria-label="A look at the app, using a demo league">
@@ -121,9 +135,6 @@ export default function Landing() {
               <RaceChart rounds={d.overview.rounds} race={d.overview.race} />
             </div>
           </div>
-          <Link href="/demo" className="hero-phone" aria-label="Watch the demo Wrapped">
-            <WrappedPreview slides={d.teasers} />
-          </Link>
         </div>
       </section>
 
@@ -137,7 +148,12 @@ export default function Landing() {
         <div className="bento">
           <Card wide label="Songs" title="The songs that won the season">
             <Bars
-              rows={d.songs.map((s) => ({ key: `${s.roundId}|${s.uri}`, name: s.title, by: s.submitter, value: s.points }))}
+              rows={d.songs.map((s) => ({
+                key: `${s.roundId}|${s.uri}`,
+                name: s.title,
+                by: s.submitter,
+                value: s.points,
+              }))}
               unit=""
             />
           </Card>
@@ -158,7 +174,10 @@ export default function Landing() {
                   <span className="name">
                     {c.names.join(" & ")} <span className="heart">♥</span>
                   </span>
-                  <span className="pts">{c.totalExcess >= 0 ? "+" : "−"}{Math.abs(Math.round(c.totalExcess))}</span>
+                  <span className="pts">
+                    {c.totalExcess >= 0 ? "+" : "−"}
+                    {Math.abs(Math.round(c.totalExcess))}
+                  </span>
                 </div>
               ))}
             </div>
@@ -169,7 +188,14 @@ export default function Landing() {
           </Card>
 
           <Card label="Voting" title="Everyone's biggest fan">
-            <Bars rows={d.fans.map((f) => ({ key: `${f.voterId}|${f.partnerId}`, name: `${f.voterName} → ${f.partnerName}`, value: f.given }))} unit="" />
+            <Bars
+              rows={d.fans.map((f) => ({
+                key: `${f.voterId}|${f.partnerId}`,
+                name: `${f.voterName} → ${f.partnerName}`,
+                value: f.given,
+              }))}
+              unit=""
+            />
           </Card>
 
           <Card label="Awards" title="Twenty awards, earned or not">
@@ -249,7 +275,17 @@ export default function Landing() {
   );
 }
 
-function Card({ label, title, wide, children }: { label: string; title: string; wide?: boolean; children: React.ReactNode }) {
+function Card({
+  label,
+  title,
+  wide,
+  children,
+}: {
+  label: string;
+  title: string;
+  wide?: boolean;
+  children: React.ReactNode;
+}) {
   return (
     <div className={`bento-card${wide ? " wide" : ""}`}>
       <p className="bento-label">{label}</p>
@@ -276,7 +312,13 @@ function Bars({ rows, unit }: { rows: { key: string; name: string; by?: string; 
             )}
           </span>
           <span className="htrack">
-            <span className="hbar" style={{ width: `${(Math.max(0, r.value) / max) * 100}%`, background: "#9e00c4" }} />
+            <span
+              className="hbar"
+              style={{
+                width: `${(Math.max(0, r.value) / max) * 100}%`,
+                background: "#9e00c4",
+              }}
+            />
           </span>
           <span className="hval">
             {r.value}
@@ -293,7 +335,15 @@ function TasteMini({ pairs }: { pairs: ReturnType<typeof computeTastePairs> }) {
   const players = [...new Map(pairs.flatMap((p) => p.ids.map((id, i) => [id, p.names[i]] as const)))]
     .map(([id, name]) => ({ id, name }))
     .sort((a, b) => a.name.localeCompare(b.name));
-  const cell = new Map(pairs.flatMap((p) => [[`${p.ids[0]}|${p.ids[1]}`, p], [`${p.ids[1]}|${p.ids[0]}`, p]] as const));
+  const cell = new Map(
+    pairs.flatMap(
+      (p) =>
+        [
+          [`${p.ids[0]}|${p.ids[1]}`, p],
+          [`${p.ids[1]}|${p.ids[0]}`, p],
+        ] as const,
+    ),
+  );
   const sorted = pairs.map((p) => p.match).sort((a, b) => a - b);
   const rank = (v: number) => (sorted.indexOf(v) + sorted.lastIndexOf(v)) / 2 / Math.max(1, sorted.length - 1);
   const twins = pairs[0];
@@ -325,7 +375,9 @@ function TasteMini({ pairs }: { pairs: ReturnType<typeof computeTastePairs> }) {
                   key={col.id}
                   className="tm-cell"
                   title={p ? `${p.names.join(" & ")}: ${p.match}% match` : undefined}
-                  style={{ background: p ? shade(rank(p.match)) : "transparent" }}
+                  style={{
+                    background: p ? shade(rank(p.match)) : "transparent",
+                  }}
                 />
               );
             })}
@@ -376,7 +428,17 @@ function ExportDrop({ light }: { light?: boolean }) {
           handle(e.dataTransfer.files);
         }}
       >
-        <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <svg
+          viewBox="0 0 24 24"
+          width="40"
+          height="40"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden
+        >
           <path d="M12 15V4M7 9l5-5 5 5" />
           <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
         </svg>

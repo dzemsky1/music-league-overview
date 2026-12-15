@@ -955,13 +955,21 @@ html { overflow-x: clip; }
 main.landing .eyebrow { font-size: 13px; letter-spacing: 0.02em; }
 .l-title { font-size: 40px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; text-transform: none; color: var(--text); margin: 8px 0 0; }
 
-.l-hero { text-align: center; max-width: 760px; margin: 0 auto; }
+.l-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 72px; align-items: center; }
+.l-hero-copy { min-width: 0; }
+.l-hero .hero-phone { position: relative; display: block; border-radius: 28px; text-decoration: none; transition: transform 0.2s; box-shadow: 0 40px 70px -24px rgba(60, 0, 90, 0.45); }
+.l-hero .hero-phone::before {
+  content: ""; position: absolute; inset: -60px -80px; z-index: -1; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(214, 120, 255, 0.45), rgba(255, 140, 200, 0.18) 60%, transparent);
+}
+.l-hero .hero-phone:hover { transform: translateY(-4px); }
+.l-hero .wrapped.preview { height: 580px; }
 .l-pill {
   display: inline-block; font-size: 13px; font-weight: 600; color: var(--purple);
   background: #f5eafb; border-radius: 999px; padding: 6px 14px;
 }
-.l-hero h1 { font-size: 72px; letter-spacing: -0.035em; line-height: 1.02; margin-top: 20px; }
-.l-hero .lede { font-size: 19px; line-height: 1.55; max-width: 600px; margin: 20px auto 0; }
+.l-hero h1 { font-size: 64px; letter-spacing: -0.035em; line-height: 1.02; margin-top: 20px; }
+.l-hero .lede { font-size: 18px; line-height: 1.55; max-width: 540px; margin-top: 20px; }
 .l-actions { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 32px; flex-wrap: wrap; }
 .l-actions .button { padding: 14px 26px; font-size: 16px; }
 .l-secondary {
@@ -981,9 +989,9 @@ main.landing .eyebrow { font-size: 13px; letter-spacing: 0.02em; }
     radial-gradient(50% 60% at 90% 30%, #ffc6e4 0%, transparent 60%),
     linear-gradient(160deg, #e9d4f7 0%, #b98ae0 55%, #7a2fbf 100%);
 }
-.l-stage-inner { position: relative; max-width: 940px; margin: 0 auto; min-height: 560px; }
+.l-stage-inner { position: relative; max-width: 920px; margin: 0 auto; }
 .l-window {
-  margin-right: 220px; background: var(--card); border-radius: 14px 14px 0 0; overflow: hidden;
+  background: var(--card); border-radius: 14px 14px 0 0; overflow: hidden;
   box-shadow: 0 30px 60px -20px rgba(60, 0, 90, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.5);
 }
 .l-window-bar { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: #fbfbfb; }
@@ -993,14 +1001,9 @@ main.landing .eyebrow { font-size: 13px; letter-spacing: 0.02em; }
 .l-window-body { padding: 24px 28px 28px; text-align: left; }
 .l-window-title { font-size: 26px; font-weight: 800; letter-spacing: -0.01em; margin-top: 4px; }
 .l-window-tabs { display: flex; gap: 20px; margin: 16px 0 22px; border-bottom: 1px solid var(--line); font-size: 13px; font-weight: 600; color: var(--muted); }
-.l-window-tabs span { padding-bottom: 10px; }
+.l-window-tabs span { padding-bottom: 10px; white-space: nowrap; }
 .l-window-tabs .on { color: var(--text); box-shadow: inset 0 -2px 0 var(--purple); }
 .l-window .chart-title { font-size: 14px; margin-bottom: 8px; }
-.l-stage .hero-phone {
-  position: absolute; right: 0; top: 40px; display: block; border-radius: 28px; text-decoration: none;
-  box-shadow: 0 40px 70px -20px rgba(40, 0, 70, 0.55); transition: transform 0.2s;
-}
-.l-stage .hero-phone:hover { transform: translateY(-4px); }
 .wrapped.preview { height: 520px; width: auto; aspect-ratio: 9 / 16; max-width: none; border-radius: 28px; pointer-events: none; }
 .wrapped.preview .wrapped-progress { right: 14px; }
 
@@ -1092,7 +1095,7 @@ html { scroll-behavior: smooth; }
 .l-drop-error { margin-top: 16px; font-weight: 600; color: #fff; background: rgba(0, 0, 0, 0.25); display: inline-block; padding: 8px 14px; border-radius: 10px; }
 /* Light version, in the hero */
 .l-drop.light {
-  margin-top: 36px; padding: 32px 24px; color: var(--text);
+  margin: 32px 0 0; padding: 28px 24px; color: var(--text);
   background: var(--card); border-color: #d9c2e3; box-shadow: 0 12px 40px -16px rgba(120, 0, 160, 0.25);
 }
 .l-drop.light:hover, .l-drop.light.active { background: #fcf7fe; border-color: var(--purple); }
@@ -1101,20 +1104,24 @@ html { scroll-behavior: smooth; }
 .l-drop.light .l-drop-sub { color: var(--muted); font-size: 14px; margin-bottom: 8px; }
 .l-drop-error.light { color: #c4002b; background: #fdeaea; }
 .l-or { font-size: 15px; color: var(--muted); }
-.l-hero .l-actions { margin-top: 24px; }
+.l-hero .l-actions { margin-top: 20px; justify-content: flex-start; }
 @media (max-width: 640px) { .l-drop { padding: 40px 20px; } .l-drop-title { font-size: 20px; } .l-drop.light { padding: 28px 16px; } .l-drop.light .l-drop-title { font-size: 17px; } }
 
 @media (max-width: 960px) {
-  .l-window { display: none; }
-  .l-stage { padding-top: 40px; padding-bottom: 40px; }
-  .l-stage-inner { min-height: 0; display: grid; place-items: center; }
-  .l-stage .hero-phone { position: static; }
+  .l-hero { grid-template-columns: 1fr; gap: 56px; text-align: center; }
+  .l-hero .lede { margin-left: auto; margin-right: auto; }
+  .l-hero .l-actions { justify-content: center; }
+  .l-hero .hero-phone { justify-self: center; }
+  .l-stage { padding-top: 40px; }
   .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .l-wrapped { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
   main.landing { padding-top: 40px; }
   .l-hero h1 { font-size: 44px; }
+  .l-window-body { padding: 18px 16px 20px; }
+  .l-window-tabs { gap: 14px; overflow: hidden; }
+  .l-window-title { font-size: 21px; }
   .l-hero .lede { font-size: 17px; }
   .l-title { font-size: 30px; }
   .l-section, .l-wrapped, .l-closer { margin-top: 72px; }
@@ -1122,5 +1129,5 @@ html { scroll-behavior: smooth; }
   .bento-card.wide { grid-column: auto; }
   .bento-card { padding: 24px 20px; }
   .l-wrapped, .l-closer { padding-top: 64px; padding-bottom: 64px; }
-  .wrapped.preview { height: 500px; border-radius: 24px; }
+  .wrapped.preview, .l-hero .wrapped.preview { height: 520px; border-radius: 24px; }
 }
