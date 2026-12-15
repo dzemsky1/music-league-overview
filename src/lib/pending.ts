@@ -41,3 +41,9 @@ const noop = () => () => {};
 export function useHasPending() {
   return useSyncExternalStore(noop, () => !!getPending(), () => false);
 }
+
+/** An export dropped on the landing page, read and waiting for the upload page to name it. Memory only. */
+let dropped: LeagueData | null = null;
+export const setDropped = (d: LeagueData) => void (dropped = d);
+export const peekDropped = () => dropped;
+export const clearDropped = () => void (dropped = null);

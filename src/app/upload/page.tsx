@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { plural } from "@/components/Results";
 import { loadExport, type LeagueData } from "@/lib/parse";
-import { clearPending, getPending, setPending } from "@/lib/pending";
+import { clearDropped, clearPending, getPending, peekDropped, setPending } from "@/lib/pending";
 import { carriedTags, fingerprintOf, groupByLeague, saveSeason, tagsFor, useMySeasons, useUser } from "@/lib/store";
 
 export default function UploadPage() {
@@ -15,7 +15,9 @@ export default function UploadPage() {
   const seasons = mine ?? [];
   const leagues = groupByLeague(seasons);
 
-  const [data, setData] = useState<LeagueData | null>(null);
+  // An export dropped on the landing page arrives already read.
+  const [data, setData] = useState<LeagueData | null>(() => peekDropped());
+  useEffect(() => clearDropped(), []);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [dragging, setDragging] = useState(false);

@@ -1,9 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo } from "react";
+import { useRouter } from "next/navigation";
+import { useMemo, useState } from "react";
 import { computeCouples } from "@/lib/couples";
 import { DEMO_SEASON } from "@/lib/demo";
+import { loadExport } from "@/lib/parse";
+import { setDropped } from "@/lib/pending";
 import { computeOverview } from "@/lib/overview";
 import { computeVotingPairs } from "@/lib/pairs";
 import { computeTastePairs } from "@/lib/profile";
@@ -82,9 +85,9 @@ export default function Landing() {
           taste. Then watch the whole season as a Wrapped.
         </p>
         <div className="l-actions">
-          <Link href="/upload" className="button">
+          <a href="#upload" className="button">
             Analyze your league
-          </Link>
+          </a>
           <Link href="/demo" className="l-secondary">
             {PLAY}
             Watch the demo Wrapped
@@ -239,12 +242,10 @@ export default function Landing() {
         </ol>
       </section>
 
-      <section className="l-closer l-bleed">
+      <section id="upload" className="l-closer l-bleed">
         <h2 className="l-title">Ready to find out?</h2>
         <p className="lede">Your league&apos;s secrets are one upload away.</p>
-        <Link href="/upload" className="button light">
-          Analyze your league
-        </Link>
+        <ExportDrop />
       </section>
     </main>
   );
@@ -338,6 +339,64 @@ function TasteMini({ pairs }: { pairs: ReturnType<typeof computeTastePairs> }) {
           Taste twins: <strong>{twins.names.join(" & ")}</strong>, {twins.match}% match.
         </p>
       )}
+    </>
+  );
+}
+
+/** The big upload target: reads the export here, then the upload page asks for a name. */
+function ExportDrop() {
+  const router = useRouter();
+  const [dragging, setDragging] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function handle(list: FileList | null) {
+    if (!list?.length) return;
+    setError(null);
+    setLoading(true);
+    try {
+      setDropped(await loadExport([...list]));
+      router.push("/upload");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Something went wrong reading that file.");
+      setLoading(false);
+    }
+  }
+
+  return (
+    <>
+      <label
+        className={`l-drop${dragging ? " active" : ""}`}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDragging(true);
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDragging(false);
+          handle(e.dataTransfer.files);
+        }}
+      >
+        <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <path d="M12 15V4M7 9l5-5 5 5" />
+          <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
+        </svg>
+        <span className="l-drop-title">{loading ? "Reading your league…" : "Drop your Music League export here"}</span>
+        <span className="l-drop-sub">The .zip, or the CSVs inside it</span>
+        <span className="button light">Choose file</span>
+        <input
+          type="file"
+          accept=".zip,.csv"
+          multiple
+          hidden
+          onChange={(e) => {
+            handle(e.target.files);
+            e.target.value = "";
+          }}
+        />
+      </label>
+      {error && <p className="l-drop-error">{error}</p>}
     </>
   );
 }

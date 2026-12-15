@@ -1075,7 +1075,22 @@ main.landing .eyebrow { font-size: 13px; letter-spacing: 0.02em; }
   background: radial-gradient(60% 80% at 50% 0%, #c64bff 0%, transparent 70%), linear-gradient(160deg, #9e00c4 0%, #5a0080 100%);
 }
 .l-closer .l-title { color: #fff; }
-.l-closer .lede { color: rgba(255, 255, 255, 0.8); margin: 12px 0 28px; font-size: 17px; }
+.l-closer .lede { color: rgba(255, 255, 255, 0.8); margin: 12px 0 36px; font-size: 17px; }
+#upload { scroll-margin-top: 64px; }
+html { scroll-behavior: smooth; }
+.l-drop {
+  display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 720px; margin: 0 auto;
+  padding: 56px 24px; border-radius: 24px; cursor: pointer; color: #fff;
+  background: rgba(255, 255, 255, 0.08); border: 2px dashed rgba(255, 255, 255, 0.45);
+  transition: background 0.15s, border-color 0.15s, transform 0.15s;
+}
+.l-drop:hover, .l-drop.active { background: rgba(255, 255, 255, 0.16); border-color: #fff; }
+.l-drop.active { transform: scale(1.01); }
+.l-drop svg { opacity: 0.9; margin-bottom: 6px; }
+.l-drop-title { font-size: 24px; font-weight: 700; letter-spacing: -0.01em; }
+.l-drop-sub { font-size: 15px; color: rgba(255, 255, 255, 0.75); margin-bottom: 14px; }
+.l-drop-error { margin-top: 16px; font-weight: 600; color: #fff; background: rgba(0, 0, 0, 0.25); display: inline-block; padding: 8px 14px; border-radius: 10px; }
+@media (max-width: 640px) { .l-drop { padding: 40px 20px; } .l-drop-title { font-size: 20px; } }
 
 @media (max-width: 960px) {
   .l-window { display: none; }
