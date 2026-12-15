@@ -13,7 +13,7 @@ export default function DemoPage() {
       exitHref="/upload"
       exitLabel="Make one for your league"
       closeHref="/"
-      share={{ title: "Music League Analytics", text: "A Wrapped for your Music League season. Here's a demo." }}
+      share={{ title: "Music League Recap", text: "A Wrapped for your Music League season. Here's a demo." }}
     />
   );
 }

@@ -2,7 +2,10 @@ import { validSongInfo, type SongInfoMap } from "./songs";
 import type { User } from "@supabase/supabase-js";
 import { useEffect, useSyncExternalStore } from "react";
 import type { LeagueData } from "./parse";
+import { applyMerges, resolveId } from "./merges";
 import { supabase, supabaseConfigured } from "./supabase";
+
+export { applyMerges, resolveId };
 
 /** One uploaded export = one season of a league. Stored in Supabase; anyone can view, the owner can edit. */
 export type Season = {
@@ -333,17 +336,6 @@ export function withPartner(tags: PlayerTags, id: string, partnerId: string | nu
   return { ...tags, couples };
 }
 
-/** The account an ID counts as, after merges. */
-export function resolveId(tags: PlayerTags, id: string): string {
-  const merges = tags.merges ?? {};
-  const seen = new Set<string>();
-  while (merges[id] && !seen.has(id)) {
-    seen.add(id);
-    id = merges[id];
-  }
-  return id;
-}
-
 /** Accounts that were merged into id. */
 export function aliasesOf(tags: PlayerTags, id: string): string[] {
   return Object.keys(tags.merges ?? {}).filter((a) => resolveId(tags, a) === id);
@@ -378,27 +370,6 @@ export function withName(tags: PlayerTags, id: string, name: string): PlayerTags
   if (name.trim()) names[id] = name.trim();
   else delete names[id];
   return { ...tags, names };
-}
-
-/** The season's data with merged accounts folded into the account they were merged into, and players renamed. */
-export function applyMerges(data: LeagueData, tags: PlayerTags): LeagueData {
-  const renames = tags.names ?? {};
-  if (!Object.keys(tags.merges ?? {}).length && !Object.keys(renames).length) return data;
-  const r = (id: string) => resolveId(tags, id);
-
-  const competitors = new Map<string, { id: string; name: string }>();
-  for (const c of data.competitors) {
-    const id = r(c.id);
-    // Prefer the kept account's own name when it's in this season.
-    if (!competitors.has(id) || c.id === id) competitors.set(id, { id, name: c.name });
-  }
-
-  return {
-    ...data,
-    competitors: [...competitors.values()].map((c) => (renames[c.id] ? { ...c, name: renames[c.id] } : c)),
-    submissions: data.submissions.map((s) => ({ ...s, submitterId: r(s.submitterId) })),
-    votes: data.votes.map((v) => ({ ...v, voterId: r(v.voterId) })),
-  };
 }
 
 export function fingerprintOf(data: LeagueData) {
