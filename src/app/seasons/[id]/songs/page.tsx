@@ -4,6 +4,7 @@ import { useParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import AwardIcon, { AWARDS } from "@/components/AwardIcon";
 import SeasonHeader, { SeasonNotFound } from "@/components/SeasonHeader";
+import type { SongInfo } from "@/app/api/songs/route";
 import { computeSongs, genreName, UNKNOWN_GENRE, type PlayerSongs, type SongStats } from "@/lib/songs";
 import { computeStats } from "@/lib/stats";
 import { applyMerges, EMPTY_TAGS, setSeasonSongInfo, useCanEdit, useSeason, type Season } from "@/lib/store";
@@ -307,16 +308,32 @@ function Tile({ label, winner, detail }: { label: string; winner: string; detail
   );
 }
 
+/** Up to this many rounds of asking again for songs Deezer was too busy for. */
+const PASSES = 6;
+
 async function fetchSongs(season: Season) {
-  const songs = season.data.submissions.map((s) => ({ uri: s.uri, artist: s.artists, title: s.title, album: s.album }));
-  const res = await fetch("/api/songs", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ songs }),
-  });
-  const json = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(json.error ?? "Couldn't reach Deezer.");
-  await setSeasonSongInfo(season, json.results);
+  let todo = [
+    ...new Map(
+      season.data.submissions.map((s) => [s.uri, { uri: s.uri, artist: s.artists, title: s.title, album: s.album }]),
+    ).values(),
+  ];
+  const results: Record<string, SongInfo | null> = {};
+  for (let pass = 0; pass < PASSES && todo.length; pass++) {
+    if (pass) await new Promise((r) => setTimeout(r, 3000));
+    const res = await fetch("/api/songs", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ songs: todo }),
+    });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(json.error ?? "Couldn't reach Deezer.");
+    Object.assign(results, json.results);
+    todo = todo.filter((s) => !(s.uri in results));
+  }
+  if (!Object.keys(results).length) throw new Error("Deezer is busy right now. Try again in a minute.");
+  await setSeasonSongInfo(season, results);
+  if (todo.length)
+    throw new Error(`Deezer was too busy for ${todo.length} song${todo.length === 1 ? "" : "s"}. Refresh to try them again.`);
 }
 
 function useFetcher(season: Season) {

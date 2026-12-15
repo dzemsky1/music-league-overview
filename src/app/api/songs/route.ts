@@ -29,17 +29,27 @@ type DeezerJson = {
   release_date?: string;
 };
 
+/** Stop starting new lookups after this, so one request stays inside the function time limit. */
+const BUDGET_MS = 45_000;
+export const maxDuration = 60;
+
+/** Deezer stayed busy (rate limit, outage or network) after every retry: try this song again later. */
+class Busy extends Error {}
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
 let lastCall = 0;
 async function deezer(path: string, params?: Record<string, string>, attempt = 0): Promise<DeezerJson | null> {
   const wait = lastCall + GAP_MS - Date.now();
   lastCall = Math.max(Date.now(), lastCall + GAP_MS);
-  if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+  if (wait > 0) await sleep(wait);
   const url = `${API}${path}${params ? `?${new URLSearchParams(params)}` : ""}`;
-  const res = await fetch(url, { headers: { "User-Agent": "league-wrapped/0.1" } });
-  const json: DeezerJson | null = res.ok ? await res.json().catch(() => null) : null;
-  // Code 4 = over the rate limit: back off and try again.
-  if (json?.error?.code === 4 && attempt < 3) {
-    await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
+  const res = await fetch(url, { headers: { "User-Agent": "league-wrapped/0.1" } }).catch(() => null);
+  const json: DeezerJson | null = res?.ok ? await res.json().catch(() => null) : null;
+  // Code 4 = over the rate limit. Back off (1s, 2s, 4s, 8s, with jitter) and try again.
+  const busy = !res || res.status === 429 || res.status >= 500 || json?.error?.code === 4;
+  if (busy) {
+    if (attempt >= 4) throw new Busy();
+    await sleep(1000 * 2 ** attempt + Math.random() * 500);
     return deezer(path, params, attempt + 1);
   }
   return json?.error ? null : json;
@@ -58,10 +68,16 @@ function albumInfo(id: number) {
   if (!albums.has(id)) {
     albums.set(
       id,
-      deezer(`/album/${id}`).then((a) => ({
-        genre: a?.genres?.data?.[0]?.name ?? null,
-        year: Number(String(a?.release_date ?? "").slice(0, 4)) || null,
-      })),
+      deezer(`/album/${id}`).then(
+        (a) => ({
+          genre: a?.genres?.data?.[0]?.name ?? null,
+          year: Number(String(a?.release_date ?? "").slice(0, 4)) || null,
+        }),
+        (e) => {
+          albums.delete(id); // don't remember a busy failure
+          throw e;
+        },
+      ),
     );
   }
   return albums.get(id)!;
@@ -108,18 +124,20 @@ export async function POST(request: Request) {
   const songs: SongQuery[] = Array.isArray(body?.songs) ? body.songs.slice(0, MAX_SONGS) : [];
   const valid = songs.filter((s) => typeof s?.uri === "string" && typeof s?.artist === "string" && typeof s?.title === "string");
 
+  // null = not on Deezer. Songs left out (Deezer busy, or out of time) should be sent again.
   const results: Record<string, SongInfo | null> = {};
+  const deadline = Date.now() + BUDGET_MS;
   let next = 0;
   async function worker() {
-    while (next < valid.length) {
+    while (next < valid.length && Date.now() < deadline) {
       const song = valid[next++];
       try {
         results[song.uri] = await infoOf(song);
-      } catch {
-        results[song.uri] = null;
+      } catch (e) {
+        if (!(e instanceof Busy)) results[song.uri] = null;
       }
     }
   }
   await Promise.all(Array.from({ length: CONCURRENCY }, worker));
-  return Response.json({ results });
+  return Response.json({ results, pending: valid.filter((s) => !(s.uri in results)).length });
 }
