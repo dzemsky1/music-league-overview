@@ -145,7 +145,7 @@ export default function Landing() {
         </div>
 
         <div className="bento">
-          <Card wide label="Songs" title="The songs that won the season">
+          <Card wide title="The songs that won the season">
             <Bars
               rows={d.songs.map((s) => ({
                 key: `${s.roundId}|${s.uri}`,
@@ -157,7 +157,7 @@ export default function Landing() {
             />
           </Card>
 
-          <Card label="Couples" title="Who votes for their partner a little too much">
+          <Card title="Who votes for their partner a little too much">
             {d.couples[0] && (
               <div className="l-big">
                 <strong>+{Math.round(d.couples[0].totalExcess)}</strong>
@@ -182,11 +182,11 @@ export default function Landing() {
             </div>
           </Card>
 
-          <Card label="Taste" title="Who shares your taste, and who never will">
+          <Card title="Who shares your taste, and who never will">
             <TasteMini pairs={d.taste} />
           </Card>
 
-          <Card label="Voting" title="Everyone's biggest fan">
+          <Card title="Everyone's biggest fan">
             <Bars
               rows={d.fans.map((f) => ({
                 key: `${f.voterId}|${f.partnerId}`,
@@ -197,7 +197,7 @@ export default function Landing() {
             />
           </Card>
 
-          <Card label="Awards" title="Twenty awards, earned or not">
+          <Card title="Twenty awards, earned or not">
             <div className="l-awards">
               {d.awards.map((a) => (
                 <div key={a.label} className="l-award">
@@ -275,19 +275,16 @@ export default function Landing() {
 }
 
 function Card({
-  label,
   title,
   wide,
   children,
 }: {
-  label: string;
   title: string;
   wide?: boolean;
   children: React.ReactNode;
 }) {
   return (
     <div className={`bento-card${wide ? " wide" : ""}`}>
-      <p className="bento-label">{label}</p>
       <h3 className="bento-title">{title}</h3>
       <div className="bento-viz">{children}</div>
     </div>

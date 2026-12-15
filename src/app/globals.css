@@ -1015,8 +1015,7 @@ main.landing .eyebrow { font-size: 13px; letter-spacing: 0.02em; }
 .bento { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .bento-card { background: var(--card); border-radius: 20px; padding: 28px; display: flex; flex-direction: column; min-width: 0; }
 .bento-card.wide { grid-column: span 2; }
-.bento-label { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--purple); }
-.bento-title { font-size: 20px; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; margin-top: 6px; }
+.bento-title { font-size: 21px; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
 .bento-viz { margin-top: 24px; flex: 1; display: flex; flex-direction: column; }
 .bento .hrow { grid-template-columns: 112px 1fr 32px; }
 .bento .top-songs .hrow { grid-template-columns: 200px 1fr 32px; }
@@ -1130,3 +1129,14 @@ html { scroll-behavior: smooth; }
   .l-wrapped, .l-closer { padding-top: 64px; padding-bottom: 64px; }
   .wrapped.preview, .l-hero .wrapped.preview { height: 520px; border-radius: 24px; }
 }
+
+/* ---------- Display type: headings and big numbers ---------- */
+h1, h3, .l-title, .bento-title, .l-window-title, .closer-title, .brand-name, .award-winner, .tile-value, .profile-value,
+.l-big strong, .l-drop-title, .w-title, .w-subtitle, .w-headline, .w-number, .w-side-value, .w-step-block {
+  font-family: var(--font-display), system-ui, sans-serif;
+}
+h1, .l-title, .w-title, .w-subtitle, .w-headline, .w-side-value, .w-step-block, .tile-value, .profile-value, .l-window-title, .closer-title,
+.w-number, .l-big strong {
+  font-weight: 600;
+}
+h1, .l-title { letter-spacing: -0.03em; }
