@@ -948,7 +948,10 @@ main.narrow { max-width: 480px; }
 .board-title h2 { min-width: 0; }
 
 /* ---------- Landing page ---------- */
-main.landing { max-width: 1120px; padding-top: 72px; }
+main.landing { max-width: 1120px; padding-top: 72px; padding-bottom: 0; }
+/* Full-bleed bands: edge to edge, content kept to the page width. */
+html { overflow-x: clip; }
+.l-bleed { margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw); border-radius: 0 !important; --gutter: max(20px, calc(50vw - 540px)); padding-left: var(--gutter) !important; padding-right: var(--gutter) !important; }
 main.landing .eyebrow { font-size: 13px; letter-spacing: 0.02em; }
 .l-title { font-size: 40px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; text-transform: none; color: var(--text); margin: 8px 0 0; }
 
@@ -972,7 +975,7 @@ main.landing .eyebrow { font-size: 13px; letter-spacing: 0.02em; }
 
 /* The stage: the app and the Wrapped phone on a soft purple backdrop. */
 .l-stage {
-  margin-top: 56px; border-radius: 28px; padding: 56px 48px 0; overflow: hidden;
+  margin-top: 56px; padding-top: 64px; padding-bottom: 0; overflow: hidden;
   background:
     radial-gradient(60% 70% at 15% 10%, #f6c9ff 0%, transparent 60%),
     radial-gradient(50% 60% at 90% 30%, #ffc6e4 0%, transparent 60%),
@@ -1038,7 +1041,7 @@ main.landing .eyebrow { font-size: 13px; letter-spacing: 0.02em; }
 
 /* Wrapped band */
 .l-wrapped {
-  margin-top: 112px; border-radius: 28px; padding: 64px; color: #fff;
+  margin-top: 112px; padding-top: 96px; padding-bottom: 96px; color: #fff;
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 380px); gap: 56px; align-items: center;
   background: radial-gradient(70% 90% at 0% 0%, #5b1290 0%, transparent 60%), linear-gradient(160deg, #1d0730 0%, #0d0717 100%);
 }
@@ -1068,7 +1071,7 @@ main.landing .eyebrow { font-size: 13px; letter-spacing: 0.02em; }
 
 /* Closer */
 .l-closer {
-  margin-top: 112px; border-radius: 28px; padding: 72px 24px; text-align: center; color: #fff;
+  margin-top: 112px; padding-top: 96px; padding-bottom: 96px; text-align: center; color: #fff;
   background: radial-gradient(60% 80% at 50% 0%, #c64bff 0%, transparent 70%), linear-gradient(160deg, #9e00c4 0%, #5a0080 100%);
 }
 .l-closer .l-title { color: #fff; }
@@ -1076,11 +1079,11 @@ main.landing .eyebrow { font-size: 13px; letter-spacing: 0.02em; }
 
 @media (max-width: 960px) {
   .l-window { display: none; }
-  .l-stage { padding: 40px 20px; }
+  .l-stage { padding-top: 40px; padding-bottom: 40px; }
   .l-stage-inner { min-height: 0; display: grid; place-items: center; }
   .l-stage .hero-phone { position: static; }
   .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .l-wrapped { grid-template-columns: 1fr; padding: 48px 32px; }
+  .l-wrapped { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
   main.landing { padding-top: 40px; }
@@ -1091,7 +1094,6 @@ main.landing .eyebrow { font-size: 13px; letter-spacing: 0.02em; }
   .bento, .l-steps { grid-template-columns: 1fr; }
   .bento-card.wide { grid-column: auto; }
   .bento-card { padding: 24px 20px; }
-  .l-wrapped { padding: 40px 20px; border-radius: 20px; }
-  .l-stage { border-radius: 20px; }
+  .l-wrapped, .l-closer { padding-top: 64px; padding-bottom: 64px; }
   .wrapped.preview { height: 500px; border-radius: 24px; }
 }

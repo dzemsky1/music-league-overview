@@ -93,7 +93,7 @@ export default function Landing() {
         <p className="l-note">Free. The demo needs no account.</p>
       </section>
 
-      <section className="l-stage" aria-label="A look at the app, using a demo league">
+      <section className="l-stage l-bleed" aria-label="A look at the app, using a demo league">
         <div className="l-stage-inner">
           <div className="l-window" aria-hidden>
             <div className="l-window-bar">
@@ -189,7 +189,7 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="l-wrapped">
+      <section className="l-wrapped l-bleed">
         <div className="l-wrapped-copy">
           <p className="eyebrow">Wrapped</p>
           <h2 className="l-title">Then relive the whole season.</h2>
@@ -239,7 +239,7 @@ export default function Landing() {
         </ol>
       </section>
 
-      <section className="l-closer">
+      <section className="l-closer l-bleed">
         <h2 className="l-title">Ready to find out?</h2>
         <p className="lede">Your league&apos;s secrets are one upload away.</p>
         <Link href="/upload" className="button light">
