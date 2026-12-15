@@ -141,7 +141,11 @@ function remember(season: Season) {
 async function loadSeason(id: string) {
   if (pending.has(id)) return;
   pending.add(id);
-  const { data, error } = await supabase().from("seasons").select("*").eq("id", id).maybeSingle<Row>();
+  // One season by ID: the table itself only lets owners read, so no one can list every league.
+  let { data, error } = await supabase().rpc("get_season", { season_id: id }).maybeSingle<Row>();
+  // Until get_season exists in the database (PGRST202), read the table directly as before.
+  if (error?.code === "PGRST202")
+    ({ data, error } = await supabase().from("seasons").select("*").eq("id", id).maybeSingle<Row>());
   pending.delete(id);
   // A malformed ID is just "not found".
   if (error && !/invalid input syntax/i.test(error.message)) console.error(error);
