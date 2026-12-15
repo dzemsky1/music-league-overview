@@ -9,7 +9,7 @@ import { loadExport } from "@/lib/parse";
 import { setDropped } from "@/lib/pending";
 import { computeOverview } from "@/lib/overview";
 import { computeVotingPairs } from "@/lib/pairs";
-import { computeTastePairs } from "@/lib/profile";
+import { computeProfiles, computeTastePairs } from "@/lib/profile";
 import { computeStats } from "@/lib/stats";
 import { applyMerges } from "@/lib/store";
 import { buildWrapped } from "@/lib/wrapped";
@@ -67,11 +67,15 @@ function useDemo() {
     const fans = [...computeVotingPairs(data, tags).oneWay].sort((a, b) => b.given - a.given).slice(0, 8);
     const taste = computeTastePairs(data);
     const awards = awardTiles(season, data, tags, overview);
+    const champProfile = computeProfiles(data).find((p) => p.id === overview.race[0]?.id) ?? null;
+    const topSongs = computeStats(data).ranked.slice(0, 8);
     return {
       season,
       overview,
       teasers,
       songs,
+      topSongs,
+      champProfile,
       couples,
       fans,
       taste,
@@ -82,7 +86,6 @@ function useDemo() {
 
 export default function Landing() {
   const d = useDemo();
-  const champ = d.overview.race[0];
 
   return (
     <main className="landing">
@@ -93,13 +96,6 @@ export default function Landing() {
             Upload the season CSV and get standings, voting patterns and taste matches for every player in seconds.
           </p>
           <ExportDrop light />
-          <div className="l-actions">
-            <span className="l-or">Just curious?</span>
-            <Link href="/demo" className="l-secondary">
-              {PLAY}
-              Watch the demo Wrapped
-            </Link>
-          </div>
         </div>
         <div className="hero-phone">
           <WrappedPreview slides={d.teasers} />
@@ -108,31 +104,7 @@ export default function Landing() {
 
       <section className="l-stage l-bleed" aria-label="A look at the app, using a demo league">
         <div className="l-stage-inner">
-          <div className="l-window" aria-hidden>
-            <div className="l-window-bar">
-              <span className="dots">
-                <i />
-                <i />
-                <i />
-              </span>
-              <span className="url">music-league-breakdown.com</span>
-            </div>
-            <div className="l-window-body">
-              <p className="eyebrow">
-                {d.season.leagueName} · {d.season.seasonName}
-              </p>
-              <p className="l-window-title">{champ ? `${champ.name} took the crown.` : "Your league"}</p>
-              <div className="l-window-tabs">
-                {TABS.map((t, i) => (
-                  <span key={t} className={i === 0 ? "on" : ""}>
-                    {t}
-                  </span>
-                ))}
-              </div>
-              <p className="chart-title">Running total, round by round</p>
-              <RaceChart rounds={d.overview.rounds} race={d.overview.race} />
-            </div>
-          </div>
+          <AppPreview d={d} />
         </div>
       </section>
 
@@ -270,15 +242,7 @@ export default function Landing() {
   );
 }
 
-function Card({
-  title,
-  wide,
-  children,
-}: {
-  title: string;
-  wide?: boolean;
-  children: React.ReactNode;
-}) {
+function Card({ title, wide, children }: { title: string; wide?: boolean; children: React.ReactNode }) {
   return (
     <div className={`bento-card${wide ? " wide" : ""}`}>
       <h3 className="bento-title">{title}</h3>
@@ -450,5 +414,130 @@ function ExportDrop({ light }: { light?: boolean }) {
       </label>
       {error && <p className={`l-drop-error${light ? " light" : ""}`}>{error}</p>}
     </>
+  );
+}
+
+const ord = (n: number) => `${n}${["th", "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] ?? "th"}`;
+
+/** A mock of the app with the demo league, with tabs you can click. */
+function AppPreview({ d }: { d: ReturnType<typeof useDemo> }) {
+  const [tab, setTab] = useState(TABS[0]);
+  const champ = d.overview.race[0];
+  const p = d.champProfile;
+  const title: Record<string, string> = {
+    Overview: champ ? `${champ.name} took the crown.` : "Overview",
+    Songs: "Songs",
+    Voting: "Voting",
+    Taste: "Taste",
+    "Player stats": p?.name ?? "Player stats",
+  };
+
+  return (
+    <div className="l-window">
+      <div className="l-window-bar" aria-hidden>
+        <span className="dots">
+          <i />
+          <i />
+          <i />
+        </span>
+        <span className="url">music-league-breakdown.com</span>
+      </div>
+      <div className="l-window-body">
+        <p className="eyebrow">
+          {d.season.leagueName} · {d.season.seasonName}
+        </p>
+        <div className="l-window-tabs" role="tablist" aria-label="Preview the app">
+          {TABS.map((t) => (
+            <button
+              key={t}
+              type="button"
+              role="tab"
+              aria-selected={t === tab}
+              className={t === tab ? "on" : ""}
+              onClick={() => setTab(t)}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+        <p className="l-window-title">{title[tab]}</p>
+        <div className="l-window-panel" role="tabpanel">
+          {tab === "Overview" && (
+            <>
+              <p className="chart-title">Running total, round by round</p>
+              <RaceChart rounds={d.overview.rounds} race={d.overview.race} />
+            </>
+          )}
+          {tab === "Songs" && (
+            <>
+              <p className="chart-title">Highest-scoring songs of the season</p>
+              <Bars
+                rows={d.topSongs.map((s) => ({
+                  key: `${s.roundId}|${s.uri}`,
+                  name: s.title,
+                  by: s.submitter,
+                  value: s.points,
+                }))}
+                unit=""
+              />
+            </>
+          )}
+          {tab === "Voting" && (
+            <>
+              <p className="chart-title">Biggest fans: most points from one player to another</p>
+              <Bars
+                rows={d.fans.map((f) => ({
+                  key: `${f.voterId}|${f.partnerId}`,
+                  name: `${f.voterName} → ${f.partnerName}`,
+                  value: f.given,
+                }))}
+                unit=""
+              />
+            </>
+          )}
+          {tab === "Taste" && (
+            <>
+              <p className="chart-title">Most alike: how often two players voted the same way</p>
+              <Bars
+                rows={d.taste
+                  .slice(0, 8)
+                  .map((t) => ({ key: t.ids.join(), name: t.names.join(" & "), value: t.match }))}
+                unit="%"
+              />
+            </>
+          )}
+          {tab === "Player stats" && p && (
+            <div className="l-stats">
+              <Stat label="Finished" value={ord(p.place)} sub={`of ${p.players} players`} />
+              <Stat label="Points" value={String(p.totalPoints)} sub={`${p.perRound.toFixed(1)} a round`} />
+              {p.best && (
+                <Stat label="Best song" value={p.best.title} sub={`${p.best.points} points in ${p.best.roundName}`} />
+              )}
+              {p.gotFrom[0] && (
+                <Stat label="Biggest fan" value={p.gotFrom[0].name} sub={`Gave them ${p.gotFrom[0].points} points`} />
+              )}
+              {p.taste[0] && <Stat label="Taste twin" value={p.taste[0].name} sub={`${p.taste[0].match}% match`} />}
+              {p.gaveTo[0] && (
+                <Stat
+                  label="Their favorite"
+                  value={p.gaveTo[0].name}
+                  sub={`Got ${p.gaveTo[0].points} points from them`}
+                />
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Stat({ label, value, sub }: { label: string; value: string; sub: string }) {
+  return (
+    <div className="l-stat">
+      <span className="tile-label">{label}</span>
+      <span className="award-winner">{value}</span>
+      <span className="sub">{sub}</span>
+    </div>
   );
 }
