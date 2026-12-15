@@ -75,7 +75,7 @@ function story(o: ReturnType<typeof computeOverview>) {
   return `The lead changed hands ${o.leadChanges === 1 ? "once" : `${o.leadChanges} times`}.`;
 }
 
-function awardTiles(
+export function awardTiles(
   season: Season,
   data: Season["data"],
   tags: Parameters<typeof computeCouples>[1],
