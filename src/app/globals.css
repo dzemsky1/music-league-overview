@@ -1,7 +1,8 @@
 :root {
   --purple: #9e00c4;
   --purple-deep: #7702b7;
-  --bg: #f7f7f7;
+  --bg: #ffffff;
+  --border: #ebebeb;
   --card: #ffffff;
   --line: #f0f0f0;
   --text: #111111;
@@ -125,7 +126,7 @@ a { color: var(--purple); }
 
 /* Players */
 .row.player { flex-wrap: wrap; gap: 12px; }
-.segmented { display: inline-flex; background: var(--bg); border-radius: 999px; padding: 3px; }
+.segmented { display: inline-flex; background: #f2f2f2; border-radius: 999px; padding: 3px; }
 .segmented button {
   font: inherit; font-size: 13px; font-weight: 600;
   width: 36px; padding: 6px 0;
@@ -1137,12 +1138,22 @@ html { scroll-behavior: smooth; }
 }
 
 /* ---------- Display type: headings and big numbers ---------- */
-h1, h3, .l-title, .bento-title, .l-window-title, .closer-title, .brand-name, .award-winner, .tile-value, .profile-value,
+h1, h3, .l-title, .bento-title, .l-window-title, .closer-title, .brand-name, .glance-name, .award-winner, .tile-value, .profile-value,
 .l-big strong, .l-drop-title, .w-title, .w-subtitle, .w-headline, .w-number, .w-side-value, .w-step-block {
   font-family: var(--font-display), system-ui, sans-serif;
 }
 h1, .l-title, .w-title, .w-subtitle, .w-headline, .w-side-value, .w-step-block, .tile-value, .profile-value, .l-window-title, .closer-title,
-.w-number, .l-big strong {
+.w-number, .l-big strong, .glance-name {
   font-weight: 600;
 }
 h1, .l-title { letter-spacing: -0.03em; }
+
+/* ---------- White page: cards get a light border instead of sitting on gray ---------- */
+.card, .tile, .chart-card, .heatmap-card, .award-tile:not(.locked), .empty-card, .mini-stats div, .profile-stats.strip,
+.bento-card, .l-steps li {
+  border: 1px solid var(--border);
+}
+.l-stat { background: #fafafa; border: 1px solid var(--border); }
+.profile-stats.strip .tile { border: 0; }
+.profile-stats.strip .tile + .tile { border-left: 1px solid var(--border); }
+@media (max-width: 640px) { .profile-stats.strip .tile + .tile { border-left: 0; border-top: 1px solid var(--border); } }
