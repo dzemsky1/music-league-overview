@@ -18,6 +18,13 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className={`${poppins.className} ${display.variable}`}>
         <AppHeader />
         {children}
+        <footer className="app-footer">
+          Not affiliated with Music League. Song data from{" "}
+          <a href="https://www.deezer.com" target="_blank" rel="noreferrer">
+            Deezer
+          </a>
+          .
+        </footer>
       </body>
     </html>
   );

@@ -1158,3 +1158,7 @@ h1, .l-title { letter-spacing: -0.03em; }
 .profile-stats.strip .tile + .tile { border-left: 1px solid var(--border); }
 @media (max-width: 640px) { .profile-stats.strip .tile + .tile { border-left: 0; border-top: 1px solid var(--border); } }
 .forgot-link { align-self: flex-start; font-size: 13px; text-decoration: none; margin-top: 2px; }
+
+/* Site footer */
+.app-footer { border-top: 1px solid var(--border); padding: 28px 20px 36px; text-align: center; font-size: 13px; color: var(--muted); }
+.app-footer a { color: inherit; }
