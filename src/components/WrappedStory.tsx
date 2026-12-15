@@ -112,6 +112,19 @@ export default function WrappedStory({
         </div>
 
         {index === 0 && <p className="wrapped-hint">Tap to start</p>}
+        {/* A quiet hint that tapping moves on, shown once the slide has finished animating in. */}
+        {index > 0 && index < slides.length - 1 && (
+          <span
+            key={`next-${index}`}
+            className="wrapped-next"
+            style={{ "--wait": slide.kind === "reveal" && "race" in slide && slide.race ? "3.8s" : "2.2s" } as React.CSSProperties}
+            aria-hidden
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </span>
+        )}
       </div>
     </div>
   );
