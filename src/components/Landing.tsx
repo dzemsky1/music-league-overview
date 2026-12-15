@@ -440,7 +440,7 @@ function AppPreview({ d }: { d: ReturnType<typeof useDemo> }) {
           <i />
           <i />
         </span>
-        <span className="url">music-league-breakdown.com</span>
+        <span className="url">musicleaguerecap.com</span>
       </div>
       <div className="l-window-body">
         <p className="eyebrow">
