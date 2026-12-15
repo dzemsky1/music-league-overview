@@ -953,7 +953,7 @@ main.landing { max-width: 1120px; padding-top: 72px; padding-bottom: 0; }
 html { overflow-x: clip; }
 .l-bleed { margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw); border-radius: 0 !important; --gutter: max(20px, calc(50vw - 540px)); padding-left: var(--gutter) !important; padding-right: var(--gutter) !important; }
 main.landing .eyebrow { font-size: 13px; letter-spacing: 0.02em; }
-.l-title { font-size: 40px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; text-transform: none; color: var(--text); margin: 8px 0 0; }
+.l-title { font-size: 40px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; text-transform: none; color: var(--text); margin: 0; }
 
 .l-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 72px; align-items: center; }
 .l-hero-copy { min-width: 0; }

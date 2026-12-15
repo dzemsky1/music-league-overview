@@ -139,7 +139,6 @@ export default function Landing() {
 
       <section className="l-section">
         <div className="l-head">
-          <p className="eyebrow">The breakdown</p>
           <h2 className="l-title">Every stat your group chat argues about.</h2>
           <p className="lede">Charts, rankings and awards, built from every vote in your export.</p>
         </div>
@@ -217,7 +216,6 @@ export default function Landing() {
 
       <section className="l-wrapped l-bleed">
         <div className="l-wrapped-copy">
-          <p className="eyebrow">Wrapped</p>
           <h2 className="l-title">Then relive the whole season.</h2>
           <p className="lede">
             Thirty slides, five parts, set to the songs your league loved most. Watch it together, then send it to the
@@ -243,7 +241,6 @@ export default function Landing() {
 
       <section className="l-section">
         <div className="l-head">
-          <p className="eyebrow">How it works</p>
           <h2 className="l-title">Three minutes, start to finish.</h2>
         </div>
         <ol className="l-steps">
