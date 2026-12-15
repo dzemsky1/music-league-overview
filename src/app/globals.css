@@ -1090,7 +1090,19 @@ html { scroll-behavior: smooth; }
 .l-drop-title { font-size: 24px; font-weight: 700; letter-spacing: -0.01em; }
 .l-drop-sub { font-size: 15px; color: rgba(255, 255, 255, 0.75); margin-bottom: 14px; }
 .l-drop-error { margin-top: 16px; font-weight: 600; color: #fff; background: rgba(0, 0, 0, 0.25); display: inline-block; padding: 8px 14px; border-radius: 10px; }
-@media (max-width: 640px) { .l-drop { padding: 40px 20px; } .l-drop-title { font-size: 20px; } }
+/* Light version, in the hero */
+.l-drop.light {
+  margin-top: 36px; padding: 32px 24px; color: var(--text);
+  background: var(--card); border-color: #d9c2e3; box-shadow: 0 12px 40px -16px rgba(120, 0, 160, 0.25);
+}
+.l-drop.light:hover, .l-drop.light.active { background: #fcf7fe; border-color: var(--purple); }
+.l-drop.light svg { color: var(--purple); width: 32px; height: 32px; margin-bottom: 0; }
+.l-drop.light .l-drop-title { font-size: 20px; }
+.l-drop.light .l-drop-sub { color: var(--muted); font-size: 14px; margin-bottom: 8px; }
+.l-drop-error.light { color: #c4002b; background: #fdeaea; }
+.l-or { font-size: 15px; color: var(--muted); }
+.l-hero .l-actions { margin-top: 24px; }
+@media (max-width: 640px) { .l-drop { padding: 40px 20px; } .l-drop-title { font-size: 20px; } .l-drop.light { padding: 28px 16px; } .l-drop.light .l-drop-title { font-size: 17px; } }
 
 @media (max-width: 960px) {
   .l-window { display: none; }

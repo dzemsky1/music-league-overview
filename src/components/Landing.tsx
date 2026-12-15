@@ -84,16 +84,14 @@ export default function Landing() {
           Drop in your Music League export and find out who really won, who votes for their partner, and who shares your
           taste. Then watch the whole season as a Wrapped.
         </p>
+        <ExportDrop light />
         <div className="l-actions">
-          <a href="#upload" className="button">
-            Analyze your league
-          </a>
+          <span className="l-or">Just curious?</span>
           <Link href="/demo" className="l-secondary">
             {PLAY}
             Watch the demo Wrapped
           </Link>
         </div>
-        <p className="l-note">Free. The demo needs no account.</p>
       </section>
 
       <section className="l-stage l-bleed" aria-label="A look at the app, using a demo league">
@@ -344,7 +342,7 @@ function TasteMini({ pairs }: { pairs: ReturnType<typeof computeTastePairs> }) {
 }
 
 /** The big upload target: reads the export here, then the upload page asks for a name. */
-function ExportDrop() {
+function ExportDrop({ light }: { light?: boolean }) {
   const router = useRouter();
   const [dragging, setDragging] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -366,7 +364,7 @@ function ExportDrop() {
   return (
     <>
       <label
-        className={`l-drop${dragging ? " active" : ""}`}
+        className={`l-drop${light ? " light" : ""}${dragging ? " active" : ""}`}
         onDragOver={(e) => {
           e.preventDefault();
           setDragging(true);
@@ -384,7 +382,7 @@ function ExportDrop() {
         </svg>
         <span className="l-drop-title">{loading ? "Reading your league…" : "Drop your Music League export here"}</span>
         <span className="l-drop-sub">The .zip, or the CSVs inside it</span>
-        <span className="button light">Choose file</span>
+        <span className={light ? "button" : "button light"}>Choose file</span>
         <input
           type="file"
           accept=".zip,.csv"
@@ -396,7 +394,7 @@ function ExportDrop() {
           }}
         />
       </label>
-      {error && <p className="l-drop-error">{error}</p>}
+      {error && <p className={`l-drop-error${light ? " light" : ""}`}>{error}</p>}
     </>
   );
 }
