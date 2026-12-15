@@ -88,7 +88,6 @@ export default function Landing() {
     <main className="landing">
       <section className="l-hero">
         <div className="l-hero-copy">
-          <p className="l-pill">For Music League players</p>
           <h1>Your Music League season, finally explained.</h1>
           <p className="lede">
             Upload the season CSV and get standings, voting patterns and taste matches for every player in seconds.

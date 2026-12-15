@@ -963,11 +963,7 @@ main.landing .eyebrow { font-size: 13px; letter-spacing: 0.02em; }
   background: radial-gradient(closest-side, rgba(214, 120, 255, 0.45), rgba(255, 140, 200, 0.18) 60%, transparent);
 }
 .l-hero .wrapped.preview { height: 580px; }
-.l-pill {
-  display: inline-block; font-size: 13px; font-weight: 600; color: var(--purple);
-  background: #f5eafb; border-radius: 999px; padding: 6px 14px;
-}
-.l-hero h1 { font-size: 60px; letter-spacing: -0.035em; line-height: 1.02; margin-top: 20px; }
+.l-hero h1 { font-size: 60px; letter-spacing: -0.035em; line-height: 1.02; margin-top: 0; }
 .l-hero .lede { font-size: 18px; line-height: 1.55; max-width: 540px; margin-top: 20px; }
 .l-actions { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 32px; flex-wrap: wrap; }
 .l-actions .button { padding: 14px 26px; font-size: 16px; }
