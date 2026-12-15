@@ -1,13 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useUser } from "@/lib/store";
-import { supabase } from "@/lib/supabase";
+import AccountMenu from "./AccountMenu";
 
 export default function AppHeader() {
   const pathname = usePathname();
-  const router = useRouter();
   const user = useUser();
 
   return (
@@ -29,17 +28,7 @@ export default function AppHeader() {
               {pathname !== "/upload" && (
                 <Link href="/upload" className="button small">Add season</Link>
               )}
-              <button
-                type="button"
-                className="nav-link as-button"
-                title={user.email ?? undefined}
-                onClick={async () => {
-                  await supabase().auth.signOut();
-                  router.push("/");
-                }}
-              >
-                Log out
-              </button>
+              <AccountMenu user={user} />
             </>
           )}
           {user === null && pathname !== "/login" && (

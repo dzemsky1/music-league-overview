@@ -1185,3 +1185,33 @@ h1, .l-title { letter-spacing: -0.03em; }
 .share-button:hover { border-color: #c9a2dc; }
 .share-button svg { color: var(--purple); }
 .w-button.with-icon { display: inline-flex; align-items: center; gap: 8px; }
+
+/* Account menu */
+.account { position: relative; }
+.avatar {
+  width: 36px; height: 36px; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center;
+  font: inherit; font-size: 15px; font-weight: 700; color: var(--purple); background: #f5eafb;
+  transition: box-shadow 0.15s;
+}
+.avatar:hover, .avatar[aria-expanded="true"] { box-shadow: 0 0 0 2px #e2c6ef; }
+.account-menu {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 20; min-width: 220px; max-width: 280px; padding: 6px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.18);
+}
+.account-email { padding: 10px 12px; font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-bottom: 1px solid var(--border); margin-bottom: 4px; }
+.account-menu button {
+  display: block; width: 100%; text-align: left; padding: 9px 12px; border: 0; border-radius: 8px; background: none; cursor: pointer;
+  font: inherit; font-size: 14px; font-weight: 500; color: var(--text);
+}
+.account-menu button:hover, .account-menu button:focus-visible { background: #f6f6f6; outline: none; }
+
+/* Modal */
+.modal-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(17, 17, 17, 0.4); display: grid; place-items: center; padding: 20px; }
+.modal { width: 100%; max-width: 460px; background: var(--card); border-radius: 16px; padding: 28px; box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.35); }
+.modal-title { font-family: var(--font-display), system-ui, sans-serif; font-size: 24px; font-weight: 600; letter-spacing: -0.01em; text-transform: none; color: var(--text); margin: 0; }
+.modal .lede { margin-top: 6px; font-size: 15px; }
+.modal-text {
+  display: block; width: 100%; margin: 18px 0 16px; padding: 12px 14px; resize: vertical; min-height: 120px;
+  font: inherit; font-size: 15px; border: 1px solid #e2e2e2; border-radius: 10px;
+}
+.modal-text:focus { outline: 2px solid var(--purple); border-color: transparent; }
