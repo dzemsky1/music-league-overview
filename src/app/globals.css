@@ -957,18 +957,17 @@ main.landing .eyebrow { font-size: 13px; letter-spacing: 0.02em; }
 
 .l-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 72px; align-items: center; }
 .l-hero-copy { min-width: 0; }
-.l-hero .hero-phone { position: relative; display: block; border-radius: 28px; text-decoration: none; transition: transform 0.2s; box-shadow: 0 40px 70px -24px rgba(60, 0, 90, 0.45); }
+.l-hero .hero-phone { position: relative; display: block; border-radius: 28px; box-shadow: 0 40px 70px -24px rgba(60, 0, 90, 0.45); }
 .l-hero .hero-phone::before {
   content: ""; position: absolute; inset: -60px -80px; z-index: -1; border-radius: 50%;
   background: radial-gradient(closest-side, rgba(214, 120, 255, 0.45), rgba(255, 140, 200, 0.18) 60%, transparent);
 }
-.l-hero .hero-phone:hover { transform: translateY(-4px); }
 .l-hero .wrapped.preview { height: 580px; }
 .l-pill {
   display: inline-block; font-size: 13px; font-weight: 600; color: var(--purple);
   background: #f5eafb; border-radius: 999px; padding: 6px 14px;
 }
-.l-hero h1 { font-size: 64px; letter-spacing: -0.035em; line-height: 1.02; margin-top: 20px; }
+.l-hero h1 { font-size: 60px; letter-spacing: -0.035em; line-height: 1.02; margin-top: 20px; }
 .l-hero .lede { font-size: 18px; line-height: 1.55; max-width: 540px; margin-top: 20px; }
 .l-actions { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 32px; flex-wrap: wrap; }
 .l-actions .button { padding: 14px 26px; font-size: 16px; }

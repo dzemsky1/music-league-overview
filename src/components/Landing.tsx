@@ -89,10 +89,9 @@ export default function Landing() {
       <section className="l-hero">
         <div className="l-hero-copy">
           <p className="l-pill">For Music League players</p>
-          <h1>Your league has secrets.</h1>
+          <h1>Your Music League season, finally explained.</h1>
           <p className="lede">
-            Drop in your Music League export and find out who really won, who votes for their partner, and who shares
-            your taste. Then watch the whole season as a Wrapped.
+            Upload the season CSV and get standings, voting patterns and taste matches for every player in seconds.
           </p>
           <ExportDrop light />
           <div className="l-actions">
@@ -103,9 +102,9 @@ export default function Landing() {
             </Link>
           </div>
         </div>
-        <Link href="/demo" className="hero-phone" aria-label="Watch the demo Wrapped">
+        <div className="hero-phone">
           <WrappedPreview slides={d.teasers} />
-        </Link>
+        </div>
       </section>
 
       <section className="l-stage l-bleed" aria-label="A look at the app, using a demo league">
@@ -268,7 +267,7 @@ export default function Landing() {
 
       <section id="upload" className="l-closer l-bleed">
         <h2 className="l-title">Ready to find out?</h2>
-        <p className="lede">Your league&apos;s secrets are one upload away.</p>
+        <p className="lede">It takes one upload.</p>
         <ExportDrop />
       </section>
     </main>
