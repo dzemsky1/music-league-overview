@@ -127,31 +127,6 @@ export default function Landing() {
             />
           </Card>
 
-          <Card title="Who votes for their partner a little too much">
-            {d.couples[0] && (
-              <div className="l-big">
-                <strong>+{Math.round(d.couples[0].totalExcess)}</strong>
-                <span className="sub">
-                  extra points {d.couples[0].names.join(" & ")} gave each other, beyond what everyone else did.
-                </span>
-              </div>
-            )}
-            <div className="l-couples">
-              {d.couples.map((c, i) => (
-                <div key={c.names.join()} className="l-couple">
-                  <span className="rank">{i + 1}</span>
-                  <span className="name">
-                    {c.names.join(" & ")} <span className="heart">♥</span>
-                  </span>
-                  <span className="pts">
-                    {c.totalExcess >= 0 ? "+" : "−"}
-                    {Math.abs(Math.round(c.totalExcess))}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </Card>
-
           <Card title="Who shares your taste, and who never will">
             <TasteMini pairs={d.taste} />
           </Card>
@@ -167,7 +142,7 @@ export default function Landing() {
             />
           </Card>
 
-          <Card title="Twenty awards, earned or not">
+          <Card wide title="Twenty awards, earned or not">
             <div className="l-awards">
               {d.awards.map((a) => (
                 <div key={a.label} className="l-award">
@@ -184,6 +159,8 @@ export default function Landing() {
           </Card>
         </div>
       </section>
+
+      <CouplesFeature couples={d.couples} />
 
       <section className="l-wrapped l-bleed">
         <div className="l-wrapped-copy">
@@ -239,6 +216,55 @@ export default function Landing() {
         <ExportDrop />
       </section>
     </main>
+  );
+}
+
+/** How guilty a couple looks, as a tone for their verdict badge. */
+const guilt = (index: number) => (index >= 0.15 ? "guilty" : index >= 0.05 ? "sweet" : "clean");
+
+/** The feature no other Music League stats site has: favoritism between partners, net of how good the song was. */
+function CouplesFeature({ couples }: { couples: ReturnType<typeof computeCouples> }) {
+  const top = couples[0];
+
+  return (
+    <section className="l-section l-cci">
+      <div className="l-cci-copy">
+        <h2 className="l-title">The Cheating Couples Index.</h2>
+        <p className="lede">
+          Tag who&apos;s together, and find out who&apos;s voting for the music and who&apos;s voting for their
+          partner. Loving a song the whole league loved doesn&apos;t count. Only favoritism does.
+        </p>
+      </div>
+
+      {top && (
+        <div className="l-cci-card">
+          <span className="tile-label">Most suspicious couple</span>
+          <p className="l-cci-names">
+            {top.names.join(" & ")} <span className="heart">♥</span>
+          </p>
+          <p className="l-cci-line">
+            {top.totalExcess >= 1 ? (
+              <>
+                They gave each other <strong>{Math.round(top.totalExcess)} more points</strong> than the rest of the
+                league did.
+              </>
+            ) : (
+              "They were no kinder to each other than the rest of the league."
+            )}
+          </p>
+          <span className={`l-cci-verdict ${guilt(top.index)}`}>{top.verdict}</span>
+
+          <div className="l-cci-rank">
+            {couples.map((c) => (
+              <div key={c.names.join()} className="l-cci-row">
+                <span className="name">{c.names.join(" & ")}</span>
+                <span className={`l-cci-verdict ${guilt(c.index)}`}>{c.verdict}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </section>
   );
 }
 

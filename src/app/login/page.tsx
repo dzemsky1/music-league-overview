@@ -110,7 +110,7 @@ function Login() {
         {error && <p className="error">{error}</p>}
         {message && <p className="notice">{message}</p>}
 
-        <div className="actions">
+        <div className="actions login-actions">
           <button className="button" type="submit" disabled={busy}>
             {busy ? "One sec…" : mode === "login" ? "Log in" : mode === "signup" ? "Create account" : "Send reset link"}
           </button>

@@ -122,6 +122,12 @@ a { color: var(--purple); }
 }
 .field input:focus { outline: 2px solid var(--purple); border-color: transparent; }
 .actions { display: flex; align-items: center; gap: 20px; }
+/* Phones: the login button gets the full width, with the switch link centered below it */
+@media (max-width: 560px) {
+  .login-actions { flex-direction: column; align-items: stretch; gap: 16px; }
+  .login-actions .button { width: 100%; }
+  .login-actions .inline-link { align-self: center; }
+}
 .notice { margin-top: 24px; padding: 14px 16px; background: #fcf7fe; border-radius: 8px; font-size: 14px; }
 
 /* Players */
@@ -762,7 +768,40 @@ main.narrow { max-width: 480px; }
 
 /* Season header: league name with the Wrapped button beside it */
 .season-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-.season-top .eyebrow { margin: 0; }
+.season-title { min-width: 0; display: flex; flex-direction: column; }
+.season-league {
+  display: flex; align-items: center; gap: 6px; font-family: var(--font-display), system-ui, sans-serif; font-size: 30px; font-weight: 600;
+  line-height: 1.15; letter-spacing: -0.02em; color: var(--text);
+}
+.season-name { margin-top: 2px; font-size: 15px; color: var(--muted); }
+@media (max-width: 560px) { .season-league { font-size: 24px; } }
+
+/* Season switcher: the chevron shows on hover (always on touch screens), and the menu lists your other seasons */
+.switcher { position: relative; }
+.season-switch {
+  display: flex; flex-direction: column; align-items: flex-start; text-align: left; padding: 0; border: 0;
+  background: none; font: inherit; cursor: pointer; color: inherit;
+}
+.season-chevron { display: inline-flex; color: var(--muted); opacity: 0; transform: translateY(1px); transition: opacity 0.15s, transform 0.15s; }
+.season-switch:hover .season-chevron, .season-switch:focus-visible .season-chevron, .season-switch[aria-expanded="true"] .season-chevron { opacity: 1; }
+.season-switch[aria-expanded="true"] .season-chevron { transform: translateY(1px) rotate(180deg); }
+@media (hover: none) { .season-chevron { opacity: 1; } }
+.season-switch:focus-visible { outline: 2px solid var(--purple); outline-offset: 4px; border-radius: 6px; }
+.season-menu {
+  position: absolute; left: 0; top: calc(100% + 8px); z-index: 20; min-width: 240px; max-width: min(320px, calc(100vw - 40px));
+  max-height: 60vh; overflow-y: auto; padding: 6px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.18);
+}
+.season-menu-group + .season-menu-group { border-top: 1px solid var(--border); margin-top: 4px; padding-top: 4px; }
+.season-menu-league { padding: 8px 12px 4px; font-size: 12px; font-weight: 600; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.season-menu a {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 8px;
+  font-size: 14px; font-weight: 500; color: var(--text); text-decoration: none;
+}
+.season-menu a:hover, .season-menu a:focus-visible { background: #f6f6f6; outline: none; }
+.season-menu a[aria-current="page"] { color: var(--purple); font-weight: 600; }
+.season-menu-check { color: var(--purple); }
+.season-menu .season-menu-all { border-top: 1px solid var(--border); border-radius: 0 0 8px 8px; margin-top: 4px; color: var(--muted); }
 
 /* Player stats: everyone in one chart */
 .people-bars { margin-top: 14px; }
@@ -1029,10 +1068,28 @@ main.landing .eyebrow { font-size: 13px; letter-spacing: 0.02em; }
 .l-big { display: flex; flex-direction: column; gap: 4px; margin-bottom: 18px; }
 .l-big strong { font-size: 52px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; color: var(--purple); }
 .l-big .sub { font-size: 14px; line-height: 1.5; }
-.l-couple { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; }
-.l-couple .name { flex: 1; }
-.l-couple .rank { width: 16px; }
-.l-couple .heart { color: #e0245e; }
+.bento-card.wide .l-awards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 24px; }
+
+/* Cheating Couples Index feature */
+.l-cci { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: 56px; align-items: center; }
+.l-cci .heart { color: #e0245e; }
+.l-cci-copy .lede { font-size: 17px; line-height: 1.55; margin-top: 16px; }
+.l-cci-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 28px; min-width: 0;
+  box-shadow: 0 24px 60px -28px rgba(196, 0, 43, 0.3);
+}
+.l-cci-card > .tile-label { font-size: 13px; color: var(--muted); }
+.l-cci-names { font-size: 28px; font-weight: 700; letter-spacing: -0.01em; margin: 4px 0 8px; }
+.l-cci-line { font-size: 16px; line-height: 1.5; margin-bottom: 14px; }
+.l-cci-line strong { color: #c4002b; }
+.l-cci-verdict { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
+.l-cci-verdict.guilty { color: #a3002a; background: #fdeef3; }
+.l-cci-verdict.sweet { color: #8a3b00; background: #fff1e6; }
+.l-cci-verdict.clean { color: #00664f; background: #e6f6f1; }
+.l-cci-rank { margin-top: 22px; border-top: 1px solid var(--line); }
+.l-cci-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; font-size: 15px; }
+.l-cci-row + .l-cci-row { border-top: 1px solid var(--line); }
+.l-cci-row .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .taste-mini { display: grid; gap: 3px; font-size: 10px; color: var(--muted); }
 .tm-row { display: contents; }
 .tm-head { display: grid; place-items: center; font-weight: 600; }
@@ -1117,7 +1174,7 @@ html { scroll-behavior: smooth; }
   .l-hero .hero-phone { justify-self: center; }
   .l-stage { padding-top: 40px; }
   .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .l-wrapped { grid-template-columns: 1fr; }
+  .l-wrapped, .l-cci { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
   main.landing { padding-top: 40px; }
@@ -1133,6 +1190,9 @@ html { scroll-behavior: smooth; }
   .bento, .l-steps { grid-template-columns: 1fr; }
   .bento-card.wide { grid-column: auto; }
   .bento-card { padding: 24px 20px; }
+  .bento-card.wide .l-awards { grid-template-columns: 1fr; }
+  .l-cci { gap: 32px; }
+  .l-cci-card { padding: 22px 18px; }
   .l-wrapped, .l-closer { padding-top: 64px; padding-bottom: 64px; }
   .wrapped.preview, .l-hero .wrapped.preview { height: 520px; border-radius: 24px; }
 }
@@ -1176,14 +1236,6 @@ h1, .l-title { letter-spacing: -0.03em; }
 @media (prefers-reduced-motion: reduce) { .wrapped-next { animation: w-next-in 0.01s linear var(--wait, 2.2s) forwards; } }
 
 /* Share */
-.season-actions { display: flex; align-items: center; gap: 8px; }
-.share-button {
-  display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 999px; cursor: pointer;
-  font: inherit; font-size: 15px; font-weight: 600; color: var(--text); background: var(--card); border: 1px solid var(--border);
-  transition: border-color 0.15s;
-}
-.share-button:hover { border-color: #c9a2dc; }
-.share-button svg { color: var(--purple); }
 .w-button.with-icon { display: inline-flex; align-items: center; gap: 8px; }
 
 /* Account menu */

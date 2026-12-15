@@ -3,13 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { SHARE_ICON, useShare } from "@/lib/share";
-import { useCanEdit, type Season } from "@/lib/store";
+import { groupByLeague, useCanEdit, useMySeasons, type Season } from "@/lib/store";
 
 export default function SeasonHeader({ season }: { season: Season }) {
   const pathname = usePathname();
   const canEdit = useCanEdit(season);
-  const { share, label } = useShare();
   const base = `/seasons/${season.id}`;
   const tabs = [
     { href: base, label: "Overview" },
@@ -24,34 +22,98 @@ export default function SeasonHeader({ season }: { season: Season }) {
   return (
     <>
       <div className="season-top">
-        <p className="eyebrow">
-          {season.leagueName} · {season.seasonName}
-        </p>
-        <div className="season-actions">
-          <button
-            type="button"
-            className="share-button"
-            onClick={() =>
-              share({
-                title: `${season.leagueName} · ${season.seasonName}`,
-                text: `See how ${season.leagueName}'s ${season.seasonName} went.`,
-                url: window.location.href,
-              })
-            }
-          >
-            {SHARE_ICON}
-            <span aria-live="polite">{label}</span>
-          </button>
-          <Link href={`/seasons/${season.id}/wrapped`} className="wrapped-cta">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden>
-              <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" />
-            </svg>
-            View Wrapped
-          </Link>
-        </div>
+        <SeasonSwitcher season={season} pathname={pathname} />
+        <Link href={`/seasons/${season.id}/wrapped`} className="wrapped-cta">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden>
+            <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" />
+          </svg>
+          View Wrapped
+        </Link>
       </div>
       <ScrollTabs tabs={tabs} pathname={pathname} />
     </>
+  );
+}
+
+const CHEVRON = (
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <path d="M6 9l6 6 6-6" />
+  </svg>
+);
+
+/** League and season name; when you have other seasons, it opens a menu to jump to them on the same tab. */
+function SeasonSwitcher({ season, pathname }: { season: Season; pathname: string }) {
+  const mine = useMySeasons();
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const others = (mine ?? []).filter((s) => s.id !== season.id);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (!box.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const title = (
+    <>
+      <span className="season-league">{season.leagueName}</span>
+      <span className="season-name">{season.seasonName}</span>
+    </>
+  );
+  if (!others.length) return <div className="season-title">{title}</div>;
+
+  // Stay on the same tab in the other season: /seasons/<id>/songs -> /seasons/<other>/songs.
+  const rest = pathname.replace(/^\/seasons\/[^/]+/, "");
+  const leagues = groupByLeague(mine!.some((s) => s.id === season.id) ? mine! : [...mine!, season]);
+
+  return (
+    <div className="season-title switcher" ref={box}>
+      <button
+        type="button"
+        className="season-switch"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        <span className="season-league">
+          {season.leagueName}
+          <span className="season-chevron">{CHEVRON}</span>
+        </span>
+        <span className="season-name">{season.seasonName}</span>
+      </button>
+      {open && (
+        <div className="season-menu" role="menu">
+          {leagues.map((l) => (
+            <div key={l.name} className="season-menu-group">
+              <p className="season-menu-league">{l.name}</p>
+              {[...l.seasons].reverse().map((s) => (
+                <Link
+                  key={s.id}
+                  href={`/seasons/${s.id}${rest}`}
+                  role="menuitem"
+                  aria-current={s.id === season.id ? "page" : undefined}
+                  onClick={() => setOpen(false)}
+                >
+                  {s.seasonName}
+                  {s.id === season.id && <span className="season-menu-check" aria-hidden>✓</span>}
+                </Link>
+              ))}
+            </div>
+          ))}
+          <Link href="/" role="menuitem" className="season-menu-all" onClick={() => setOpen(false)}>
+            All leagues
+          </Link>
+        </div>
+      )}
+    </div>
   );
 }
 

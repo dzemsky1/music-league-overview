@@ -8,6 +8,8 @@ import type { RaceLine } from "@/lib/overview";
 const WIDE = 640;
 /** Podium colors, in place order. Validated as a colorblind-safe set; names are always labeled. */
 const PODIUM = ["#9e00c4", "#f47230", "#00b894"];
+/** The same hues as end-label text, darkened where needed to reach 4.5:1 on white. */
+const PODIUM_TEXT = ["#9e00c4", "#cd4c0b", "#00856b"];
 
 export default function RaceChart({ rounds, race }: { rounds: Round[]; race: RaceLine[] }) {
   const [hover, setHover] = useState<RaceLine | null>(null);
@@ -21,8 +23,18 @@ export default function RaceChart({ rounds, race }: { rounds: Round[]; race: Rac
     return () => ro.disconnect();
   }, []);
   const narrow = W < 480;
+  const label = (r: RaceLine) => (narrow ? `${short(r.name)} ${r.final}` : `${ordinal(r.place)} ${r.name} · ${r.final}`);
+  // Right margin fits the longest end label any player could get (podium or hovered), measured in the label font.
+  const texts = race.map(label).join("\n");
+  const [labelW, setLabelW] = useState(0);
+  useEffect(() => {
+    const ctx = document.createElement("canvas").getContext("2d");
+    if (!ctx || !box.current) return;
+    ctx.font = `600 12px ${getComputedStyle(box.current).fontFamily}`;
+    setLabelW(Math.max(0, ...texts.split("\n").map((t) => ctx.measureText(t).width)));
+  }, [texts]);
   const H = narrow ? 280 : 320;
-  const M = { top: 16, right: narrow ? 84 : 180, bottom: 36, left: 32 };
+  const M = { top: 16, right: labelW ? Math.ceil(labelW) + 16 : narrow ? 84 : 180, bottom: 36, left: 32 };
   const all = race.flatMap((r) => r.totals);
   const lo = Math.min(0, ...all);
   const hi = Math.max(1, ...all);
@@ -59,8 +71,7 @@ export default function RaceChart({ rounds, race }: { rounds: Round[]; race: Rac
       <p className="heatmap-readout scatter-readout" aria-live="polite">
         {hover ? (
           <>
-            <strong>{hover.name}</strong> · {hover.final} pts · finished {ordinal(hover.place)} ·{" "}
-            <span className="sub">by round: {hover.totals.join(" → ")}</span>
+            <strong>{hover.name}</strong> · {hover.final} pts · finished {ordinal(hover.place)}
           </>
         ) : (
           <span className="sub">Hover a line to follow a player.</span>
@@ -104,16 +115,19 @@ export default function RaceChart({ rounds, race }: { rounds: Round[]; race: Rac
           );
         })}
 
-        {labels.map(({ r, y: ly }) => (
-          <text key={r.id} x={x(n - 1) + 12} y={ly} className="end-label" dominantBaseline="middle">
-            {narrow ? `${short(r.name)} ${r.final}` : `${ordinal(r.place)} ${r.name} · ${r.final}`}
+        {/* While hovering, only the hovered player's label shows, so podium labels never cover it. */}
+        {(hover ? [{ r: hover, y: y(hover.final) }] : labels).map(({ r, y: ly }) => (
+          <text
+            key={r.id}
+            x={x(n - 1) + 12}
+            y={ly}
+            className="end-label"
+            dominantBaseline="middle"
+            style={podium.includes(r) ? { fill: PODIUM_TEXT[podium.indexOf(r)] } : undefined}
+          >
+            {label(r)}
           </text>
         ))}
-        {hover && !podium.includes(hover) && (
-          <text x={x(n - 1) + 12} y={y(hover.final)} className="end-label" dominantBaseline="middle">
-            {narrow ? short(hover.name) : `${ordinal(hover.place)} ${hover.name}`}
-          </text>
-        )}
       </svg>
     </div>
   );
