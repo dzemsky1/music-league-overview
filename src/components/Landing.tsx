@@ -227,7 +227,7 @@ function CouplesFeature({ couples }: { couples: ReturnType<typeof computeCouples
   const top = couples[0];
 
   return (
-    <section className="l-section l-cci">
+    <section className="l-cci l-bleed">
       <div className="l-cci-copy">
         <h2 className="l-title">The Cheating Couples Index.</h2>
         <p className="lede">

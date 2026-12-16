@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { useSongLookup } from "@/lib/song-lookup";
 import { groupByLeague, useCanEdit, useMySeasons, type Season } from "@/lib/store";
 
 export default function SeasonHeader({ season }: { season: Season }) {
@@ -21,6 +22,7 @@ export default function SeasonHeader({ season }: { season: Season }) {
 
   return (
     <>
+      {canEdit && !season.songInfo && <MusicBanner season={season} />}
       <div className="season-top">
         <SeasonSwitcher season={season} pathname={pathname} />
         <Link href={`/seasons/${season.id}/wrapped`} className="wrapped-cta">
@@ -32,6 +34,32 @@ export default function SeasonHeader({ season }: { season: Season }) {
       </div>
       <ScrollTabs tabs={tabs} pathname={pathname} />
     </>
+  );
+}
+
+/** Owner only, until the songs are looked up: without Deezer matches the Wrapped plays silent. */
+function MusicBanner({ season }: { season: Season }) {
+  const { loading, error, run } = useSongLookup(season);
+  return (
+    <div className="music-banner" role="status">
+      <span className="music-banner-icon" aria-hidden>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M9 18V5l12-2v13" />
+          <circle cx="6" cy="18" r="3" />
+          <circle cx="18" cy="16" r="3" />
+        </svg>
+      </span>
+      <div className="music-banner-text">
+        <p className="music-banner-title">Your Wrapped has no music yet</p>
+        <p className="music-banner-sub">
+          Sync your songs with Deezer so the Wrapped plays each track. It takes about a minute and unlocks the Songs tab too.
+        </p>
+        {error && <p className="music-banner-error">{error}</p>}
+      </div>
+      <button type="button" className="music-banner-button" onClick={run} disabled={loading}>
+        {loading ? "Syncing…" : "Sync music"}
+      </button>
+    </div>
   );
 }
 

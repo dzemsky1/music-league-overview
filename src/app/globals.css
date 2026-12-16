@@ -480,6 +480,9 @@ td small { font-weight: 400; color: var(--muted); }
 .w-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
 .w-button { font: inherit; font-size: 15px; font-weight: 700; padding: 12px 20px; border-radius: 999px; border: 0; cursor: pointer; background: var(--ink); color: #2a0640; text-decoration: none; }
 .w-button.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+/* End slide: two big, full-width calls to action, the full breakdown first. */
+.w-cta { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 360px; margin: 8px auto 0; }
+.w-button.big { width: 100%; justify-content: center; font-size: 18px; font-weight: 800; padding: 18px 24px; }
 
 .wrapped-hint { position: absolute; bottom: 28px; left: 0; right: 0; text-align: center; z-index: 2; pointer-events: none; font-size: 14px; font-weight: 700; opacity: 0.8; animation: w-pulse 1.6s ease-in-out infinite; }
 
@@ -508,6 +511,27 @@ td small { font-weight: 400; color: var(--muted); }
   background: var(--purple); transition: background 0.15s;
 }
 .wrapped-cta:hover { background: var(--purple-deep); }
+
+/* Owner-only nudge above the season header: sync songs with Deezer so the Wrapped has sound */
+.music-banner {
+  display: flex; align-items: center; gap: 14px; margin-bottom: 20px; padding: 14px 16px;
+  border-radius: 14px; background: #f7ecfb; border: 1px solid #ead2f5;
+}
+.music-banner-icon { flex-shrink: 0; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--purple); color: #fff; }
+.music-banner-text { flex: 1; min-width: 0; }
+.music-banner-title { font-size: 15px; font-weight: 700; }
+.music-banner-sub { font-size: 14px; color: var(--muted); margin-top: 2px; }
+.music-banner-error { font-size: 13px; color: #c4002b; font-weight: 500; margin-top: 6px; }
+.music-banner-button {
+  flex-shrink: 0; font: inherit; font-size: 14px; font-weight: 600; color: #fff; border: 0; cursor: pointer;
+  padding: 9px 16px; border-radius: 999px; background: var(--purple); transition: background 0.15s;
+}
+.music-banner-button:hover:not(:disabled) { background: var(--purple-deep); }
+.music-banner-button:disabled { opacity: 0.7; cursor: default; }
+@media (max-width: 560px) {
+  .music-banner { flex-wrap: wrap; }
+  .music-banner-button { width: 100%; }
+}
 
 /* Couple-in-bed illustration (Wrapped couples intro) */
 .w-art { width: 100%; max-width: 320px; margin: 4px auto; }
@@ -1100,7 +1124,11 @@ main.landing .eyebrow { font-size: 13px; letter-spacing: 0.02em; }
 .bento-card.wide .l-awards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 24px; }
 
 /* Cheating Couples Index feature */
-.l-cci { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: 56px; align-items: center; }
+.l-cci {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: 56px; align-items: center;
+  margin-top: 112px; padding-top: 88px; padding-bottom: 88px;
+  background: radial-gradient(60% 90% at 100% 50%, #ffd6e3 0%, transparent 70%), linear-gradient(160deg, #fff5f8 0%, #ffe9f0 100%);
+}
 .l-cci .heart { color: #e0245e; }
 .l-cci-copy .lede { font-size: 17px; line-height: 1.55; margin-top: 16px; }
 .l-cci-card {
@@ -1215,9 +1243,12 @@ html { scroll-behavior: smooth; }
   .l-window-title { font-size: 21px; }
   .l-hero .lede { font-size: 17px; }
   .l-title { font-size: 30px; }
-  .l-section, .l-wrapped, .l-closer { margin-top: 72px; }
+  .l-section, .l-wrapped, .l-closer, .l-cci { margin-top: 72px; }
+  .l-cci { padding-top: 56px; padding-bottom: 56px; }
   .bento, .l-steps { grid-template-columns: 1fr; }
   .bento-card.wide { grid-column: auto; }
+  /* Names sit on their own line here, so the bar gets the whole width (the desktop name column would squeeze it). */
+  .bento .hrow, .bento .top-songs .hrow, .l-window-panel .hrow, .l-window-panel .top-songs .hrow { grid-template-columns: minmax(0, 1fr) 40px; }
   .bento-card { padding: 24px 20px; }
   .bento-card.wide .l-awards { grid-template-columns: 1fr; }
   .l-cci { gap: 32px; }

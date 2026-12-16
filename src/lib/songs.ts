@@ -1,5 +1,6 @@
 import type { SongInfo } from "@/app/api/songs/route";
 import type { LeagueData } from "./parse";
+import { scoringVotes } from "./stats";
 
 export type { SongInfo };
 export type SongInfoMap = Record<string, SongInfo | null>;
@@ -109,7 +110,7 @@ function spearman(a: number[], b: number[]) {
 export function computeSongs(data: LeagueData, info: SongInfoMap): SongStats {
   const names = new Map(data.competitors.map((c) => [c.id, c.name]));
   const points = new Map<string, number>();
-  for (const v of data.votes) points.set(`${v.roundId}|${v.uri}`, (points.get(`${v.roundId}|${v.uri}`) ?? 0) + v.points);
+  for (const v of scoringVotes(data)) points.set(`${v.roundId}|${v.uri}`, (points.get(`${v.roundId}|${v.uri}`) ?? 0) + v.points);
 
   const songs: Song[] = [];
   const missing: SongStats["missing"] = [];

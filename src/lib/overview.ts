@@ -1,4 +1,5 @@
 import type { LeagueData, Round } from "./parse";
+import { scoringVotes } from "./stats";
 
 export type RaceLine = {
   id: string;
@@ -51,7 +52,7 @@ export function computeOverview(data: LeagueData): Overview {
     return perRound.get(id)!;
   };
   for (const s of data.submissions) ensure(s.submitterId);
-  for (const v of data.votes) {
+  for (const v of scoringVotes(data)) {
     const song = owner.get(`${v.roundId}|${v.uri}`);
     const i = roundIndex.get(v.roundId);
     if (song && i !== undefined) ensure(song.submitterId)[i] += v.points;

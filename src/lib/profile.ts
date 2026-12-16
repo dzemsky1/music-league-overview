@@ -1,4 +1,5 @@
 import type { LeagueData } from "./parse";
+import { scoringVotes } from "./stats";
 
 export type PersonPoints = { id: string; name: string; points: number };
 
@@ -111,7 +112,7 @@ export function computeProfiles(data: LeagueData): Profile[] {
 
   // Song totals and places in each round.
   const songPoints = new Map<string, number>();
-  for (const v of data.votes) {
+  for (const v of scoringVotes(data)) {
     const k = key(v.roundId, v.uri);
     if (owner.has(k)) songPoints.set(k, (songPoints.get(k) ?? 0) + v.points);
   }

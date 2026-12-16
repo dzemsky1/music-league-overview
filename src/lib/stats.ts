@@ -1,4 +1,26 @@
-import type { LeagueData, Round, Submission } from "./parse";
+import type { LeagueData, Round, Submission, Vote } from "./parse";
+
+const scoringCache = new WeakMap<LeagueData, Vote[]>();
+
+/**
+ * The votes that count toward scores. Music League's rule: a player who submits but doesn't
+ * vote in a round forfeits the upvotes their song got there (downvotes still count). The
+ * export keeps every ballot as cast, so the forfeit is applied here. Rounds with no votes yet
+ * are left alone. Use this for points, places and winners; use data.votes for who voted for who.
+ */
+export function scoringVotes(data: LeagueData): Vote[] {
+  const cached = scoringCache.get(data);
+  if (cached) return cached;
+  const voted = new Set(data.votes.map((v) => `${v.roundId}|${v.voterId}`));
+  const submitter = new Map(data.submissions.map((s) => [`${s.roundId}|${s.uri}`, s.submitterId]));
+  const votes = data.votes.filter((v) => {
+    if (v.points <= 0) return true;
+    const owner = submitter.get(`${v.roundId}|${v.uri}`);
+    return owner === undefined || voted.has(`${v.roundId}|${owner}`);
+  });
+  scoringCache.set(data, votes);
+  return votes;
+}
 
 export type ScoredSong = Submission & { points: number; voters: number; submitter: string };
 
@@ -24,7 +46,7 @@ export function computeStats(data: LeagueData): LeagueStats {
 
   // Points and voter count per song, scoped to its round.
   const tally = new Map<string, { points: number; voters: number }>();
-  for (const v of data.votes) {
+  for (const v of scoringVotes(data)) {
     const k = key(v.roundId, v.uri);
     const t = tally.get(k) ?? { points: 0, voters: 0 };
     t.points += v.points;
@@ -71,7 +93,7 @@ export function computeStats(data: LeagueData): LeagueStats {
       rounds: data.rounds.length,
       players: data.competitors.length,
       songs: data.submissions.length,
-      points: data.votes.reduce((sum, v) => sum + v.points, 0),
+      points: scoringVotes(data).reduce((sum, v) => sum + v.points, 0),
     },
     leaderboard,
     topSongs,

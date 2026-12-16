@@ -17,12 +17,12 @@ import { Equalizer, MixBar, WrappedRecord } from "./WrappedSound";
 export default function WrappedStory({
   slides,
   exitHref,
-  exitLabel = "See all the stats",
+  exitLabel = "See the full breakdown",
   closeHref,
   share,
 }: {
   slides: Slide[];
-  /** Where the last slide's second button goes. */
+  /** Where the last slide's main button goes: the full stats. */
   exitHref: string;
   exitLabel?: string;
   /** Where the close button goes; defaults to exitHref. */
@@ -112,7 +112,6 @@ export default function WrappedStory({
             slide={slide}
             exitHref={exitHref}
             exitLabel={exitLabel}
-            onReplay={() => goTo(0)}
             share={share}
           />
         </div>
@@ -144,14 +143,12 @@ const at = (i: number) => ({ "--i": i }) as React.CSSProperties;
 function SlideView({
   slide,
   exitHref,
-  exitLabel = "See all the stats",
-  onReplay,
+  exitLabel = "See the full breakdown",
   share,
 }: {
   slide: Slide;
   exitHref: string;
   exitLabel?: string;
-  onReplay: () => void;
   share?: Omit<ShareData, "url">;
 }) {
   switch (slide.kind) {
@@ -439,14 +436,14 @@ function SlideView({
                 ) : null,
               )}
             </div>
-            <div className="w-actions w-in" style={at(7)}>
-              {share && <ShareButton data={share} />}
-              <button type="button" className={share ? "w-button ghost" : "w-button"} onClick={onReplay}>
-                Watch again
-              </button>
-              <Link href={exitHref} className="w-button ghost">
-                {exitLabel}
+            <div className="w-cta w-in" style={at(7)}>
+              <Link href={exitHref} className="w-button big with-icon">
+                <span>{exitLabel}</span>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
               </Link>
+              {share && <ShareButton data={share} />}
             </div>
           </div>
         </>
@@ -457,7 +454,7 @@ function SlideView({
 function ShareButton({ data }: { data: Omit<ShareData, "url"> }) {
   const { share, label } = useShare();
   return (
-    <button type="button" className="w-button with-icon" onClick={() => share({ ...data, url: window.location.href })}>
+    <button type="button" className="w-button big ghost with-icon" onClick={() => share({ ...data, url: window.location.href })}>
       {SHARE_ICON}
       <span aria-live="polite">{label}</span>
     </button>
@@ -483,7 +480,7 @@ export function WrappedPreview({ slides, seconds = 4 }: { slides: Slide[]; secon
       </div>
       {slide.eq && <Equalizer />}
       <div className="wrapped-body" key={index}>
-        <SlideView slide={slide} exitHref="/demo" onReplay={() => setIndex(0)} />
+        <SlideView slide={slide} exitHref="/demo" />
       </div>
     </div>
   );
